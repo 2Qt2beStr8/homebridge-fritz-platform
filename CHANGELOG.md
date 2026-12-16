@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.2.4 - 2026-12-16
+
+## Notable Changes
+- Preparation for the Homebridge verification: `supports-hap` keyword, plugin settings schema converted to a standard object schema with `required` lists (fields that are only needed for some device types are no longer marked as required in the form). No change to how the plugin works.
+
 # v6.2.3 - 2026-12-16
 
 ## Notable Changes
