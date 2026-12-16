@@ -35,11 +35,12 @@ test('npm package keeps the base name "homebridge-fritz-platform" (a scope is fi
   assert.strictEqual(pkg.name.replace(/^@[^/]+\//, ''), 'homebridge-fritz-platform');
 });
 
-test('release workflow checks the tag against package.json and publishes with provenance', () => {
+test('release workflow checks the tag against package.json and only stages the version', () => {
   const workflow = read('.github/workflows/publish.yml');
   const pkg = JSON.parse(read('package.json'));
   assert.match(workflow, /GITHUB_REF_NAME/);
   assert.match(workflow, /id-token: write/);
+  assert.match(workflow, /npm stage publish/);
   assert.strictEqual(pkg.publishConfig.provenance, true);
   assert.strictEqual(pkg.publishConfig.access, 'public');
 });
