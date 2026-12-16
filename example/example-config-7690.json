@@ -1,0 +1,76 @@
+{
+    "platform": "FritzPlatform",
+    "name": "FritzBox",
+    "_bridge": {
+        "username": "0E:AA:BB:CC:DD:EE",
+        "port": 35822,
+        "name": "Homebridge Fritz Platform"
+    },
+    "devices": [
+        {
+            "active": true,
+            "name": "FritzBox",
+            "host": "192.168.178.1",
+            "port": 49000,
+            "username": "DEIN_FRITZBOX_BENUTZER",
+            "password": "DEIN_FRITZBOX_PASSWORT",
+            "tr064": true,
+            "manufacturer": "AVM",
+            "model": "FRITZ!Box 7690",
+            "serialNumber": "123456789",
+            "connection": "dsl",
+            "master": true,
+            "hide": true,
+            "wifiUnits": 2,
+            "options": {
+                "wifi_2ghz": "switch",
+                "wifi_5ghz": "switch",
+                "wifi_guest": "switch"
+            }
+        }
+    ],
+    "presence": [
+        {
+            "active": true,
+            "name": "Handy Anna",
+            "address": "192.168.178.50",
+            "accType": "occupancy"
+        }
+    ],
+    "smarthome": [
+        {
+            "active": true,
+            "name": "Steckdose",
+            "ain": "000000000000",
+            "accType": "switch",
+            "energy": true,
+            "temperature": true
+        },
+        {
+            "active": true,
+            "name": "Heizkoerper Wohnzimmer",
+            "ain": "000000000001",
+            "accType": "thermostat",
+            "temperature": true,
+            "window": true,
+            "openWindow": true,
+            "battery": true
+        },
+        {
+            "active": true,
+            "name": "Taster",
+            "ain": "000000000002",
+            "accType": "button",
+            "buttons": 4,
+            "battery": true
+        }
+    ],
+    "options": {
+        "presence": {
+            "anyone": true
+        },
+        "polling": {
+            "timer": 30
+        }
+    }
+}

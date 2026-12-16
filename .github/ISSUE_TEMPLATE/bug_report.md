@@ -1,35 +1,26 @@
 ---
 name: Bug report
 about: Create a report to help us improve
-
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**What happens?**
+A clear and concise description of the problem.
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**What did you expect?**
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+**Your setup**
+- FRITZ!Box / Repeater model: [e.g. FRITZ!Box 7690]
+- FRITZ!OS version: [e.g. 8.20]
+- Plugin version: [e.g. 6.2.1]
+- Homebridge version: [e.g. 2.5.1]
+- Node.js version: [e.g. 26.15.0]
+- Installed via: [Homebridge UI / npm / Docker]
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Which devices are affected?** [e.g. smarthome thermostat, presence, WLAN switch]
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
-
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
+**Log**
+Set `"debug": true` in the platform config, restart Homebridge, and paste the relevant log lines here.
+**Remove passwords, tokens and other private data first.**
 
 **Additional context**
-Add any other context about the problem here.
+Anything else that could help.

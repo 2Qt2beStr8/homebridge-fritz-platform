@@ -13,6 +13,8 @@ Open your config.json and set debug to true
 
 After this, restart homebridge and post the log in an issue.
 
+**Remove passwords, tokens and other private data from the log before you post it.**
+
 
 ## Attach Visual Studio Code Debugger
 
