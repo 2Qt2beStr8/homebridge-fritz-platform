@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.2.2 - 2026-12-16
+
+## Notable Changes
+- Documentation only: bilingual quick start, troubleshooting table, support note, FRITZ!Box 7690 example configuration, new bug report template, links point to this fork. No code changes.
+
 # v6.2.1 - 2026-12-16
 
 ## Notable Changes

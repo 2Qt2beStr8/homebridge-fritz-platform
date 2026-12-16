@@ -2,7 +2,7 @@
   "pluginAlias": "FritzPlatform",
   "pluginType": "platform",
   "singular": true,
-  "footerDisplay": "For documentation please see [GitHub repository](https://github.com/minhtuannguyen/homebridge-fritz-platform)",
+  "footerDisplay": "For documentation please see [GitHub repository](https://github.com/2Qt2beStr8/homebridge-fritz-platform)",
   "schema": {
     "name": {
       "title": "Name",
