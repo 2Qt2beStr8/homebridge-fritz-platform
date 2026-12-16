@@ -1,6 +1,7 @@
 'use strict';
 
 const logger = require('../../utils/logger');
+const { extractDeviceXml } = require('../../utils/rawdevice');
 
 class Handler {
   constructor() {
@@ -26,6 +27,30 @@ class Handler {
     setTimeout(() => this.poll(), 1000);
 
     return this;
+  }
+
+  // Debug helper: logs the raw FRITZ!Box data of a device once, if the button data could not be read.
+  async logRawDevice(ain, name) {
+    if (this.rawLogged || !logger.debugMode) {
+      return;
+    }
+    this.rawLogged = true;
+
+    try {
+      const response = await this.fritzbox.exec(
+        'urn:DeviceConfig-com:serviceId:DeviceConfig1',
+        'X_AVM-DE_CreateUrlSID'
+      );
+      const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+      // eslint-disable-next-line no-undef
+      const answer = await fetch(
+        `http://${this.fritzbox.url.hostname}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`
+      );
+      const block = extractDeviceXml(await answer.text(), ain);
+      logger.debug(block || 'Device not found in raw device list', `${name} RAW`);
+    } catch (err) {
+      logger.debug(`Could not read raw device data: ${err.message}`, name);
+    }
   }
 
   // eslint-disable-next-line no-unused-vars
@@ -99,6 +124,7 @@ class Handler {
                   'Can not find button data - "accType" and/or options correct?',
                   `${accessory.displayName} (${subtype})`
                 );
+                this.logRawDevice(accessory.context.config.ain, `${accessory.displayName} (${subtype})`);
               }
 
               if (accessory.context.config.battery) {
@@ -241,6 +267,7 @@ class Handler {
                   'Can not find button data - "accType" and/or options correct?',
                   `${accessory.displayName} (${subtype})`
                 );
+                this.logRawDevice(accessory.context.config.ain, `${accessory.displayName} (${subtype})`);
               }
 
               if (accessory.context.config.battery) {
