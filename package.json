@@ -37,7 +37,6 @@
   },
   "dependencies": {
     "@seydx/fritzbox": "^2.3.1",
-    "fakegato-history": "^0.6.7",
     "form-data": "^4.0.5",
     "fs-extra": "^10.1.0",
     "ping": "^0.4.1"

@@ -5,7 +5,7 @@ module.exports = {
     sourceType: 'module',
     requireConfigFile: false,
   },
-  ignorePatterns: ['homebridge-ui', 'node_modules', 'demo'],
+  ignorePatterns: ['homebridge-ui', 'node_modules', 'demo', 'src/lib/fakegato-history'],
   plugins: ['@babel', 'prettier'],
   extends: ['eslint:recommended', 'plugin:prettier/recommended'],
   root: true,

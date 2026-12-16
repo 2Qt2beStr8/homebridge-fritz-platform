@@ -58,7 +58,7 @@ function FritzPlatform(log, config, api) {
 
   CustomTypes.registerWith(api.hap);
   EveTypes.registerWith(api.hap);
-  HistoryService = require('fakegato-history')(api);
+  HistoryService = require('./lib/fakegato-history/fakegato-history')(api);
 
   this.api = api;
   this.log = log;
