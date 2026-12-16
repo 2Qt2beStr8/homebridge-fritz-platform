@@ -1,6 +1,6 @@
 {
-  "name": "@minguyen68/homebridge-fritz-platform",
-  "version": "6.1.2",
+  "name": "@2qt2bestr8/homebridge-fritz-platform",
+  "version": "6.2.0",
   "description": "Homebridge v2 Plugin to control FritzBox router, smarthome devices and more (community fork).",
   "main": "index.js",
   "scripts": {
@@ -10,14 +10,18 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/minhtuannguyen/homebridge-fritz-platform.git"
+    "url": "git+https://github.com/2Qt2beStr8/homebridge-fritz-platform.git"
   },
   "author": "minhtuannguyen",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/minhtuannguyen/homebridge-fritz-platform/issues"
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
-  "homepage": "https://github.com/minhtuannguyen/homebridge-fritz-platform#readme",
+  "bugs": {
+    "url": "https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues"
+  },
+  "homepage": "https://github.com/2Qt2beStr8/homebridge-fritz-platform#readme",
   "keywords": [
     "fritz",
     "fritzbox",

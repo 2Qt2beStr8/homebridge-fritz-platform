@@ -1,5 +1,15 @@
 # Changelog
 
+# v6.2.0 - 2026-12-16
+
+## Notable Changes
+- Published as `@2qt2bestr8/homebridge-fritz-platform`. Platform name (`FritzPlatform`) and configuration are unchanged.
+- **Breaking:** Node.js 18 is no longer supported. Supported: Node.js 20.15+, 22 and 24.
+- Removed the `googleapis` dependency: `fakegato-history` is now bundled without its Google Drive backup (the plugin only used file storage). History data stays compatible.
+- Removed `moment`; time handling uses native `Date`.
+- Fix: the ring lock (`extras`) sent an invalid end hour when no start/end time was configured.
+- Added automated tests and CI (Node 20, 22, 24) and a release workflow with npm provenance.
+
 # v6.1.2 - 2026-05-20
 
 ## Notable Changes

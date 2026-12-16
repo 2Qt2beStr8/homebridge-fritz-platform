@@ -4,15 +4,23 @@
 
 # homebridge-fritz-platform
 
-[![npm](https://img.shields.io/npm/v/@minguyen68/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@minguyen68/homebridge-fritz-platform)
-[![npm](https://img.shields.io/npm/dt/@minguyen68/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@minguyen68/homebridge-fritz-platform)
-[![GitHub last commit](https://img.shields.io/github/last-commit/minhtuannguyen/homebridge-fritz-platform.svg?style=flat-square)](https://github.com/minhtuannguyen/homebridge-fritz-platform)
+[![npm](https://img.shields.io/npm/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
+[![npm](https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
+[![GitHub last commit](https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-fritz-platform.svg?style=flat-square)](https://github.com/2Qt2beStr8/homebridge-fritz-platform)
 
-> ⚠️ **This is a community fork** of the original [SeydX/homebridge-fritz-platform](https://github.com/SeydX/homebridge-fritz-platform), updated to work with **Homebridge v2** (released May 2026) and HAP-NodeJS v1. The original project is no longer actively maintained for v2. All credit for the plugin goes to the original author [@SeydX](https://github.com/SeydX).
+> ⚠️ **This is a community fork** of the original [SeydX/homebridge-fritz-platform](https://github.com/SeydX/homebridge-fritz-platform), updated to work with **Homebridge v2** (released May 2026) and HAP-NodeJS v1. The original project is no longer actively maintained for v2. It continues the community fork by [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform). All credit for the plugin goes to the original author [@SeydX](https://github.com/SeydX).
 
 ## Info
 
 > Compatible with **Homebridge v1.6+** and **Homebridge v2**. Requires **Node.js 20.15+, 22 or 24**.
+
+### Switching from another version of this plugin
+
+Your existing configuration keeps working: the platform is still called `FritzPlatform`, so `config.json` stays as it is, and the accessories and history that Homebridge has stored are picked up again.
+
+1. Make a backup first (Homebridge UI → **Settings** → **Backup**).
+2. **Uninstall** the old package (`homebridge-fritz-platform` or `@minguyen68/homebridge-fritz-platform`). Do not keep two versions installed at the same time: Homebridge could not tell which one owns `FritzPlatform` and would remove the cached accessories.
+3. Install `@2qt2bestr8/homebridge-fritz-platform` (see below) and restart Homebridge.
 
 ### Installing this fork
 
@@ -20,7 +28,7 @@
 
 1. Open Homebridge UI in your browser
 2. Go to **Plugins** → **Install Plugin**
-3. Search for `@minguyen68/homebridge-fritz-platform`
+3. Search for `@2qt2bestr8/homebridge-fritz-platform`
 4. Click **Install**
 5. Restart Homebridge
 6. Configure the plugin with your FritzBox IP, username, and password
@@ -28,14 +36,14 @@
 **Option 2: From npm**
 
 ```bash
-sudo npm install -g @minguyen68/homebridge-fritz-platform
+sudo npm install -g @2qt2bestr8/homebridge-fritz-platform
 sudo hb-service restart
 ```
 
 **Option 3: Local clone (development / testing)**
 
 ```bash
-git clone https://github.com/minhtuannguyen/homebridge-fritz-platform.git
+git clone https://github.com/2Qt2beStr8/homebridge-fritz-platform.git
 cd homebridge-fritz-platform
 npm install
 sudo npm link                # exposes the package globally
@@ -45,7 +53,7 @@ sudo hb-service restart
 #### On a Raspberry Pi (or any Linux machine running Homebridge as the `homebridge` user)
 
 ```bash
-git clone https://github.com/minhtuannguyen/homebridge-fritz-platform.git 
+git clone https://github.com/2Qt2beStr8/homebridge-fritz-platform.git 
 cd homebridge-fritz-platform
 
 npm install

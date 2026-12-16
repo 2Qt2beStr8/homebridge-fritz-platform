@@ -27,3 +27,19 @@ test('platform.js keeps the original plugin and platform names', () => {
 test('index.js registers the platform with the original names', () => {
   assert.match(read('index.js'), /registerPlatform\('homebridge-fritz-platform', 'FritzPlatform'/);
 });
+
+test('npm package keeps the base name "homebridge-fritz-platform" (a scope is fine)', () => {
+  // Homebridge matches stored accessories by plugin name; the name registered in index.js
+  // has to stay equal to the package name without its @scope.
+  const pkg = JSON.parse(read('package.json'));
+  assert.strictEqual(pkg.name.replace(/^@[^/]+\//, ''), 'homebridge-fritz-platform');
+});
+
+test('release workflow checks the tag against package.json and publishes with provenance', () => {
+  const workflow = read('.github/workflows/publish.yml');
+  const pkg = JSON.parse(read('package.json'));
+  assert.match(workflow, /GITHUB_REF_NAME/);
+  assert.match(workflow, /id-token: write/);
+  assert.strictEqual(pkg.publishConfig.provenance, true);
+  assert.strictEqual(pkg.publishConfig.access, 'public');
+});
