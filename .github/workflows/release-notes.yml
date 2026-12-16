@@ -1,0 +1,28 @@
+name: Release notes
+
+# Fills the description of a new GitHub release automatically if it was left empty
+# (Homebridge shows this text as "release notes" when a plugin is updated).
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    name: Fill empty release description
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+        run: |
+          if [ -n "$BODY" ]; then
+            echo "Release already has a description."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body > notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md

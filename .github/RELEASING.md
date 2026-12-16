@@ -10,3 +10,5 @@
    (or `npm stage approve <stage-id>`; `npm stage list` shows the id).
 
 Authentication uses npm Trusted Publishing (GitHub Actions, repository `2Qt2beStr8/homebridge-fritz-platform`, workflow `publish.yml`), configured in the npm package settings. No token is stored in GitHub.
+
+If the release description is left empty, the workflow `release-notes.yml` fills it automatically with GitHub's generated notes (Homebridge shows this text when the plugin is updated).
