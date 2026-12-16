@@ -37,8 +37,12 @@ class Handler {
     this.rawLogged = true;
 
     try {
-      const response = await this.fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
+      const response = await this.fritzbox.exec(
+        'urn:DeviceConfig-com:serviceId:DeviceConfig1',
+        'X_AVM-DE_CreateUrlSID'
+      );
       const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+      // eslint-disable-next-line no-undef
       const answer = await fetch(
         `http://${this.fritzbox.url.hostname}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`
       );
