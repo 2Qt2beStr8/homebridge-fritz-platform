@@ -1,6 +1,6 @@
 {
   "name": "@2qt2bestr8/homebridge-fritz-platform",
-  "version": "6.2.3",
+  "version": "6.2.4",
   "description": "Homebridge v2 Plugin to control FritzBox router, smarthome devices and more (community fork).",
   "main": "index.js",
   "scripts": {
@@ -33,7 +33,8 @@
     "smarthome",
     "tr064",
     "avm",
-    "callmonitor"
+    "callmonitor",
+    "supports-hap"
   ],
   "engines": {
     "node": "^20.15.1 || ^22 || ^24 || ^26",
