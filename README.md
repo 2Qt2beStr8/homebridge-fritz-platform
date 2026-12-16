@@ -12,7 +12,7 @@
 
 ## Info
 
-> Compatible with **Homebridge v1.6+** and **Homebridge v2**. Requires **Node.js 20.15+, 22 or 24**.
+> Compatible with **Homebridge v1.6+** and **Homebridge v2**. Requires **Node.js 20.15+, 22, 24 or 26**.
 
 ### Switching from another version of this plugin
 

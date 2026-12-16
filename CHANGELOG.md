@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.2.1 - 2026-12-16
+
+## Notable Changes
+- Added support for Node.js 26 (`engines`: `^20.15.1 || ^22 || ^24 || ^26`); CI now also tests Node 26.
+
 # v6.2.0 - 2026-12-16
 
 ## Notable Changes
