@@ -1,26 +1,35 @@
-name: Publish to npm
+name: Stage release on npm
 
 # Runs when a GitHub release is published. The release tag must be "v" + the version
 # in package.json (for example v6.2.0).
+#
+# The workflow only STAGES the version on npm ("npm stage publish"). Nothing becomes public
+# until a maintainer approves it with two-factor authentication on npmjs.com
+# (package page -> "Staged Packages" -> Approve) or with "npm stage approve".
 on:
   release:
     types: [published]
 
 permissions:
   contents: read
-  id-token: write # needed for npm provenance
+  id-token: write # needed for the provenance statement
 
 jobs:
-  publish:
+  stage:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 22.x
+          node-version: 24.x
           registry-url: https://registry.npmjs.org
           cache: npm
+
+      - name: Use an npm version that supports staged publishing (11.15 or newer)
+        run: |
+          npm install -g npm@11
+          npm --version
 
       - name: Check that the release tag matches package.json
         run: |
@@ -33,6 +42,7 @@ jobs:
       - run: npm ci
       - run: npm test
 
-      - run: npm publish
+      - name: Stage the version on npm
+        run: npm stage publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
