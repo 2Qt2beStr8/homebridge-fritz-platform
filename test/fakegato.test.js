@@ -72,8 +72,12 @@ test('history service stores entries in a file and reloads them', async () => {
     }
     setProps() {}
     getDefaultValue() {}
-    on() { return this; }
-    setValue() { return this; }
+    on() {
+      return this;
+    }
+    setValue() {
+      return this;
+    }
   }
   class Service {
     constructor(name, uuid) {
