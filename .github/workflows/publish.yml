@@ -6,6 +6,9 @@ name: Stage release on npm
 # The workflow only STAGES the version on npm ("npm stage publish"). Nothing becomes public
 # until a maintainer approves it with two-factor authentication on npmjs.com
 # (package page -> "Staged Packages" -> Approve) or with "npm stage approve".
+#
+# Authentication uses npm Trusted Publishing (OIDC, no stored token). It is configured in the
+# npm package settings for this repository and the file name publish.yml.
 on:
   release:
     types: [published]
@@ -44,5 +47,3 @@ jobs:
 
       - name: Stage the version on npm
         run: npm stage publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
