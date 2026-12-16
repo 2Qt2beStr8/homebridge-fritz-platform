@@ -9,4 +9,4 @@
    npmjs.com → package page → **Staged Packages** → **Approve**
    (or `npm stage approve <stage-id>`; `npm stage list` shows the id).
 
-The `NPM_TOKEN` repository secret needs a granular token with *Read and write (stage only)*.
+Authentication uses npm Trusted Publishing (GitHub Actions, repository `2Qt2beStr8/homebridge-fritz-platform`, workflow `publish.yml`), configured in the npm package settings. No token is stored in GitHub.
