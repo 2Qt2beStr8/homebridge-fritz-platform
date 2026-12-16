@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.2.3 - 2026-12-16
+
+## Notable Changes
+- Debug only: if a button device (e.g. FRITZ!DECT 440) delivers no readable button data, the raw FRITZ!Box data of that device is written to the log once (needs `"debug": true`). No change for normal operation.
+
 # v6.2.2 - 2026-12-16
 
 ## Notable Changes
