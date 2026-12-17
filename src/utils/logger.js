@@ -1,5 +1,9 @@
 'use strict';
 
+const { explain } = require('./hints');
+
+const HINT_INTERVAL_MS = 10 * 60 * 1000;
+
 const TRANSIENT_NETWORK_CODES = new Set([
   'EPIPE',
   'ECONNRESET',
@@ -35,6 +39,24 @@ class Logger {
     this.warnMode = true;
     this.errorMode = true;
     this.extendedErrorMode = true;
+    this.lastHints = new Map();
+  }
+
+  // Writes a plain-language hint, at most once per 10 minutes for the same hint
+  hint(message, accessoryName) {
+    const text = explain(message);
+
+    if (!text) {
+      return;
+    }
+
+    const now = Date.now();
+    if (now - (this.lastHints.get(text) || 0) < HINT_INTERVAL_MS) {
+      return;
+    }
+
+    this.lastHints.set(text, now);
+    this.log.warn(this.formatMessage('Hint: ' + text, accessoryName, 'warn'));
   }
 
   configure(logger, config) {
@@ -91,6 +113,7 @@ class Logger {
 
     if (this.errorMode) {
       this.log.error(this.formatMessage(message, accessoryName, 'error'));
+      this.hint(message, accessoryName);
     }
   }
 

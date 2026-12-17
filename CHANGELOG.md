@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.4.0-beta.2 - 2026-12-17 (test version)
+
+## Notable Changes
+- Typical FRITZ!Box problems (wrong password, TR-064 switched off, missing user rights, unknown host) now get a short hint in the log in plain language, at most once per 10 minutes.
+
 # v6.4.0-beta.1 - 2026-12-17 (test version)
 
 ## Notable Changes
