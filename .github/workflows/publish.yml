@@ -45,5 +45,12 @@ jobs:
       - run: npm ci
       - run: npm test
 
+      # Versions with a hyphen (for example 6.4.0-beta.1) are test versions. They get the npm tag
+      # "beta" so that nobody receives them by accident; only the tag "latest" is the stable version.
       - name: Stage the version on npm
-        run: npm stage publish
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          case "$VERSION" in
+            *-*) npm stage publish --tag beta ;;
+            *)   npm stage publish ;;
+          esac
