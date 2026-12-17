@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.4.0-beta.5 - 2026-12-17 (test version)
+
+## Notable Changes
+- A device that was switched from "button" back to "temperature" (e.g. FRITZ!DECT 440) no longer shows "unconfigured button" in the Home app: the old button services are removed automatically.
+
 # v6.4.0-beta.4 - 2026-12-17 (test version)
 
 ## Notable Changes

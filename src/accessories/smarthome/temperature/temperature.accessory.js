@@ -20,7 +20,27 @@ class Accessory {
   // Services
   //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~//
 
+  // A device that was once configured as "button" (e.g. FRITZ!DECT 440) keeps its button services
+  // in the cached accessory. Home then reports "unconfigured button". Remove those leftovers.
+  removeButtonLeftovers() {
+    const leftovers = this.accessory.services.filter(
+      (item) =>
+        item.UUID === this.api.hap.Service.StatelessProgrammableSwitch.UUID ||
+        item.UUID === this.api.hap.Service.ServiceLabel.UUID
+    );
+
+    for (const item of leftovers) {
+      logger.info(
+        `Removing leftover button service (${item.displayName || item.UUID})`,
+        `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+      );
+      this.accessory.removeService(item);
+    }
+  }
+
   async getService() {
+    this.removeButtonLeftovers();
+
     let service = this.accessory.getService(this.api.hap.Service.TemperatureSensor);
 
     if (!service) {
