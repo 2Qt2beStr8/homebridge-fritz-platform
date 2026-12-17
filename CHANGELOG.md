@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.4.0-beta.4 - 2026-12-17 (test version)
+
+## Notable Changes
+- Broadband option: besides the maximum speed it now shows the current download and upload speed, the public IP address and the online time (Eve-style values). A change of the public IP address is written to the log. Values are refreshed in the background.
+
 # v6.4.0-beta.3 - 2026-12-17 (test version)
 
 ## Notable Changes

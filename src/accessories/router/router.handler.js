@@ -4,6 +4,7 @@ const { requestLUA } = require('../../lib/fritzbox/request');
 const logger = require('../../utils/logger');
 const { initReboot } = require('./router.utils');
 const Telegram = require('../../lib/telegram');
+const { formatRate, formatDuration } = require('../../utils/format');
 
 class Handler {
   constructor() {
@@ -441,6 +442,8 @@ class Handler {
           .getCharacteristic(this.api.hap.Characteristic.Upload)
           .updateValue(maxUl);
 
+        await this.updateLiveValues(accessory, fritzbox, subtype);
+
         return maxDl;
       }
       default:
@@ -452,6 +455,56 @@ class Handler {
     }
 
     return state;
+  }
+
+  // Current speed, public IP address and online time (all optional, never throws)
+  async updateLiveValues(accessory, fritzbox, subtype) {
+    const service = accessory.getService(this.api.hap.Service.Switch);
+    const Characteristic = this.api.hap.Characteristic;
+    const name = `${accessory.displayName} (${subtype})`;
+
+    const update = (characteristic, value) => {
+      if (service.testCharacteristic(characteristic)) {
+        service.getCharacteristic(characteristic).updateValue(value);
+      }
+    };
+
+    try {
+      const monitor = await fritzbox.exec(
+        'urn:WANCIfConfig-com:serviceId:WANCommonInterfaceConfig1',
+        'X_AVM-DE_GetOnlineMonitor',
+        { NewSyncGroupIndex: 0 }
+      );
+      update(Characteristic.CurrentDownload, formatRate(monitor.Newds_current_bps));
+      update(Characteristic.CurrentUpload, formatRate(monitor.Newus_current_bps));
+    } catch (err) {
+      logger.debug(err, name);
+    }
+
+    const services = [
+      'urn:WANIPConnection-com:serviceId:WANIPConnection1',
+      'urn:WANPPPConnection-com:serviceId:WANPPPConnection1',
+    ];
+
+    for (const serviceId of services) {
+      try {
+        const info = await fritzbox.exec(serviceId, 'GetInfo');
+
+        if (info.NewExternalIPAddress) {
+          if (accessory.context.publicIp && accessory.context.publicIp !== info.NewExternalIPAddress) {
+            logger.info(`Public IP changed to ${info.NewExternalIPAddress}`, name);
+          }
+
+          accessory.context.publicIp = info.NewExternalIPAddress;
+          update(Characteristic.PublicIp, info.NewExternalIPAddress);
+        }
+
+        update(Characteristic.OnlineTime, formatDuration(info.NewUptime));
+        break;
+      } catch (err) {
+        logger.debug(err, name);
+      }
+    }
   }
 
   async set(state, accessory, subtype, ownCharacteristic) {
@@ -965,6 +1018,10 @@ class Handler {
         'cab7d43e-422c-4452-bc9a-11c89454332b': {
           name: 'RingLock',
           subtype: 'ringlock',
+        },
+        '37574b8e-2d7c-47ee-8b5e-6bfc42f195d9': {
+          name: 'Download',
+          subtype: 'broadband',
         },
       };
 

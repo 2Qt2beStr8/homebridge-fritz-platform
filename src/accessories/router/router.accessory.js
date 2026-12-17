@@ -339,6 +339,38 @@ class Accessory {
         service.addCharacteristic(this.api.hap.Characteristic.Upload);
       }
 
+      if (!service.testCharacteristic(this.api.hap.Characteristic.CurrentDownload)) {
+        logger.info(
+          'Adding CurrentDownload characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.addCharacteristic(this.api.hap.Characteristic.CurrentDownload);
+      }
+
+      if (!service.testCharacteristic(this.api.hap.Characteristic.CurrentUpload)) {
+        logger.info(
+          'Adding CurrentUpload characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.addCharacteristic(this.api.hap.Characteristic.CurrentUpload);
+      }
+
+      if (!service.testCharacteristic(this.api.hap.Characteristic.PublicIp)) {
+        logger.info(
+          'Adding PublicIp characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.addCharacteristic(this.api.hap.Characteristic.PublicIp);
+      }
+
+      if (!service.testCharacteristic(this.api.hap.Characteristic.OnlineTime)) {
+        logger.info(
+          'Adding OnlineTime characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.addCharacteristic(this.api.hap.Characteristic.OnlineTime);
+      }
+
       service
         .getCharacteristic(this.api.hap.Characteristic.Download)
         .onGet(() => this.handler.get(this.accessory, 'broadband', this.api.hap.Characteristic.Download));
@@ -356,6 +388,34 @@ class Accessory {
           `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
         );
         service.removeCharacteristic(service.getCharacteristic(this.api.hap.Characteristic.Upload));
+      }
+      if (service.testCharacteristic(this.api.hap.Characteristic.CurrentDownload)) {
+        logger.info(
+          'Removing CurrentDownload characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.removeCharacteristic(service.getCharacteristic(this.api.hap.Characteristic.CurrentDownload));
+      }
+      if (service.testCharacteristic(this.api.hap.Characteristic.CurrentUpload)) {
+        logger.info(
+          'Removing CurrentUpload characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.removeCharacteristic(service.getCharacteristic(this.api.hap.Characteristic.CurrentUpload));
+      }
+      if (service.testCharacteristic(this.api.hap.Characteristic.PublicIp)) {
+        logger.info(
+          'Removing PublicIp characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.removeCharacteristic(service.getCharacteristic(this.api.hap.Characteristic.PublicIp));
+      }
+      if (service.testCharacteristic(this.api.hap.Characteristic.OnlineTime)) {
+        logger.info(
+          'Removing OnlineTime characteristic',
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        service.removeCharacteristic(service.getCharacteristic(this.api.hap.Characteristic.OnlineTime));
       }
     }
 

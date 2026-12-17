@@ -376,7 +376,7 @@
                       ]
                     }
                   ],
-                  "description": "Enables Broadband as Characteristic. (Only for Master Device)"
+                  "description": "Shows maximum and current download/upload speed, public IP address and online time (as Eve-style values). Only for the master device."
                 },
                 "reconnect": {
                   "title": "Reconnect",
