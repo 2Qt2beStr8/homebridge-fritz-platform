@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.4.0-beta.7 - 2026-12-17 (test version)
+
+## Notable Changes
+- Broadband help text now says that the values need the FRITZ!Box switch to be visible ("Hide Switch" off).
+
 # v6.4.0-beta.6 - 2026-12-17 (test version)
 
 ## Notable Changes
