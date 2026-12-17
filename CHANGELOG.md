@@ -1,5 +1,12 @@
 # Changelog
 
+# v6.3.0 - 2026-12-17
+
+## Notable Changes
+- The FRITZ!Box communication library (`@seydx/fritzbox`, unmaintained since 2021) is now part of the plugin (`src/lib/fritzbox`, MIT, see `NOTICE.md`) and uses Node's built-in HTTP instead of the outdated packages `got`, `cheerio`, `@mreal/digest-auth` (with `crypto-js`, `sha.js`, `class-validator`, ...). This removes the dependencies with known security warnings; the number of installed packages drops considerably.
+- The FRITZ!Box password is no longer written to the debug log.
+- Behaviour and configuration are unchanged. If anything misbehaves, install 6.2.4 again.
+
 # v6.2.4 - 2026-12-16
 
 ## Notable Changes
