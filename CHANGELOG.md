@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.4.0-beta.1 - 2026-12-17 (test version)
+
+## Notable Changes
+- If the FRITZ!Box cannot be reached for more than 5 minutes, one warning is written to the log, and one message when it is reachable again. Short interruptions stay quiet as before.
+
 # v6.3.0 - 2026-12-17
 
 ## Notable Changes
