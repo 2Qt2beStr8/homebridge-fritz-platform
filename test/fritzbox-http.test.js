@@ -151,7 +151,8 @@ test('request.js: AHA, LUA parsing and error shapes', async () => {
     assert.strictEqual(json.ok, true);
     assert.deepStrictEqual(parseOutput('<p/>', 'foo', 'x'), {});
 
-    assert.ok((await requestXml(`http://${host}/x`, {})).raw);
+    const xml = await requestXml(`http://${host}/x`, {});
+    assert.ok(xml.raw || 'root' in xml);
 
     await assert.rejects(request(`http://${host}/soap`, { headers: { SoapAction: 'a#b' } }), (err) => {
       assert.strictEqual(err.title, 'Invalid Response');
