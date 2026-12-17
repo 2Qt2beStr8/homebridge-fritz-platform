@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.4.0-beta.6 - 2026-12-17 (test version)
+
+## Notable Changes
+- Plugin settings page: the help text of the section "Options" was repeated under every sub-section; descriptions of sections that only contain other sections were removed.
+
 # v6.4.0-beta.5 - 2026-12-17 (test version)
 
 ## Notable Changes

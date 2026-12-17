@@ -407,8 +407,7 @@
           "required": [
             "name",
             "tr064"
-          ],
-          "description": "One FRITZ!Box with its login data and the functions you want to use."
+          ]
         },
         "description": "Your FRITZ!Box (or repeater). Usually one entry; at least one is required."
       },
@@ -1356,8 +1355,7 @@
             },
             "description": "Switch for the fallback internet connection option."
           }
-        },
-        "description": "Additional switches for FRITZ!Box functions."
+        }
       },
       "options": {
         "titel": "Options",
@@ -1449,8 +1447,7 @@
             ],
             "description": "How often the plugin asks the FRITZ!Box for new values."
           }
-        },
-        "description": "General settings of the plugin."
+        }
       },
       "telegram": {
         "titel": "Options",
@@ -1608,11 +1605,9 @@
                 },
                 "description": "Messages for smart home outlets (device started / finished)."
               }
-            },
-            "description": "Texts of the Telegram messages."
+            }
           }
-        },
-        "description": "Telegram notifications."
+        }
       }
     }
   },
