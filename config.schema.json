@@ -400,14 +400,17 @@
                   ],
                   "description": "Enables Reconnect as Characteristic."
                 }
-              }
+              },
+              "description": "Optional settings for this FRITZ!Box."
             }
           },
           "required": [
             "name",
             "tr064"
-          ]
-        }
+          ],
+          "description": "One FRITZ!Box with its login data and the functions you want to use."
+        },
+        "description": "Your FRITZ!Box (or repeater). Usually one entry; at least one is required."
       },
       "presence": {
         "type": "array",
@@ -497,8 +500,10 @@
           },
           "required": [
             "name"
-          ]
-        }
+          ],
+          "description": "One person or device to watch. Shown in the Home app as an occupancy sensor."
+        },
+        "description": "Detects who is at home by their phone or other device in your network."
       },
       "wol": {
         "type": "array",
@@ -528,8 +533,10 @@
           },
           "required": [
             "name"
-          ]
-        }
+          ],
+          "description": "One device that can be woken up from the Home app."
+        },
+        "description": "Wake-on-LAN switches that turn on a device in your network."
       },
       "smarthome": {
         "type": "array",
@@ -784,8 +791,10 @@
           },
           "required": [
             "name"
-          ]
-        }
+          ],
+          "description": "One smart home device. Choose the type that matches the device."
+        },
+        "description": "FRITZ!DECT and other smart home devices connected to the FRITZ!Box."
       },
       "network": {
         "type": "array",
@@ -840,8 +849,10 @@
           },
           "required": [
             "name"
-          ]
-        }
+          ],
+          "description": "One device whose network status you want to see."
+        },
+        "description": "Watches whether a device in your network is online."
       },
       "childLock": {
         "type": "array",
@@ -869,13 +880,16 @@
                 "title": "IP Address",
                 "type": "string",
                 "description": "An array of ip adresses of the target."
-              }
+              },
+              "description": "IP addresses of the devices this switch controls."
             }
           },
           "required": [
             "name"
-          ]
-        }
+          ],
+          "description": "One child lock switch for one or more devices."
+        },
+        "description": "Switches to block or allow internet access for devices (parental control)."
       },
       "callmonitor": {
         "titel": "Callmonitor",
@@ -938,7 +952,8 @@
               "title": "Number",
               "type": "string",
               "description": "Number to filter for incoming calls. (If a number is given, the accessory will only trigger if the number matches)"
-            }
+            },
+            "description": "Only react to incoming calls from these numbers. Leave empty for all."
           },
           "incomingTo": {
             "title": "Filter Incoming To number",
@@ -950,7 +965,8 @@
               "title": "Number",
               "type": "string",
               "description": "Number to filter for incoming calls only to the defined (home) number specified in the array. (If a number is given, the accessory will only trigger if the number matches)"
-            }
+            },
+            "description": "Only react to incoming calls to these own numbers. Leave empty for all."
           },
           "outgoingFrom": {
             "title": "Filter Outgoing From number",
@@ -962,7 +978,8 @@
               "title": "Number",
               "type": "string",
               "description": "Number to filter for outgoing calls only from the defined (home) number specified in the array. (If a number is given, the accessory will only trigger if the number matches)"
-            }
+            },
+            "description": "Only react to outgoing calls from these own numbers. Leave empty for all."
           }
         }
       },
@@ -1018,7 +1035,8 @@
                 ],
                 "description": "The accessory type of the device."
               }
-            }
+            },
+            "description": "Alarm switch for the Home app (needs VoIP on the FRITZ!Box)."
           },
           "wakeup": {
             "title": "Wake Up",
@@ -1068,7 +1086,8 @@
                 ],
                 "description": "The accessory type of the device."
               }
-            }
+            },
+            "description": "Wake-up call switch for the Home app (needs VoIP on the FRITZ!Box)."
           },
           "ringlock": {
             "title": "Ring Lock",
@@ -1125,7 +1144,8 @@
                 ],
                 "description": "The accessory type of the device."
               }
-            }
+            },
+            "description": "Ring lock (do not disturb) switch for the Home app."
           },
           "phoneBook": {
             "title": "Phonebook",
@@ -1146,7 +1166,8 @@
                   "title": "Name",
                   "type": "string",
                   "description": "Name of the blacklist from FritzBox."
-                }
+                },
+                "description": "Phonebooks used as blacklists."
               },
               "accType": {
                 "title": "Accessory Type",
@@ -1170,7 +1191,8 @@
                 ],
                 "description": "The accessory type of the device."
               }
-            }
+            },
+            "description": "Phonebook switch for the Home app."
           },
           "dnsServer": {
             "title": "DNS Server",
@@ -1221,7 +1243,8 @@
                 ],
                 "description": "The accessory type of the device."
               }
-            }
+            },
+            "description": "Switch between the DNS server of your provider and your own DNS server."
           },
           "fallbackInternet": {
             "title": "Fallback Internet",
@@ -1330,9 +1353,11 @@
                 ],
                 "description": "The accessory type of the device."
               }
-            }
+            },
+            "description": "Switch for the fallback internet connection option."
           }
-        }
+        },
+        "description": "Additional switches for FRITZ!Box functions."
       },
       "options": {
         "titel": "Options",
@@ -1371,7 +1396,8 @@
                 ],
                 "description": "The accessory type of the anyone/guest sensor."
               }
-            }
+            },
+            "description": "Settings for the presence functions."
           },
           "reboot": {
             "title": "Reboot",
@@ -1387,10 +1413,11 @@
                 "type": "string",
                 "description": "Script to execute after reboot finished."
               }
-            }
+            },
+            "description": "Scripts that run when the FRITZ!Box reboots and when it is back."
           },
           "polling": {
-            "title": "Reboot",
+            "title": "Polling",
             "type": "object",
             "properties": {
               "timer": {
@@ -1413,14 +1440,17 @@
                   "title": "Name/Type/Catagory",
                   "type": "string",
                   "description": "Name/Type/Catagory of the device to exclude from polling."
-                }
+                },
+                "description": "Names, types or categories of devices that should not be polled."
               }
             },
             "required": [
               "timer"
-            ]
+            ],
+            "description": "How often the plugin asks the FRITZ!Box for new values."
           }
-        }
+        },
+        "description": "General settings of the plugin."
       },
       "telegram": {
         "titel": "Options",
@@ -1485,7 +1515,8 @@
                     "type": "string",
                     "description": "Message if no one connected to guest wlan."
                   }
-                }
+                },
+                "description": "Message when someone arrives or leaves."
               },
               "callmonitor": {
                 "title": "Callmonitor",
@@ -1506,7 +1537,8 @@
                     "type": "string",
                     "description": "Message if call disconnected. (Hint: @ will be replaced with caller name/number and % will be replaced with your home nr.)"
                   }
-                }
+                },
+                "description": "Message for calls."
               },
               "alarm": {
                 "title": "Alarm",
@@ -1522,7 +1554,8 @@
                     "type": "string",
                     "description": "Message if alarm deactivated."
                   }
-                }
+                },
+                "description": "Message for the alarm."
               },
               "reboot": {
                 "title": "Reboot",
@@ -1538,7 +1571,8 @@
                     "type": "string",
                     "description": "Message if reboot finished/device reachable."
                   }
-                }
+                },
+                "description": "Message when the FRITZ!Box reboots."
               },
               "network": {
                 "title": "Watch Network",
@@ -1554,7 +1588,8 @@
                     "type": "string",
                     "description": "Message if device NOT detected on network. (Hint: @ will be replaced with device name)"
                   }
-                }
+                },
+                "description": "Message when a watched device goes online or offline."
               },
               "outlet": {
                 "title": "Smarthome Outlet",
@@ -1570,11 +1605,14 @@
                     "type": "string",
                     "description": "Message when device finished. (Current consumption below startValue)"
                   }
-                }
+                },
+                "description": "Messages for smart home outlets (device started / finished)."
               }
-            }
+            },
+            "description": "Texts of the Telegram messages."
           }
-        }
+        },
+        "description": "Telegram notifications."
       }
     }
   },
