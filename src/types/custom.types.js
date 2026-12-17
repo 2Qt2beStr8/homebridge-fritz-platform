@@ -264,6 +264,58 @@ exports.registerWith = (hap) => {
   };
   Characteristic.Upload.UUID = '9b2e94f7-a665-4575-9efd-1b37474d758b';
 
+  // Current Download
+  Characteristic.CurrentDownload = class extends Characteristic {
+    constructor() {
+      super('Current Download', '5c1f0a7e-6b3d-4f55-9a1e-0d7a2c9b4e11');
+      this.setProps({
+        format: hap.Formats.STRING,
+        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY],
+      });
+      this.value = this.getDefaultValue();
+    }
+  };
+  Characteristic.CurrentDownload.UUID = '5c1f0a7e-6b3d-4f55-9a1e-0d7a2c9b4e11';
+
+  // Current Upload
+  Characteristic.CurrentUpload = class extends Characteristic {
+    constructor() {
+      super('Current Upload', '8e2d4b90-1a6c-4c3f-b7d5-3f9e6a0c2d22');
+      this.setProps({
+        format: hap.Formats.STRING,
+        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY],
+      });
+      this.value = this.getDefaultValue();
+    }
+  };
+  Characteristic.CurrentUpload.UUID = '8e2d4b90-1a6c-4c3f-b7d5-3f9e6a0c2d22';
+
+  // Public IP
+  Characteristic.PublicIp = class extends Characteristic {
+    constructor() {
+      super('Public IP', 'a4b7c1d3-9e2f-4a68-8c0b-5d1e7f3a9b33');
+      this.setProps({
+        format: hap.Formats.STRING,
+        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY],
+      });
+      this.value = this.getDefaultValue();
+    }
+  };
+  Characteristic.PublicIp.UUID = 'a4b7c1d3-9e2f-4a68-8c0b-5d1e7f3a9b33';
+
+  // Online Time
+  Characteristic.OnlineTime = class extends Characteristic {
+    constructor() {
+      super('Online Time', 'b9d3e5f7-2c4a-4e81-a6f0-7c2b8d4e1a44');
+      this.setProps({
+        format: hap.Formats.STRING,
+        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY],
+      });
+      this.value = this.getDefaultValue();
+    }
+  };
+  Characteristic.OnlineTime.UUID = 'b9d3e5f7-2c4a-4e81-a6f0-7c2b8d4e1a44';
+
   // Ping
   Characteristic.Ping = class extends Characteristic {
     constructor() {
@@ -306,6 +358,10 @@ exports.registerWith = (hap) => {
       this.addOptionalCharacteristic(Characteristic.RingLock);
       this.addOptionalCharacteristic(Characteristic.Download);
       this.addOptionalCharacteristic(Characteristic.Upload);
+      this.addOptionalCharacteristic(Characteristic.CurrentDownload);
+      this.addOptionalCharacteristic(Characteristic.CurrentUpload);
+      this.addOptionalCharacteristic(Characteristic.PublicIp);
+      this.addOptionalCharacteristic(Characteristic.OnlineTime);
       this.addOptionalCharacteristic(Characteristic.Ping);
 
       // Optional Characteristics
