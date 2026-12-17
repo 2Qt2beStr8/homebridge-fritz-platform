@@ -5,6 +5,7 @@ const querystring = require('querystring');
 const { parseStringPromise } = require('xml2js');
 
 const { httpRequest } = require('./http');
+const connection = require('../../utils/connection');
 
 const decodeEntities = (value) =>
   value
@@ -58,6 +59,8 @@ exports.parseOutput = (data, target, value) => {
 
 const toError = async (err, uri, options = {}, withSoap = false) => {
   if (err.response) {
+    connection.success(); // the box answered, so it is reachable
+
     const error = new Error(`${err.response.statusCode} - ${err.response.statusMessage}`);
     const extra = {
       title: 'Invalid Response',
@@ -89,6 +92,8 @@ const toError = async (err, uri, options = {}, withSoap = false) => {
   }
 
   if (err.isNetworkError) {
+    connection.failure();
+
     const error = new Error(`${err.message} - ${err.code}`);
     const extra = {
       title: 'No Response',
@@ -111,7 +116,9 @@ const toError = async (err, uri, options = {}, withSoap = false) => {
 
 exports.request = async (uri, options = {}) => {
   try {
-    return await httpRequest(uri, options);
+    const response = await httpRequest(uri, options);
+    connection.success();
+    return response;
   } catch (err) {
     throw await toError(err, uri, options, true);
   }
@@ -131,6 +138,7 @@ exports.requestAHA = async (host, cmd) => {
       searchParams: cmd,
     });
 
+    connection.success();
     return response.body;
   } catch (err) {
     throw await toError(err, uri);
@@ -153,6 +161,8 @@ exports.requestLUA = async (params, host, path, target, exec, value) => {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: querystring.stringify(params),
     });
+
+    connection.success();
 
     if (target && !exec) {
       return exports.parseOutput(response.body, target, value);
