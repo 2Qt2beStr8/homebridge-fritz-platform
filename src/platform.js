@@ -36,6 +36,7 @@ const {
   SHSetup,
 } = require('./accessories/smarthome/smarthome');
 const { WolAccessory, WolSetup } = require('./accessories/wol/wol');
+const { StatusAccessory, StatusSetup } = require('./accessories/status/status');
 
 //Custom Types
 const CustomTypes = require('./types/custom.types');
@@ -105,6 +106,8 @@ function FritzPlatform(log, config, api) {
   if (this.config.wol) {
     WolSetup(this.devices, this.config.wol);
   }
+
+  StatusSetup(this.devices, this.config.options.status, this.meshMaster);
 
   if (this.config.network) {
     NetworkSetup(this.config.network, this.meshMaster);
@@ -232,6 +235,9 @@ FritzPlatform.prototype = {
         break;
       case 'wol':
         new WolAccessory(this.api, accessory, this.accessories, this.meshMaster);
+        break;
+      case 'status':
+        new StatusAccessory(this.api, accessory, this.accessories, this.meshMaster);
         break;
       case 'callmonitor':
         new CallmonitorAccessory(this.api, accessory, this.accessories, this.meshMaster, HistoryService);

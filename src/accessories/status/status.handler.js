@@ -1,0 +1,128 @@
+'use strict';
+
+const logger = require('../../utils/logger');
+const { WAN_SERVICES, parseInternetStatus, parseUpdateInfo, toContactState } = require('./status.utils');
+
+const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+class Handler {
+  constructor() {
+    this.configured = false;
+    this.state = { internet: 0, update: 0 }; // last known HomeKit values, 0 = fine
+    this.lastUpdateCheck = 0;
+    this.announcedVersion = null;
+  }
+
+  configure(api, accessories, polling, meshMaster) {
+    if (this.configured) {
+      return this;
+    }
+
+    this.api = api;
+    this.accessories = accessories;
+    this.polling = polling;
+    this.fritzbox = meshMaster.fritzbox;
+
+    this.configured = true;
+
+    setTimeout(() => this.poll(), 5000);
+
+    return this;
+  }
+
+  async get(accessory) {
+    return this.state[accessory.context.config.subtype] || 0;
+  }
+
+  publish(subtype, value) {
+    this.state[subtype] = value;
+
+    const accessory = this.accessories.find(
+      (acc) => acc && acc.context && acc.context.config && acc.context.config.type === 'status' && acc.context.config.subtype === subtype
+    );
+
+    if (accessory) {
+      accessory
+        .getService(this.api.hap.Service.ContactSensor)
+        .getCharacteristic(this.api.hap.Characteristic.ContactSensorState)
+        .updateValue(value);
+    }
+  }
+
+  has(subtype) {
+    return this.accessories.some(
+      (acc) => acc && acc.context && acc.context.config && acc.context.config.type === 'status' && acc.context.config.subtype === subtype
+    );
+  }
+
+  async checkInternet() {
+    for (const serviceId of WAN_SERVICES) {
+      try {
+        const online = parseInternetStatus(await this.fritzbox.exec(serviceId, 'GetInfo'));
+
+        if (online === null) {
+          continue;
+        }
+
+        const value = toContactState(online);
+
+        if (value !== this.state.internet) {
+          logger.info(online ? 'Internet connection is back.' : 'Internet connection is DOWN.', 'Internet sensor');
+        }
+
+        this.publish('internet', value);
+        return;
+      } catch (err) {
+        logger.debug(err, 'Internet sensor');
+      }
+    }
+  }
+
+  async checkUpdate() {
+    if (Date.now() - this.lastUpdateCheck < UPDATE_CHECK_INTERVAL_MS) {
+      return;
+    }
+
+    try {
+      const info = parseUpdateInfo(
+        await this.fritzbox.exec('urn:UserInterface-com:serviceId:UserInterface1', 'GetInfo')
+      );
+
+      if (info === null) {
+        return;
+      }
+
+      this.lastUpdateCheck = Date.now();
+
+      if (info.available && this.announcedVersion !== (info.version || 'unknown')) {
+        this.announcedVersion = info.version || 'unknown';
+        logger.info(
+          `A FRITZ!OS update is available${info.version ? ' (' + info.version + ')' : ''}.`,
+          'Update sensor'
+        );
+      }
+
+      this.publish('update', toContactState(!info.available));
+    } catch (err) {
+      logger.debug(err, 'Update sensor');
+    }
+  }
+
+  async poll() {
+    try {
+      if (this.has('internet')) {
+        await this.checkInternet();
+      }
+
+      if (this.has('update')) {
+        await this.checkUpdate();
+      }
+    } catch (err) {
+      logger.debug(err, 'Status sensors');
+    } finally {
+      setTimeout(() => this.poll(), this.polling.timer * 1000);
+    }
+  }
+}
+
+module.exports = new Handler();
