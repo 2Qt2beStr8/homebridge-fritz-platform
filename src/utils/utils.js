@@ -46,6 +46,10 @@ exports.generateConfig = (config) => {
             ? config.options.presence.accType
             : 'occupancy',
       },
+      status: {
+        internet: config.options && config.options.status && config.options.status.internet ? true : false,
+        update: config.options && config.options.status && config.options.status.update ? true : false,
+      },
       reboot: {
         on: config.options && config.options.reboot && config.options.reboot.on ? config.options.reboot.on : false,
         off: config.options && config.options.reboot && config.options.reboot.off ? config.options.reboot.off : false,

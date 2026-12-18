@@ -1446,6 +1446,22 @@
               "timer"
             ],
             "description": "How often the plugin asks the FRITZ!Box for new values."
+          },
+          "status": {
+            "title": "Status Sensors",
+            "type": "object",
+            "properties": {
+              "internet": {
+                "title": "Internet Sensor",
+                "description": "Contact sensor that opens when the FRITZ!Box has no internet connection. Useful for automations.",
+                "type": "boolean"
+              },
+              "update": {
+                "title": "Update Sensor",
+                "description": "Contact sensor that opens when a new FRITZ!OS update is available (checked every 6 hours).",
+                "type": "boolean"
+              }
+            }
           }
         }
       },
@@ -2069,6 +2085,18 @@
           "items": [
             "options.reboot.on",
             "options.reboot.off"
+          ]
+        },
+        {
+          "key": "options",
+          "type": "section",
+          "title": "Status Sensors",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "options.status.internet",
+            "options.status.update"
           ]
         },
         {

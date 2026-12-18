@@ -1,5 +1,13 @@
 # Changelog
 
+# v6.4.0-beta.8 - 2026-12-18 (test version)
+
+## Notable Changes
+- New status sensors (Options > Status Sensors), both shown in Apple Home as contact sensors that "open" when something needs attention:
+  - **Internet Sensor**: no internet connection.
+  - **Update Sensor**: a new FRITZ!OS update is available (checked every 6 hours, written once to the log).
+- If the FRITZ!Box cannot be reached, the sensors keep their last value instead of reporting a false alarm.
+
 # v6.4.0-beta.7 - 2026-12-17 (test version)
 
 ## Notable Changes
