@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="https://github.com/minhtuannguyen/homebridge-fritz-platform/blob/master/images/fb_logo.png" height="200">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="homebridge-fritz-platform" height="160">
 </p>
 
 # homebridge-fritz-platform
