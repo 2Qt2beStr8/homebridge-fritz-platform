@@ -376,7 +376,7 @@
                       ]
                     }
                   ],
-                  "description": "Shows maximum and current download/upload speed, public IP address and online time (as Eve-style values). Only for the master device, and only if \"Hide Switch\" is off, because the values belong to the FRITZ!Box switch."
+                  "description": "Shows maximum and current download/upload speed, public IP address and online time (as Eve-style values). Only for the master device, and only if \"Hide Switch\" is off, because the values belong to the FRITZ!Box switch. The current speed, public IP and online time have not been tested on real devices yet."
                 },
                 "reconnect": {
                   "title": "Reconnect",

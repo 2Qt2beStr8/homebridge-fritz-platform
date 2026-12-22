@@ -1,5 +1,20 @@
 # Changelog
 
+# v6.4.0 - 2026-12-22
+
+## Notable Changes
+- New optional status sensors (Options > Status Sensors), shown in Apple Home as contact sensors that "open" when something needs attention:
+  - **Internet Sensor**: no internet connection.
+  - **Update Sensor**: a new FRITZ!OS update is available (checked every 6 hours, written once to the log).
+  If the FRITZ!Box cannot be reached, the sensors keep their last value instead of reporting a false alarm. Tested on a FRITZ!Box 7690 for several days; the alarm states have not been triggered on a real device yet (no outage, no update in that time).
+- If the FRITZ!Box cannot be reached for more than 5 minutes, one warning is written to the log, and one message when it is reachable again. Short interruptions stay quiet as before.
+- Typical FRITZ!Box problems (wrong password, TR-064 switched off, missing user rights, unknown host) now get a short hint in the log in plain language, at most once per 10 minutes.
+- Plugin settings page: help texts for all sections that had none; wrong title of the polling section fixed.
+- Broadband option: besides the maximum speed it can show the current download and upload speed, the public IP address and the online time (Eve-style values). **These new values have not been tested on real devices.** They need the FRITZ!Box switch to be visible ("Hide Switch" off). A change of the public IP address is written to the log.
+- A device that was switched from "button" back to "temperature" (e.g. FRITZ!DECT 440) no longer shows "unconfigured button" in the Home app: the old button services are removed automatically.
+- New plugin icon (`branding/`), used in the README.
+- Debug only: with `"debug": true` the first result and every change of the status sensors is written to the log.
+
 # v6.4.0-beta.8 - 2026-12-18 (test version)
 
 ## Notable Changes
