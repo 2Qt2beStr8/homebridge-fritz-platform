@@ -118,7 +118,7 @@ This plugin allows almost full control of **AVM** hardware like:
   - Alarm,
   - Wakeup,
   - DNS Server
-  - Broadband (maximum and current speed, public IP address, online time)
+  - Broadband (maximum speed; current speed, public IP address and online time are untested)
   - Reconnect
   - Child Lock
   - Fallback Internet

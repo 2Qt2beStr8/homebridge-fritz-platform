@@ -11,6 +11,7 @@ class Handler {
     this.state = { internet: 0, update: 0 }; // last known HomeKit values, 0 = fine
     this.lastUpdateCheck = 0;
     this.announcedVersion = null;
+    this.seen = {}; // last raw result written to the debug log, per sensor
   }
 
   configure(api, accessories, polling, meshMaster) {
@@ -49,6 +50,14 @@ class Handler {
     }
   }
 
+  // Debug output only at the first result and when it changes, never on every poll.
+  debugOnce(subtype, text) {
+    if (this.seen[subtype] !== text) {
+      this.seen[subtype] = text;
+      logger.debug(text, subtype === 'internet' ? 'Internet sensor' : 'Update sensor');
+    }
+  }
+
   has(subtype) {
     return this.accessories.some(
       (acc) => acc && acc.context && acc.context.config && acc.context.config.type === 'status' && acc.context.config.subtype === subtype
@@ -65,6 +74,8 @@ class Handler {
         }
 
         const value = toContactState(online);
+
+        this.debugOnce('internet', `WAN connection status via ${serviceId}: ${online ? 'Connected' : 'not connected'}`);
 
         if (value !== this.state.internet) {
           logger.info(online ? 'Internet connection is back.' : 'Internet connection is DOWN.', 'Internet sensor');
@@ -93,6 +104,8 @@ class Handler {
       }
 
       this.lastUpdateCheck = Date.now();
+
+      this.debugOnce('update', `FRITZ!OS update available: ${info.available}${info.version ? ' (' + info.version + ')' : ''}`);
 
       if (info.available && this.announcedVersion !== (info.version || 'unknown')) {
         this.announcedVersion = info.version || 'unknown';
