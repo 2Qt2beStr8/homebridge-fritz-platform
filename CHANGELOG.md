@@ -1,5 +1,13 @@
 # Changelog
 
+# v6.4.1-beta.1 - 2026-12-23 (test version)
+
+## Notable Changes
+- Call monitor (only if you use it): the connection to the FRITZ!Box is now rebuilt automatically after it was lost, for example after a FRITZ!Box restart, with a growing waiting time (10 seconds up to 5 minutes). Before, the call monitor stayed silent until Homebridge was restarted.
+- Call monitor: a malformed message or phonebook can no longer crash the plugin; the error is written to the log instead.
+- More search keywords for the plugin catalog (homekit, wifi, router, thermostat, ...).
+- GitHub: issue forms for bug reports and feature requests.
+
 # v6.4.0 - 2026-12-22
 
 ## Notable Changes
