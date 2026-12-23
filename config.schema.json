@@ -2,7 +2,7 @@
   "pluginAlias": "FritzPlatform",
   "pluginType": "platform",
   "singular": true,
-  "footerDisplay": "For documentation please see [GitHub repository](https://github.com/2Qt2beStr8/homebridge-fritz-platform)",
+  "footerDisplay": "For documentation please see [GitHub repository](https://github.com/2Qt2beStr8/homebridge-fritz-platform). Problem or idea? [Report a bug](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml) or [request a feature](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml). Please remove passwords and tokens from logs and config first.",
   "schema": {
     "type": "object",
     "properties": {

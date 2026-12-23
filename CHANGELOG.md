@@ -1,5 +1,11 @@
 # Changelog
 
+# v6.4.1-beta.3 - 2026-12-23 (test version)
+
+## Notable Changes
+- Easier to report problems: the README (Support section), the "Bug-Report" link in the Homebridge plugin list and the footer of the plugin settings now link directly to the bug report and feature request forms. The forms remind you to remove passwords and tokens.
+- No change to how the plugin works.
+
 # v6.4.1-beta.2 - 2026-12-23 (test version)
 
 ## Notable Changes
