@@ -1,5 +1,12 @@
 # Changelog
 
+# v6.4.1-beta.2 - 2026-12-23 (test version)
+
+## Notable Changes
+- Documentation only, no change to how the plugin works:
+  - README: new overview graphic, the list of supported devices is now at the top, new sections for the status sensors and for security (separate FRITZ!Box user), shorter installation part, more badges.
+  - The instructions for installing from a local clone moved to `docs/Development.md`.
+
 # v6.4.1-beta.1 - 2026-12-23 (test version)
 
 ## Notable Changes
