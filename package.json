@@ -1,6 +1,6 @@
 {
   "name": "@2qt2bestr8/homebridge-fritz-platform",
-  "version": "6.4.0",
+  "version": "6.4.1-beta.1",
   "description": "Homebridge v2 Plugin to control FritzBox router, smarthome devices and more (community fork).",
   "main": "index.js",
   "scripts": {
@@ -34,6 +34,13 @@
     "tr064",
     "avm",
     "callmonitor",
+    "homekit",
+    "apple-home",
+    "router",
+    "wifi",
+    "wlan",
+    "guest-wifi",
+    "thermostat",
     "supports-hap"
   ],
   "engines": {
