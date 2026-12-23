@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest an idea or a new device
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation or problem, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How should it work?
+      description: How would you like it to look in the Home app or in the settings?
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have tried
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: FRITZ!Box or device model (if it is about a device)
+      placeholder: "FRITZ!DECT 500"
+    validations:
+      required: false
+  - type: dropdown
+    id: test
+    attributes:
+      label: Could you test a beta version?
+      description: A new feature can only be released with confidence if someone with the device tries it.
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No"
+    validations:
+      required: false

@@ -1,0 +1,103 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please fill in as much as you can, it makes the problem much easier to find.
+
+        **Never post passwords, tokens or your public IP address.** Remove them from the config and the log first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: A short description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: false
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      description: Shown in the Homebridge UI below the plugin name.
+      placeholder: "6.4.0"
+    validations:
+      required: true
+  - type: input
+    id: fritzbox
+    attributes:
+      label: FRITZ!Box / Repeater model and FRITZ!OS version
+      placeholder: "FRITZ!Box 7690, FRITZ!OS 8.20"
+    validations:
+      required: true
+  - type: input
+    id: homebridge
+    attributes:
+      label: Homebridge and Node.js version
+      placeholder: "Homebridge 2.6.0, Node.js 26.15.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is Homebridge installed?
+      options:
+        - Docker
+        - Raspberry Pi image / hb-service
+        - npm (manual)
+        - Other
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is affected?
+      multiple: true
+      options:
+        - Wi-Fi switches (2.4 / 5 GHz / guest)
+        - Smart home devices (DECT thermostat, plug, sensor, button)
+        - Presence detection
+        - Status sensors (internet / update)
+        - Call monitor
+        - Extras (alarm, wake-up, ring lock, phonebook, DNS)
+        - Router options (reboot, reconnect, broadband)
+        - Settings page in Homebridge
+        - Installation or start
+        - Something else
+    validations:
+      required: false
+  - type: textarea
+    id: config
+    attributes:
+      label: Plugin configuration (optional)
+      description: Open the plugin settings, switch to JSON and paste the relevant part. **Replace passwords and tokens with ********.**
+      render: json
+    validations:
+      required: false
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Set `"debug": true` in the platform config, restart Homebridge, repeat the problem, and paste the relevant lines here.
+        If the problem happens at start, include the first lines after the start.
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I removed passwords, tokens and other private data from the text above.
+          required: true
+        - label: I am using the latest version of the plugin.
+          required: false
+        - label: I looked at the troubleshooting section of the README.
+          required: false
