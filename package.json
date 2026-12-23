@@ -1,6 +1,6 @@
 {
   "name": "@2qt2bestr8/homebridge-fritz-platform",
-  "version": "6.4.1-beta.2",
+  "version": "6.4.1-beta.3",
   "description": "Homebridge v2 Plugin to control FritzBox router, smarthome devices and more (community fork).",
   "main": "index.js",
   "scripts": {
@@ -19,7 +19,7 @@
     "provenance": true
   },
   "bugs": {
-    "url": "https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues"
+    "url": "https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml"
   },
   "homepage": "https://github.com/2Qt2beStr8/homebridge-fritz-platform#readme",
   "keywords": [

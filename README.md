@@ -183,6 +183,9 @@ If the FRITZ!Box cannot be reached, the sensors keep their last value instead of
 
 This is a community-maintained fork, offered **as is**. Bug reports are welcome on [GitHub](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues), but there is no guarantee of response time. Please include your FRITZ!Box model and FRITZ!OS version.
 
+- [Report a bug / Fehler melden](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml)
+- [Request a feature / Wunsch äußern](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml)
+
 ## Disclaimer
 
 All product and company names are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.
