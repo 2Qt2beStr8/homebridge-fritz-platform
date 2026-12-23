@@ -171,7 +171,7 @@ class Handler {
   async poll() {
     let accessory, text, message;
 
-    Callmonitor.client.on('data', async (chunk) => {
+    const onData = async (chunk) => {
       let data = parseMessage(chunk);
 
       if (data[1] === 'ring') {
@@ -488,6 +488,14 @@ class Handler {
           }
         }
       }
+    };
+
+    // A malformed message or phonebook must never crash the plugin
+    Callmonitor.on('data', (chunk) => {
+      onData(chunk).catch((err) => {
+        logger.error('Callmonitor: An error occured while processing a message!');
+        logger.error(err);
+      });
     });
   }
 }

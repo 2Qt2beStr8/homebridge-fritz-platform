@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting and debug guide
+    url: https://github.com/2Qt2beStr8/homebridge-fritz-platform/blob/master/DEBUG.md
+    about: How to switch on debug logging and what the common FRITZ!Box errors mean. Please read this before reporting a problem.
