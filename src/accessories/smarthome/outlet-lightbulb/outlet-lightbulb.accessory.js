@@ -218,12 +218,9 @@ class Accessory {
       power: state || 0,
     });
 
-    setTimeout(
-      () => {
-        this.refreshHistory(serviceOutlet);
-      },
-      10 * 60 * 1000
-    );
+    setTimeout(() => {
+      this.refreshHistory(serviceOutlet);
+    }, 10 * 60 * 1000);
   }
 }
 

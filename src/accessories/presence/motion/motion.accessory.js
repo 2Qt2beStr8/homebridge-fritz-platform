@@ -78,12 +78,9 @@ class Accessory {
       status: state ? 1 : 0,
     });
 
-    setTimeout(
-      () => {
-        this.refreshHistory(service);
-      },
-      10 * 60 * 1000
-    );
+    setTimeout(() => {
+      this.refreshHistory(service);
+    }, 10 * 60 * 1000);
   }
 }
 

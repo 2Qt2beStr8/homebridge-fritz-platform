@@ -48,6 +48,11 @@ test(
     const state = { phone: 1, pressed: 0, window: 0, wan: 'Connected' };
     const url = 'NewX_AVM-DE_UrlSID';
 
+    const pages = {
+      dectSet: '<form><input type="checkbox" name="dect_activ" checked></form>',
+      mobile: '<input type="radio" name="activation" value="disabled" checked>',
+    };
+
     const box = {
       services: {
         'urn:DeviceConfig-com:serviceId:DeviceConfig1': {
@@ -86,7 +91,7 @@ test(
         },
       },
       hosts: () =>
-        `<List><Item><MACAddress>AA:BB:CC:DD:EE:FF</MACAddress><IPAddress>192.168.178.20</IPAddress>` +
+        '<List><Item><MACAddress>AA:BB:CC:DD:EE:FF</MACAddress><IPAddress>192.168.178.20</IPAddress>' +
         `<Active>${state.phone}</Active><HostName>phone</HostName><InterfaceType>802.11</InterfaceType></Item></List>`,
       smarthome: () =>
         '<devicelist>' +
@@ -113,20 +118,15 @@ test(
         '<group identifier="grp1" id="900" functionbitmask="512"><present>1</present><name>Living room extra</name><switch><state>0</state></switch><groupinfo><members>11111 0000001</members></groupinfo></group>' +
         '<group identifier="grp2" id="901" functionbitmask="512"><present>1</present><name>Living room</name><switch><state>1</state></switch><groupinfo><members>11111 0000001,44444 0000001</members></groupinfo></group>' +
         '</devicelist>',
-      lua: (page) =>
-        page.get('page') === 'dectSet'
-          ? '<form><input type="checkbox" name="dect_activ" checked></form>'
-          : page.get('page') === 'mobile'
-            ? '<input type="radio" name="activation" value="disabled" checked>'
-            : '{}',
+      lua: (page) => pages[page.get('page')] || '{}',
       phonebook: () =>
         '<phonebooks><phonebook><contact><person><realName>Anna</realName></person>' +
         '<telephony><number type="home">+49 941 12345</number><number type="work"></number></telephony></contact></phonebook></phonebooks>',
     };
 
     const fake = await startFritzbox(box);
-    box.services['urn:X_AVM-DE_OnTel-com:serviceId:X_AVM-DE_OnTel1'].GetPhonebook.NewPhonebookURL =
-      `http://127.0.0.1:${fake.port}/phonebook.xml`;
+    const onTel = box.services['urn:X_AVM-DE_OnTel-com:serviceId:X_AVM-DE_OnTel1'];
+    onTel.GetPhonebook.NewPhonebookURL = `http://127.0.0.1:${fake.port}/phonebook.xml`;
 
     // homeautoswitch.lua and data.lua are always requested on port 80: send them to the fake box
     const http = require('node:http');
