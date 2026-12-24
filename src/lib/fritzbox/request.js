@@ -7,6 +7,9 @@ const { parseStringPromise } = require('xml2js');
 const { httpRequest } = require('./http');
 const connection = require('../../utils/connection');
 
+// the session id must not end up in error logs
+const maskSid = (url) => String(url).replace(/([?&]sid=)[0-9a-f]+/gi, '$1***');
+
 const decodeEntities = (value) =>
   value
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
@@ -31,7 +34,8 @@ exports.parseInputs = (html) => {
     let attribute;
 
     while ((attribute = attributeRegex.exec(tag[1])) !== null) {
-      const value = attribute[2] !== undefined ? attribute[2] : attribute[3] !== undefined ? attribute[3] : attribute[4];
+      const value =
+        attribute[2] !== undefined ? attribute[2] : attribute[3] !== undefined ? attribute[3] : attribute[4];
       attribs[attribute[1].toLowerCase()] = value !== undefined ? decodeEntities(value) : '';
     }
 
@@ -66,7 +70,7 @@ const toError = async (err, uri, options = {}, withSoap = false) => {
       title: 'Invalid Response',
       code: err.response.statusCode,
       message: err.response.statusMessage,
-      url: err.response.url || uri,
+      url: maskSid(err.response.url || uri),
     };
 
     if (withSoap) {
@@ -99,7 +103,7 @@ const toError = async (err, uri, options = {}, withSoap = false) => {
       title: 'No Response',
       code: err.code,
       message: err.message,
-      url: err.requestUrl || uri,
+      url: maskSid(err.requestUrl || uri),
     };
 
     if (withSoap) {

@@ -4,6 +4,7 @@ const { requestAHA } = require('../../lib/fritzbox/request');
 const { unix } = require('../../utils/time');
 const logger = require('../../utils/logger');
 const { colortemp2api, getValidColor } = require('./smarthome.utils');
+const { findDevice, findGroup } = require('./smarthome.find');
 const Telegram = require('../../lib/telegram');
 
 class Handler {
@@ -12,6 +13,7 @@ class Handler {
       devices: [],
       groups: [],
     };
+    this.hkrTimeouts = new Map();
     this.configured = false;
   }
 
@@ -127,7 +129,7 @@ class Handler {
 
               accessory
                 .getService(this.api.hap.Service.ContactSensor)
-                .getCharacteristic(this.api.hap.Characteristic.ClosedDuration)
+                .getCharacteristic(this.api.hap.Characteristic.OpenDuration)
                 .updateValue(openDuration);
             }
 
@@ -163,7 +165,7 @@ class Handler {
 
               accessory
                 .getService(this.api.hap.Service.ContactSensor)
-                .getCharacteristic(this.api.hap.Characteristic.ClosedDuration)
+                .getCharacteristic(this.api.hap.Characteristic.OpenDuration)
                 .updateValue(openDuration);
             }
 
@@ -237,7 +239,7 @@ class Handler {
           ? accessory.getService(this.api.hap.Service.Outlet)
           : accessory.getService(this.api.hap.Service.Switch);
 
-        let state = accessory.getService(service).getCharacteristic(this.api.hap.Characteristic.On).value;
+        let state = service.getCharacteristic(this.api.hap.Characteristic.On).value;
 
         let bulbState = accessory
           .getService(this.api.hap.Service.Lightbulb)
@@ -268,7 +270,7 @@ class Handler {
         }
 
         try {
-          let device = this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+          let device = findGroup(this.smarthomeList.groups, accessory.displayName);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -283,7 +285,7 @@ class Handler {
                     let currentPower = device.powermeter.power || 0;
                     let totalPower = device.powermeter.energy || 0;
                     let voltage = device.powermeter.voltage || 0;
-                    let ampere = Math.round((currentPower / voltage + Number.EPSILON) * 100) / 100;
+                    let ampere = voltage ? Math.round((currentPower / voltage + Number.EPSILON) * 100) / 100 : 0;
 
                     accessory
                       .getService(this.api.hap.Service.Outlet)
@@ -326,12 +328,12 @@ class Handler {
                     brightness = !isNaN(device.light.brightness.levelpercentage)
                       ? device.light.brightness.levelpercentage
                       : null;
+                  } else {
+                    logger.warn(
+                      'Can not find brightness data - "accType" and/or options correct?',
+                      `${accessory.displayName} (${subtype})`
+                    );
                   }
-                } else {
-                  logger.warn(
-                    'Can not find brightness data - "accType" and/or options correct?',
-                    `${accessory.displayName} (${subtype})`
-                  );
                 }
 
                 if (accessory.context.config.color) {
@@ -339,12 +341,12 @@ class Handler {
                     temp = device.light.color.temperature ? Math.round(1000000 / device.light.color.temperature) : null;
                     hue = !isNaN(device.light.color.hue) ? device.light.color.hue : null;
                     sat = !isNaN(device.light.color.saturation) ? device.light.color.saturation / 2.55 : null;
+                  } else {
+                    logger.warn(
+                      'Can not find color data - "accType" and/or options correct?',
+                      `${accessory.displayName} (${subtype})`
+                    );
                   }
-                } else {
-                  logger.warn(
-                    'Can not find color data - "accType" and/or options correct?',
-                    `${accessory.displayName} (${subtype})`
-                  );
                 }
               } else {
                 logger.warn(
@@ -476,8 +478,8 @@ class Handler {
 
         try {
           let device = !accessory.context.config.group
-            ? this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain))
-            : this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+            ? findDevice(this.smarthomeList.devices, accessory.context.config.ain)
+            : findGroup(this.smarthomeList.groups, accessory.displayName);
 
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
@@ -606,8 +608,8 @@ class Handler {
 
         try {
           let device = !accessory.context.config.group
-            ? this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain))
-            : this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+            ? findDevice(this.smarthomeList.devices, accessory.context.config.ain)
+            : findGroup(this.smarthomeList.groups, accessory.displayName);
 
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
@@ -623,7 +625,7 @@ class Handler {
                     let currentPower = device.powermeter.power || 0;
                     let totalPower = device.powermeter.energy || 0;
                     let voltage = device.powermeter.voltage || 0;
-                    let ampere = Math.round((currentPower / voltage + Number.EPSILON) * 100) / 100;
+                    let ampere = voltage ? Math.round((currentPower / voltage + Number.EPSILON) * 100) / 100 : 0;
 
                     accessory
                       .getService(this.api.hap.Service.Outlet)
@@ -686,7 +688,7 @@ class Handler {
           .getCharacteristic(this.api.hap.Characteristic.CurrentRelativeHumidity).value;
 
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -755,7 +757,7 @@ class Handler {
           .getCharacteristic(this.api.hap.Characteristic.CurrentTemperature).value;
 
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -819,7 +821,7 @@ class Handler {
           .getCharacteristic(this.api.hap.Characteristic.ContactSensorState).value;
 
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -883,7 +885,7 @@ class Handler {
           .getCharacteristic(this.api.hap.Characteristic.ContactSensorState).value;
 
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -947,7 +949,7 @@ class Handler {
           .getCharacteristic(this.api.hap.Characteristic.On).value;
 
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -1002,8 +1004,8 @@ class Handler {
 
         try {
           let device = !accessory.context.config.group
-            ? this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain))
-            : this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+            ? findDevice(this.smarthomeList.devices, accessory.context.config.ain)
+            : findGroup(this.smarthomeList.groups, accessory.displayName);
 
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
@@ -1054,6 +1056,11 @@ class Handler {
                           .updateValue(valvePos);
                       } else {
                         currentState = this.api.hap.Characteristic.CurrentHeaterCoolerState.COOLING;
+
+                        accessory
+                          .getService(this.api.hap.Service.HeaterCooler)
+                          .getCharacteristic(this.api.hap.Characteristic.ValvePosition)
+                          .updateValue(0);
                       }
 
                       accessory
@@ -1140,7 +1147,7 @@ class Handler {
         let validCurrentPosition = state;
 
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -1187,7 +1194,7 @@ class Handler {
           .getCharacteristic(this.api.hap.Characteristic.SmokeDetected).value;
 
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -1281,14 +1288,14 @@ class Handler {
             const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
 
             if (accessory.context.config.group) {
-              let device = this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
               }
             }
 
-            let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+            let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
 
             if (device) {
               accessory.context.config.ain = device.ain;
@@ -1408,14 +1415,14 @@ class Handler {
             const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
 
             if (accessory.context.config.group) {
-              let device = this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
               }
             }
 
-            let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+            let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
 
             if (device) {
               accessory.context.config.ain = device.ain;
@@ -1532,14 +1539,14 @@ class Handler {
             const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
 
             if (accessory.context.config.group) {
-              let device = this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
               }
             }
 
-            let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+            let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
 
             if (device) {
               accessory.context.config.ain = device.ain;
@@ -1584,14 +1591,14 @@ class Handler {
             const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
 
             if (accessory.context.config.group) {
-              let device = this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
               }
             }
 
-            let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+            let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
 
             if (device) {
               accessory.context.config.ain = device.ain;
@@ -1630,14 +1637,14 @@ class Handler {
             const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
 
             if (accessory.context.config.group) {
-              let device = this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
               }
             }
 
-            let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+            let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
 
             if (device) {
               accessory.context.config.ain = device.ain;
@@ -1657,12 +1664,12 @@ class Handler {
                  * leads to problems.
                  */
 
-                if (accessory.context.hkrTimeout) {
-                  clearTimeout(accessory.context.hkrTimeout);
-                  accessory.context.hkrTimeout = null;
-                }
+                clearTimeout(this.hkrTimeouts.get(accessory.UUID));
 
-                accessory.context.hkrTimeout = setTimeout(async () => {
+                // not stored in accessory.context, because Homebridge writes the context to disk
+                const hkrTimeout = setTimeout(async () => {
+                  this.hkrTimeouts.delete(accessory.UUID);
+
                   try {
                     logger.info(`Temperature ${state}`, `${accessory.displayName} (${subtype})`);
                     let temp = Math.round((Math.min(Math.max(state, 8), 28) - 8) * 2) + 16;
@@ -1680,6 +1687,9 @@ class Handler {
                     logger.error(err, `${accessory.displayName} (${subtype})`);
                   }
                 }, 100);
+
+                delete accessory.context.hkrTimeout; // left over from older versions
+                this.hkrTimeouts.set(accessory.UUID, hkrTimeout);
               } else {
                 logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
@@ -1754,14 +1764,14 @@ class Handler {
             const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
 
             if (accessory.context.config.group) {
-              let device = this.smarthomeList.groups.find((device) => device.name.includes(accessory.displayName));
+              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
               }
             }
 
-            let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+            let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
 
             if (device) {
               accessory.context.config.ain = device.ain;

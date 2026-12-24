@@ -1,17 +1,30 @@
-# Installation
+# Preparing the FRITZ!Box
 
-Before you can use this plugin, you must activate the following options in the FritzBox settings under **Home network > Network**
+## 1. Allow access for applications
 
-**<u>Enable:</u>**
+In the FRITZ!Box open **Home Network > Network > Network Settings** and enable:
 
 - [x] Allow access for applications
 - [x] Transmit status information via UPnP
 
-![Settings](https://raw.githubusercontent.com/SeydX/homebridge-fritz-platform/master/docs/images/heimnetzfreigabe.png)
+![Settings](https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/heimnetzfreigabe.png)
 
+(The page looks a little different depending on the FRITZ!OS version.)
 
-## Rights
+## 2. Create a user for Homebridge
 
-I also recommend giving the user full rights to make the plugin work properly
+Create a separate user under **System > FRITZ!Box Users** and give it these rights:
 
-![User Rights](https://raw.githubusercontent.com/SeydX/homebridge-fritz-platform/master/docs/images/user_rights.jpg)
+| Right | Needed for |
+| --- | --- |
+| FRITZ!Box Settings | everything (required) |
+| Smart Home | FRITZ!DECT and other smart home devices |
+| Voice messages, fax messages, FRITZ!App Fon and call list | answering machine, call deflection, phonebook |
+
+**Leave these switched off**, the plugin does not need them:
+
+- Access from the Internet
+- Access to NAS contents
+- VPN
+
+Enter the name and password of this user in the plugin settings.

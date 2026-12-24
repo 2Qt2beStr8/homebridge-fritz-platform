@@ -96,7 +96,7 @@
             "igd": {
               "title": "IGD",
               "type": "boolean",
-              "description": "Enables IGD endpoint on requests. Please disable if device seems to be offline in Apple Home.",
+              "description": "No longer used, this setting has no effect.",
               "default": false
             },
             "manufacturer": {
@@ -473,7 +473,7 @@
             "threshold": {
               "title": "Threshold",
               "type": "integer",
-              "description": "Some devices deliberately disconnect from the network once the screen is turned off to save power. Ping works by keeping track of the last time a device was seen, and comparing that to a threshold value (in minutes). (Default: 15min)",
+              "description": "Some devices deliberately disconnect from the network once the screen is turned off to save power. Ping works by keeping track of the last time a device was seen, and comparing that to a threshold value (in minutes). (Empty = 0. 15 is a good value to start with.)",
               "condition": {
                 "functionBody": "try { return model.presence[arrayIndices[0]].ping } catch(e){ return false }"
               }
@@ -481,8 +481,8 @@
             "onDelay": {
               "title": "Delay on detection",
               "type": "integer",
-              "placeholder": 30,
-              "description": "Delay timer (s) before switching to detected.",
+              "placeholder": 0,
+              "description": "Wait this many seconds before the device counts as present. Empty or 0 = no extra waiting time, it switches with one of the next checks.",
               "condition": {
                 "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
               }
@@ -490,8 +490,8 @@
             "offDelay": {
               "title": "Delay on NO detection",
               "type": "integer",
-              "placeholder": 90,
-              "description": "Delay timer (s) before switching to NOT detected.",
+              "placeholder": 0,
+              "description": "Wait this many seconds before the device counts as gone. 180 is a good value for phones, because they leave the Wi-Fi for a short time when they sleep or restart. Empty or 0 = no extra waiting time, it switches with one of the next checks.",
               "condition": {
                 "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
               }
@@ -822,7 +822,7 @@
             "polling": {
               "title": "Polling",
               "type": "integer",
-              "description": "Polling timer.",
+              "description": "How often the device is checked, in seconds. At least 15. Empty = 30.",
               "placeholder": 30,
               "minimum": 10,
               "condition": {
@@ -832,7 +832,7 @@
             "onDelay": {
               "title": "Delay on detection",
               "type": "integer",
-              "description": "Delay timer (s) before switching to detected.",
+              "description": "Wait this many seconds before the device counts as present. Empty or 0 = no extra waiting time, it switches with one of the next checks.",
               "condition": {
                 "functionBody": "try { return model.network[arrayIndices[0]].active } catch(e){ return false }"
               }
@@ -840,7 +840,7 @@
             "offDelay": {
               "title": "Delay on NO detection",
               "type": "integer",
-              "description": "Delay timer (s) before switching to NOT detected.",
+              "description": "Wait this many seconds before the device counts as gone. 180 is a good value for phones, because they leave the Wi-Fi for a short time when they sleep or restart. Empty or 0 = no extra waiting time, it switches with one of the next checks.",
               "condition": {
                 "functionBody": "try { return model.network[arrayIndices[0]].active } catch(e){ return false }"
               }
@@ -1251,7 +1251,7 @@
             "properties": {
               "active": {
                 "title": "Active",
-                "description": "If enabled, a switch/characteristic will be exposed to Apple Home to toggle target fallback internet option.",
+                "description": "If enabled, a switch/characteristic will be exposed to Apple Home to toggle target fallback internet option. (Not tested on real devices yet.)",
                 "type": "boolean"
               },
               "provider": {

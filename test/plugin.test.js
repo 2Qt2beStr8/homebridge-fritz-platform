@@ -5,7 +5,7 @@ const assert = require('node:assert');
 
 function dependenciesInstalled() {
   try {
-    require.resolve('@seydx/fritzbox');
+    ['xml2js', 'xmlbuilder', 'fs-extra', 'form-data', 'ping', 'debug'].forEach((name) => require.resolve(name));
     return true;
   } catch {
     return false;

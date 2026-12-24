@@ -1,15 +1,7 @@
 {
-    "bridge": {
-        ...
-    },
-    "plugins": [
-        ...
-    ],
-    "accessories": [
-        ...
-    ],
     "platforms": [
         {
+            "platform": "FritzPlatform",
             "name": "FritzPlatform",
             "debug": true,
             "devices": [
@@ -18,15 +10,14 @@
                     "name": "FritzBox 7590",
                     "host": "192.168.178.1",
                     "port": 49000,
-                    "username": "Test",
-                    "password": "Test123",
+                    "username": "YOUR_USER",
+                    "password": "YOUR_PASSWORD",
                     "manufacturer": "Fritz Box",
                     "model": "7590",
                     "serialNumber": "12345",
                     "master": true,
                     "ssl": true,
                     "tr064": true,
-                    "igd": false,
                     "readOnly": false,
                     "hide": true,
                     "connection": "dsl",
@@ -50,8 +41,8 @@
                     "name": "FritzBox 7430 BU",
                     "host": "192.168.178.28",
                     "port": 49000,
-                    "username": "Test",
-                    "password": "Test123",
+                    "username": "YOUR_USER",
+                    "password": "YOUR_PASSWORD",
                     "manufacturer": "Fritz Box",
                     "model": "7430 BU",
                     "serialNumber": "12345",
@@ -60,7 +51,6 @@
                     "hide": false,
                     "ssl": true,
                     "tr064": true,
-                    "igd": false,
                     "wifiUnits": 2,
                     "options": {
                         "wifi_2ghz": "characteristic",
@@ -75,11 +65,10 @@
                     "name": "FritzRepeater",
                     "host": "192.168.178.66",
                     "port": 49000,
-                    "username": "Test",
-                    "password": "Test123",
+                    "username": "YOUR_USER",
+                    "password": "YOUR_PASSWORD",
                     "ssl": true,
                     "tr064": true,
-                    "igd": false,
                     "manufacturer": "FritzBox",
                     "model": "Repeater",
                     "serialNumber": "123456",
@@ -95,10 +84,10 @@
                 }
             ],
             "presence": [
-                { 
+                {
                     "active": true,
                     "blockTelegram": true,
-                    "name": "Seyit",
+                    "name": "Anna",
                     "address": "11:1A:25:22:88:33",
                     "accType": "occupancy",
                     "ping": true,
@@ -108,7 +97,7 @@
                 },
                 {
                     "active": true,
-                    "name": "Test",
+                    "name": "Ben",
                     "address": "06:64:F0:49:63:F8",
                     "accType": "motion"
                 }
@@ -125,7 +114,7 @@
                     "active": true,
                     "name": "Daughter",
                     "ips": [
-                        "192.168.178.99", 
+                        "192.168.178.99",
                         "192.168.178.11"
                     ]
                 }
@@ -134,7 +123,7 @@
                 {
                     "active": true,
                     "name": "DECT 200",
-                    "ain": "11630 0190819",
+                    "ain": "00001 0000000",
                     "energy": true,
                     "temperature": true,
                     "accType": "switch",
@@ -142,21 +131,15 @@
                 },
                 {
                     "active": true,
-                    "name": "DECT 200 Temperature",
-                    "ain": "11630 0190819",
-                    "accType": "temperature"
-                },
-                {
-                    "active": true,
                     "name": "HAN FUN Sensor",
-                    "ain": "119340107283",
+                    "ain": "00002 0000000",
                     "accType": "contact",
                     "battery": true
                 },
                 {
                     "active": true,
                     "name": "DECT 301",
-                    "ain": "09995 0692315",
+                    "ain": "00003 0000000",
                     "temperature": true,
                     "window": true,
                     "openWindow": true,
@@ -165,22 +148,8 @@
                 },
                 {
                     "active": true,
-                    "name": "DECT 301",
-                    "ain": "09995 0692315",
-                    "accType": "window",
-                    "battery": true
-                },
-                {
-                    "active": true,
-                    "name": "DECT 301",
-                    "ain": "09995 0692315",
-                    "accType": "temperature",
-                    "battery": true
-                },
-                {
-                    "active": true,
                     "name": "DECT 500",
-                    "ain": "09995 0692315",
+                    "ain": "00004 0000000",
                     "accType": "lightbulb",
                     "brightness": true,
                     "color": true
@@ -188,7 +157,7 @@
                 {
                     "active": true,
                     "name": "DECT 400",
-                    "ain": "09995 0692315",
+                    "ain": "00005 0000000",
                     "accType": "button",
                     "buttons": 1,
                     "longPress": true
@@ -196,7 +165,7 @@
                 {
                     "active": true,
                     "name": "DECT 440",
-                    "ain": "09995 0692315",
+                    "ain": "00006 0000000",
                     "accType": "button",
                     "buttons": 4,
                     "longPress": false
@@ -207,9 +176,9 @@
                     "active": true,
                     "name": "Camera",
                     "address": "B0:D5:9D:B5:A7:C1",
-                    "polling": 60,                    
+                    "polling": 60,
                     "offDelay": 20,
-                    "onDelay": 0                                        
+                    "onDelay": 0
                 }
             ],
             "callmonitor": {
@@ -285,11 +254,15 @@
                 "reboot": {
                     "on": "/var/lib/homebridgee/rebootOn.sh",
                     "off": "/var/lib/homebridge/rebootOff.sh"
+                },
+                "status": {
+                    "internet": true,
+                    "update": true
                 }
             },
             "telegram": {
                 "active": true,
-                "token": "123456678:Aaahdjeijbdnkkiwhwhwbwk_hahqh124",
+                "token": "YOUR_BOT_TOKEN",
                 "chatID": "-11223344556677",
                 "messages": {
                     "presence": {
@@ -322,8 +295,7 @@
                         "finished": "@ finished!"
                     }
                 }
-            },
-            "platform": "FritzPlatform"
+            }
         }
     ]
 }

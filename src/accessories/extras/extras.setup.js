@@ -5,7 +5,7 @@ const { UUIDgenerate } = require('../../utils/utils');
 const Config = require('./extras.config');
 
 const Setup = (devices, extrasConfig, meshMaster) => {
-  const validExtrasInConfig = ['alarm', 'phoneBook', 'ringlock', 'wakeup', 'dnsServer'];
+  const validExtrasInConfig = ['alarm', 'phoneBook', 'ringlock', 'wakeup', 'dnsServer', 'fallbackInternet'];
 
   let extras = Object.keys(extrasConfig).filter(
     (name) => validExtrasInConfig.includes(name) && extrasConfig[name].active && extrasConfig[name].accType === 'switch'

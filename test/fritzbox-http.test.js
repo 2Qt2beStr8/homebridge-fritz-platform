@@ -41,7 +41,9 @@ function digestServer(handlerForAuthed) {
   const server = http.createServer((req, res) => {
     const auth = req.headers.authorization;
     if (!auth) {
-      res.writeHead(401, { 'WWW-Authenticate': `Digest realm="${realm}", nonce="${nonce}", qop="auth", algorithm=MD5` });
+      res.writeHead(401, {
+        'WWW-Authenticate': `Digest realm="${realm}", nonce="${nonce}", qop="auth", algorithm=MD5`,
+      });
       return res.end();
     }
     const f = Object.fromEntries([...auth.matchAll(/(\w+)=(?:"([^"]*)"|([^,\s]+))/g)].map((m) => [m[1], m[2] ?? m[3]]));
@@ -138,7 +140,10 @@ test('request.js: AHA, LUA parsing and error shapes', async () => {
   const host = `127.0.0.1:${server.address().port}`;
 
   try {
-    assert.strictEqual(await requestAHA(host, { switchcmd: 'getdevicelistinfos', sid: 'ab' }), 'query:switchcmd=getdevicelistinfos&sid=ab');
+    assert.strictEqual(
+      await requestAHA(host, { switchcmd: 'getdevicelistinfos', sid: 'ab' }),
+      'query:switchcmd=getdevicelistinfos&sid=ab'
+    );
 
     const found = await requestLUA({ sid: 'x', page: 'y' }, host, '/data.lua', 'foo', false, 'baz');
     assert.strictEqual(found.value, 'baz');
@@ -160,11 +165,14 @@ test('request.js: AHA, LUA parsing and error shapes', async () => {
       assert.ok(err.soap);
       return true;
     });
-    await assert.rejects(requestAHA(host, { a: 'b' }).then(() => requestLUA({}, host, '/missing', 'a', false)), (err) => {
-      assert.strictEqual(err.title, 'Invalid Response');
-      assert.strictEqual(err.code, 404);
-      return true;
-    });
+    await assert.rejects(
+      requestAHA(host, { a: 'b' }).then(() => requestLUA({}, host, '/missing', 'a', false)),
+      (err) => {
+        assert.strictEqual(err.title, 'Invalid Response');
+        assert.strictEqual(err.code, 404);
+        return true;
+      }
+    );
   } finally {
     server.close();
   }

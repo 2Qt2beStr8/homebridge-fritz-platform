@@ -73,7 +73,7 @@ const Setup = (devices, callmonitorConfig) => {
       }
     }
 
-    Callmonitor.configure(callmonitorConfig);
+    Callmonitor.configure(device);
   }
 };
 

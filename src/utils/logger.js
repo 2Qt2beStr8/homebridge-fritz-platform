@@ -31,6 +31,9 @@ const isTransientNetworkError = (message) => {
   return false;
 };
 
+// Session ids of the FRITZ!Box must not end up in logs that users post in public
+const maskSid = (text) => text.replace(/(\bsid"?\s*[:=]\s*"?)[0-9a-f]{16}/gi, '$1***');
+
 class Logger {
   constructor() {
     this.log = console;
@@ -82,9 +85,9 @@ class Logger {
         formatted += message.message;
       }
     } else if (typeof message === 'object') {
-      formatted += JSON.stringify(message);
+      formatted += maskSid(String(JSON.stringify(message)));
     } else {
-      formatted += message;
+      formatted += maskSid(String(message));
     }
 
     return formatted;

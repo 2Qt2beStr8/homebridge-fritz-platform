@@ -2,8 +2,6 @@
 
 const debug = require('debug')('fritzbox:device');
 const { URL } = require('url');
-const { from, lastValueFrom, range } = require('rxjs');
-const { switchMap, map, mergeMap, tap, toArray } = require('rxjs/operators');
 
 const { requestXml } = require('./request');
 const Service = require('./service');
@@ -13,6 +11,8 @@ const TR064_DESC_URL = '/tr64desc.xml';
 const IGD_DESC_URL = '/igddesc.xml';
 
 const isServiceList = (service) => Array.isArray(service);
+// xml2js returns nothing for no entry, an object for one entry and an array for more
+const toArray = (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
 const isDeviceList = (device) => Array.isArray(device);
 
 const DEFAULTS = {
@@ -173,33 +173,6 @@ class Fritzbox {
     return;
   }
 
-  async getAllHosts() {
-    await this.initialize();
-
-    const source = from(this.exec('urn:LanDeviceHosts-com:serviceId:Hosts1', 'GetHostNumberOfEntries')).pipe(
-      switchMap((result) => range(1, parseInt(result.NewHostNumberOfEntries, 0) - 1)),
-      tap((result) => debug('Result', result)),
-      mergeMap(
-        (idx) =>
-          this.exec('urn:LanDeviceHosts-com:serviceId:Hosts1', 'GetGenericHostEntry', {
-            NewIndex: idx,
-          }),
-        20
-      ),
-      map((entry) => ({
-        mac: entry.NewMACAddress,
-        ip: entry.NewIPAddress,
-        active: entry.NewActive === '1',
-        name: entry.NewHostName,
-        interface: entry.NewInterfaceType,
-      })),
-
-      toArray()
-    );
-
-    return await lastValueFrom(source);
-  }
-
   async getAllHostsV2() {
     await this.initialize();
 
@@ -207,7 +180,7 @@ class Fritzbox {
     const uri = `${this.url.protocol}//${this.url.hostname}:${this.url.port}${response['NewX_AVM-DE_HostListPath']}`;
     const hosts = await requestXml(uri, { https: { rejectUnauthorized: false } });
 
-    return hosts.List.Item.map((entry) => ({
+    return toArray(hosts.List.Item).map((entry) => ({
       mac: entry.MACAddress,
       ip: entry.IPAddress,
       active: entry.Active === '1',
@@ -221,19 +194,11 @@ class Fritzbox {
 
     const response = await this.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
     const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
-    const uri = `http://${this.url.hostname}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}}`;
+    const uri = `http://${this.url.hostname}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`;
     const devices = await requestXml(uri, { https: { rejectUnauthorized: false } });
 
-    if (!Array.isArray(devices.devicelist.device)) {
-      devices.devicelist.device = [devices.devicelist.device];
-    }
-
-    if (devices.devicelist.group && !Array.isArray(devices.devicelist.group)) {
-      devices.devicelist.group = [devices.devicelist.group];
-    }
-
-    const deviceList = (devices.devicelist.device || []).filter((device) => device['$'].functionbitmask !== '1');
-    const groupList = (devices.devicelist.group || []).filter((device) => device['$'].functionbitmask !== '1');
+    const deviceList = toArray(devices.devicelist.device).filter((device) => device['$'].functionbitmask !== '1');
+    const groupList = toArray(devices.devicelist.group).filter((device) => device['$'].functionbitmask !== '1');
 
     const formattedDeviceList = deviceList.map((device) => {
       const formattedDevice = {
@@ -571,6 +536,10 @@ class Fritzbox {
               temperature: null,
             };
           } else if (cTemps.length) {
+            if (!formattedGroup.light) {
+              formattedGroup.light = {};
+            }
+
             formattedGroup.light.color = {
               hue: null,
               saturation: null,
@@ -689,9 +658,9 @@ class Fritzbox {
             formattedGroup.associated.find((associatedDevice) => associatedDevice.id === hkrDevice.id)
           );
 
-          const currentTemps = associatedDevices.map((associatedDevice) => {
-            return parseInt(associatedDevice.thermostat.current);
-          });
+          const currentTemps = associatedDevices
+            .map((associatedDevice) => parseFloat(associatedDevice.thermostat.current))
+            .filter((temp) => !isNaN(temp));
 
           const sum = currentTemps.reduce((a, b) => a + b, 0);
           const avg = sum / currentTemps.length || 0;

@@ -7,13 +7,13 @@ git clone https://github.com/2Qt2beStr8/homebridge-fritz-platform.git
 cd homebridge-fritz-platform
 npm install
 sudo npm link                # exposes the package globally
-sudo npm link homebridge-fritz-platform   # in your homebridge user dir
+sudo npm link @2qt2bestr8/homebridge-fritz-platform   # in your homebridge user dir
 sudo hb-service restart
 ```
 #### On a Raspberry Pi (or any Linux machine running Homebridge as the `homebridge` user)
 
 ```bash
-git clone https://github.com/2Qt2beStr8/homebridge-fritz-platform.git 
+git clone https://github.com/2Qt2beStr8/homebridge-fritz-platform.git
 cd homebridge-fritz-platform
 
 npm install
