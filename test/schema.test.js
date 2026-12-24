@@ -67,6 +67,7 @@ test('links in the documentation point to existing files', () => {
   const files = [
     'README.md',
     'DEBUG.md',
+    'example/MultipleInstances.md',
     ...fs
       .readdirSync(path.join(root, 'docs'))
       .filter((f) => f.endsWith('.md'))

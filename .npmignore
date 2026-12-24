@@ -58,14 +58,8 @@ yarn.lock
 test/
 .github
 .vscode
-demo
-images
-example-config.json
-.prettierrc.json
 .eslintrc.js
 docs
-cmd
-test.js
 branding
 example
 CONTRIBUTING.md
