@@ -1,46 +1,20 @@
-# Multiple instances
+# Scripts for a FRITZ!Box reboot
 
-If you are using multiple instances, than the reboot functionality will be perfect for you. The plugin includes 2 scripts to run with your reboot. 
+If you run several Homebridge instances, you can stop them before the plugin restarts the FRITZ!Box and start them again when it is back.
 
-E.g. the included [ON script](https://github.com/2Qt2beStr8/homebridge-fritz-platform/blob/master/cmd/reboot-start.sh) will let stop all your homebridge instances before shutting down your network
-and the [OFF script](https://github.com/2Qt2beStr8/homebridge-fritz-platform/blob/master/cmd/reboot-finished.sh) will let you restart all of your homebridge instances after reboot is done and network is up!
+1. Copy [reboot-start.sh](reboot-start.sh) and [reboot-finished.sh](reboot-finished.sh) to a folder that Homebridge can read, for example `/var/lib/homebridge`.
+2. Replace the service names in both files with your own. Do not stop the instance that runs this plugin, otherwise nobody starts the others again.
+3. Enter the complete paths in the plugin settings under **Options > Reboot**, or in `config.json`:
 
-This is ideal for people who do not want to worry about rebooting
-
-**Example reboot-start.sh**
-```
-#!/bin/bash
-#Homebridge Fritz Platform - reboot-start.sh
-
-######################################## Instance names to stop ########################################
-
-sudo systemctl stop homebridge-dev.service
-sudo systemctl stop homebridge-hue.service
-sudo systemctl stop homebridge-alexa.service
-
-############################################## stop delay ##############################################
-
-sleep 15
-echo 1
+```json
+"options": {
+  "reboot": {
+    "on": "/var/lib/homebridge/reboot-start.sh",
+    "off": "/var/lib/homebridge/reboot-finished.sh"
+  }
+}
 ```
 
-**Example reboot-finished.sh**
-```
-#!/bin/bash
-#Homebridge Fritz Platform - reboot-finished.sh
+The scripts run as the user of Homebridge. This user must be allowed to run `systemctl` with `sudo` without a password.
 
-################################ Instance names to start after network reboot ############################
-
-sudo systemctl restart homebridge-dev.service
-sudo systemctl restart homebridge-hue.service
-sudo systemctl restart homebridge-alexa.service
-
-############################## extra start for homebridge-fritz-platform ###################################
-
-sleep 20
-sudo systemctl restart homebridge
-
-echo 1
-```
-
-**Note:** The .services must be replaced with own instances
+The switch of the FRITZ!Box must be visible in Apple Home for this ("Hide Switch" off), because the scripts belong to it.

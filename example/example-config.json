@@ -252,8 +252,8 @@
                     "accType": "occupancy"
                 },
                 "reboot": {
-                    "on": "/var/lib/homebridgee/rebootOn.sh",
-                    "off": "/var/lib/homebridge/rebootOff.sh"
+                    "on": "/var/lib/homebridge/reboot-start.sh",
+                    "off": "/var/lib/homebridge/reboot-finished.sh"
                 },
                 "status": {
                     "internet": true,
