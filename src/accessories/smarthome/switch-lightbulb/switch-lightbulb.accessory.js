@@ -114,12 +114,6 @@ class Accessory {
       this.accessory.configureController(this.adaptiveLightingController);
       this.accessory.adaptiveLightingController = this.adaptiveLightingController;
     } else {
-      if (serviceLightbulb.testCharacteristic(this.api.hap.Characteristic.Brightness)) {
-        serviceLightbulb.removeCharacteristic(
-          serviceLightbulb.getCharacteristic(this.api.hap.Characteristic.Brightness)
-        );
-      }
-
       if (serviceLightbulb.testCharacteristic(this.api.hap.Characteristic.Hue)) {
         serviceLightbulb.removeCharacteristic(serviceLightbulb.getCharacteristic(this.api.hap.Characteristic.Hue));
       }

@@ -292,7 +292,9 @@ class Handler {
           const body = await requestLUA(formData, fritzbox.url.hostname, '/data.lua', 'dect_activ');
           logger.debug(body, `${accessory.displayName} (${subtype})`);
 
-          state = body.checked || body.checked === '';
+          if (body.length) {
+            state = 'checked' in body[0].attribs;
+          }
         } catch (err) {
           logger.warn('An error occured during getting state!', `${accessory.displayName} (${subtype})`);
           logger.error(err, `${accessory.displayName} (${subtype})`);
@@ -362,10 +364,10 @@ class Handler {
           const body = await requestLUA(formData, fritzbox.url.hostname, '/data.lua');
           logger.debug(body, `${accessory.displayName} (${subtype})`);
 
-          if (body && body.data && body.data.ledSettings) {
+          if (body && body.data) {
             if (body.data.ledSettings) {
               state = parseInt(body.data.ledSettings.ledDisplay) === 0;
-            } else {
+            } else if (body.data.led_display !== undefined) {
               //old fw
               state = parseInt(body.data.led_display) === 0;
             }
@@ -489,6 +491,10 @@ class Handler {
     for (const serviceId of services) {
       try {
         const info = await fritzbox.exec(serviceId, 'GetInfo');
+
+        if (info.NewConnectionStatus !== 'Connected') {
+          continue; // the other service may be the one in use
+        }
 
         if (info.NewExternalIPAddress) {
           if (accessory.context.publicIp && accessory.context.publicIp !== info.NewExternalIPAddress) {

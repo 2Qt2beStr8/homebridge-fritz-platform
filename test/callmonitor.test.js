@@ -139,25 +139,74 @@ const hasDependencies = (() => {
   }
 })();
 
-test('callmonitor handler survives a malformed message', { skip: !hasDependencies && 'dependencies not installed (run npm ci)' }, async () => {
-  const handler = require('../src/accessories/callmonitor/callmonitor.handler');
-  const lib = require('../src/lib/callmonitor');
+test(
+  'callmonitor handler survives a malformed message',
+  { skip: !hasDependencies && 'dependencies not installed (run npm ci)' },
+  async () => {
+    const handler = require('../src/accessories/callmonitor/callmonitor.handler');
+    const lib = require('../src/lib/callmonitor');
 
-  const rejections = [];
-  const onRejection = (err) => rejections.push(err);
-  process.on('unhandledRejection', onRejection);
+    const rejections = [];
+    const onRejection = (err) => rejections.push(err);
+    process.on('unhandledRejection', onRejection);
 
-  handler.accessories = [];
-  handler.api = { user: { storagePath: () => '/nonexistent' } };
+    handler.accessories = [];
+    handler.api = { user: { storagePath: () => '/nonexistent' } };
 
-  await handler.poll(); // registers the listener on the callmonitor object
+    await handler.poll(); // registers the listener on the callmonitor object
 
-  lib.emit('data', Buffer.from('this is not a call monitor message'));
-  lib.emit('data', Buffer.from('01.01.26 10:00:00;RING;1;0123;0456;SIP0;'));
+    lib.emit('data', Buffer.from('this is not a call monitor message\n'));
+    lib.emit('data', Buffer.from('01.01.26 10:00:00;RING;1;0123;0456;SIP0;\n'));
 
-  await wait(200);
-  process.off('unhandledRejection', onRejection);
-  lib.removeAllListeners('data');
+    await wait(200);
+    process.off('unhandledRejection', onRejection);
+    lib.removeAllListeners('data');
 
-  assert.deepStrictEqual(rejections, []);
-});
+    assert.deepStrictEqual(rejections, []);
+  }
+);
+
+test(
+  'call sensor: filters, split and joined messages, always closes again',
+  { skip: !hasDependencies && 'dependencies not installed (run npm ci)' },
+  async () => {
+    const { constructor: Handler } = require('../src/accessories/callmonitor/callmonitor.handler');
+    const lib = require('../src/lib/callmonitor');
+    const handler = new Handler();
+    const values = {};
+    const hap = {
+      Service: { ContactSensor: 's' },
+      Characteristic: { ContactSensorState: 'state', Caller: 'caller', Called: 'called' },
+    };
+
+    handler.accessories = ['incoming', 'outgoing'].map((subtype) => ({
+      displayName: subtype,
+      // only incomingTo is set: an outgoing call must still close its sensor again
+      context: { config: { subtype, incomingFrom: [], incomingTo: ['555'], outgoingFrom: [] } },
+      getService: () => ({ getCharacteristic: (type) => ({ updateValue: (v) => (values[`${subtype} ${type}`] = v) }) }),
+    }));
+    handler.api = { hap, user: { storagePath: () => require('node:os').tmpdir() } };
+    handler.configured = true;
+    await handler.poll();
+
+    try {
+      lib.emit('data', Buffer.from('01.01.26 10:00:00;CALL;1;4;777;0123;SIP0;\r\n'));
+      await until(() => values['outgoing state'] === 1);
+      lib.emit('data', Buffer.from('01.01.26 10:00:05;DISCON'));
+      lib.emit('data', Buffer.from('NECT;1;5;\r\n'));
+      await until(() => values['outgoing state'] === 0);
+
+      lib.emit('data', Buffer.from('01.01.26 10:01:00;RING;2;0123;999;SIP0;\n01.01.26 10:01:01;DISCONNECT;2;0;\n'));
+      await wait(200);
+      assert.strictEqual(values['incoming state'], undefined, 'other number is ignored');
+
+      lib.emit('data', Buffer.from('01.01.26 10:02:00;RING;3;0123;555;SIP0;\n'));
+      await until(() => values['incoming state'] === 1);
+      lib.emit('data', Buffer.from('01.01.26 10:02:05;DISCONNECT;3;0;\n'));
+      await until(() => values['incoming state'] === 0);
+    } finally {
+      lib.removeAllListeners('data');
+      lib.removeAllListeners('connected');
+    }
+  }
+);

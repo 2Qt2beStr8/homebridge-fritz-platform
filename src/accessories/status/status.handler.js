@@ -39,7 +39,12 @@ class Handler {
     this.state[subtype] = value;
 
     const accessory = this.accessories.find(
-      (acc) => acc && acc.context && acc.context.config && acc.context.config.type === 'status' && acc.context.config.subtype === subtype
+      (acc) =>
+        acc &&
+        acc.context &&
+        acc.context.config &&
+        acc.context.config.type === 'status' &&
+        acc.context.config.subtype === subtype
     );
 
     if (accessory) {
@@ -60,11 +65,18 @@ class Handler {
 
   has(subtype) {
     return this.accessories.some(
-      (acc) => acc && acc.context && acc.context.config && acc.context.config.type === 'status' && acc.context.config.subtype === subtype
+      (acc) =>
+        acc &&
+        acc.context &&
+        acc.context.config &&
+        acc.context.config.type === 'status' &&
+        acc.context.config.subtype === subtype
     );
   }
 
   async checkInternet() {
+    let offline = null;
+
     for (const serviceId of WAN_SERVICES) {
       try {
         const online = parseInternetStatus(await this.fritzbox.exec(serviceId, 'GetInfo'));
@@ -73,20 +85,33 @@ class Handler {
           continue;
         }
 
-        const value = toContactState(online);
-
-        this.debugOnce('internet', `WAN connection status via ${serviceId}: ${online ? 'Connected' : 'not connected'}`);
-
-        if (value !== this.state.internet) {
-          logger.info(online ? 'Internet connection is back.' : 'Internet connection is DOWN.', 'Internet sensor');
+        if (online) {
+          this.publishInternet(true, serviceId);
+          return;
         }
 
-        this.publish('internet', value);
-        return;
+        offline = offline || serviceId;
       } catch (err) {
         logger.debug(err, 'Internet sensor');
       }
     }
+
+    // Only one of the two services is in use (IP or PPP), so it is offline only if none is connected
+    if (offline) {
+      this.publishInternet(false, offline);
+    }
+  }
+
+  publishInternet(online, serviceId) {
+    const value = toContactState(online);
+
+    this.debugOnce('internet', `WAN connection status via ${serviceId}: ${online ? 'Connected' : 'not connected'}`);
+
+    if (value !== this.state.internet) {
+      logger.info(online ? 'Internet connection is back.' : 'Internet connection is DOWN.', 'Internet sensor');
+    }
+
+    this.publish('internet', value);
   }
 
   async checkUpdate() {
@@ -105,14 +130,14 @@ class Handler {
 
       this.lastUpdateCheck = Date.now();
 
-      this.debugOnce('update', `FRITZ!OS update available: ${info.available}${info.version ? ' (' + info.version + ')' : ''}`);
+      this.debugOnce(
+        'update',
+        `FRITZ!OS update available: ${info.available}${info.version ? ' (' + info.version + ')' : ''}`
+      );
 
       if (info.available && this.announcedVersion !== (info.version || 'unknown')) {
         this.announcedVersion = info.version || 'unknown';
-        logger.info(
-          `A FRITZ!OS update is available${info.version ? ' (' + info.version + ')' : ''}.`,
-          'Update sensor'
-        );
+        logger.info(`A FRITZ!OS update is available${info.version ? ' (' + info.version + ')' : ''}.`, 'Update sensor');
       }
 
       this.publish('update', toContactState(!info.available));

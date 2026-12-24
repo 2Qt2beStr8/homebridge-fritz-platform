@@ -9,6 +9,9 @@ class Accessory {
     this.api = api;
     this.accessory = accessory;
 
+    // a waiting time that began before the restart must not count
+    accessory.context.changedOn = false;
+
     if (accessory.displayName === 'Guest') {
       this.handler = GuestHandler.configure(api, accessories, accessory.context.config.polling, meshMaster);
     } else {

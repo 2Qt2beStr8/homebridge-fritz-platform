@@ -11,6 +11,9 @@ class Accessory {
   constructor(api, accessory, accessories, meshMaster, HistoryService) {
     this.api = api;
     this.accessory = accessory;
+
+    // a waiting time that began before the restart must not count
+    accessory.context.changedOn = false;
     this.accessories = accessories;
     this.HistoryService = HistoryService;
 
@@ -75,9 +78,12 @@ class Accessory {
       status: state ? 1 : 0,
     });
 
-    setTimeout(() => {
-      this.refreshHistory(service);
-    }, 10 * 60 * 1000);
+    setTimeout(
+      () => {
+        this.refreshHistory(service);
+      },
+      10 * 60 * 1000
+    );
   }
 }
 

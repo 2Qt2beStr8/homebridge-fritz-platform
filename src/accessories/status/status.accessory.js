@@ -16,10 +16,7 @@ class Accessory {
     let service = this.accessory.getService(this.api.hap.Service.ContactSensor);
 
     if (!service) {
-      logger.info(
-        'Adding Contact service',
-        `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
-      );
+      logger.info('Adding Contact service', `${this.accessory.displayName} (${this.accessory.context.config.subtype})`);
 
       service = this.accessory.addService(
         this.api.hap.Service.ContactSensor,

@@ -1,5 +1,7 @@
 # Tested devices & OS version
 
+This list was taken over from the original project. Newer devices and FRITZ!OS versions usually work as well.
+
 ## Fritz!OS
 
 - [x] Fritz!OS 7.39 Beta
@@ -43,4 +45,4 @@
 - [x] Telekom smoke detector
 - [x] Telekom light bulb
 
-**Note:** The page is constantly updated. If your device is also supported, please contact me
+**Note:** The page is constantly updated. If your device is also supported, please [open an issue](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new/choose)

@@ -45,3 +45,40 @@ test('example configurations are valid JSON and use the platform alias', () => {
   const example = JSON.parse(fs.readFileSync(path.join(root, 'example', 'example-config-7690.json'), 'utf8'));
   assert.strictEqual(example.platform, schema.pluginAlias);
 });
+
+test('the complete example configuration is valid JSON and only uses known settings', () => {
+  const example = JSON.parse(fs.readFileSync(path.join(root, 'example', 'example-config.json'), 'utf8')).platforms[0];
+  const { platform, ...config } = example;
+  assert.strictEqual(platform, schema.pluginAlias);
+
+  const check = (value, node, where) => {
+    if (Array.isArray(value)) return value.forEach((item, i) => check(item, node.items, `${where}[${i}]`));
+    if (value && typeof value === 'object') {
+      Object.entries(value).forEach(([key, item]) => {
+        assert.ok(node.properties[key], `unknown setting ${where}.${key}`);
+        check(item, node.properties[key], `${where}.${key}`);
+      });
+    }
+  };
+  check(config, schema.schema, 'config');
+});
+
+test('links in the documentation point to existing files', () => {
+  const files = [
+    'README.md',
+    'DEBUG.md',
+    ...fs
+      .readdirSync(path.join(root, 'docs'))
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => `docs/${f}`),
+  ];
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const [, link] of text.matchAll(/\]\((?!\w+:|#)([^)#\s]+)/g)) {
+      assert.ok(fs.existsSync(path.join(root, path.dirname(file), link)), `${file}: ${link} does not exist`);
+    }
+    for (const [, target] of text.matchAll(/2Qt2beStr8\/homebridge-fritz-platform\/master\/([^)"\s]+)/g)) {
+      assert.ok(fs.existsSync(path.join(root, target)), `${file}: ${target} does not exist`);
+    }
+  }
+});

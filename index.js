@@ -1,7 +1,7 @@
 /**
  * v6
  *
- * @url https://github.com/minhtuannguyen/homebridge-fritz-platform
+ * @url https://github.com/2Qt2beStr8/homebridge-fritz-platform
  *
  **/
 

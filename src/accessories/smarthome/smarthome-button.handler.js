@@ -1,6 +1,7 @@
 'use strict';
 
 const logger = require('../../utils/logger');
+const { findDevice } = require('./smarthome.find');
 const { extractDeviceXml } = require('../../utils/rawdevice');
 
 class Handler {
@@ -53,6 +54,37 @@ class Handler {
     }
   }
 
+  // Reports a press if the FRITZ!Box shows a newer time stamp than before.
+  // The first value after adding the button is only stored, 0 means "never pressed".
+  checkPress(accessory, contextKey, button, label, event, position) {
+    if (!button) {
+      return;
+    }
+
+    const subtype = accessory.context.config.subtype;
+    const oldTimestamp = accessory.context[contextKey];
+    const newTimestamp = (parseInt(button.lastpressedtimestamp) || 0) * 1000;
+
+    if (typeof oldTimestamp !== 'number') {
+      accessory.context[contextKey] = newTimestamp;
+      return;
+    }
+
+    if (newTimestamp <= oldTimestamp) {
+      return;
+    }
+
+    accessory.context[contextKey] = newTimestamp;
+    logger.info(`Clicked (${label})`, `${accessory.displayName} (${subtype})`);
+
+    const Switch = this.api.hap.Service.StatelessProgrammableSwitch;
+    const service = position
+      ? accessory.getServiceById(Switch, `${subtype}-${position}`)
+      : accessory.getService(Switch);
+
+    service.getCharacteristic(this.api.hap.Characteristic.ProgrammableSwitchEvent).updateValue(event);
+  }
+
   // eslint-disable-next-line no-unused-vars
   async change(context, accessory, subtype, historyService) {}
 
@@ -74,7 +106,7 @@ class Handler {
         break;
       case 1:
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -82,42 +114,10 @@ class Handler {
 
             if (device.online) {
               if (device.button) {
-                if (device.button.short) {
-                  if (accessory.context.lastpressedShort) {
-                    const oldTimestamp = accessory.context.lastpressedShort;
-                    const newTimestamp = parseInt(device.button.short.lastpressedtimestamp) * 1000;
+                this.checkPress(accessory, 'lastpressedShort', device.button.short, 'short', 0);
 
-                    if (newTimestamp > oldTimestamp) {
-                      logger.info('Clicked (short)', `${accessory.displayName} (${subtype})`);
-                      accessory.context.lastpressedShort = newTimestamp;
-
-                      accessory
-                        .getService(this.api.hap.Service.StatelessProgrammableSwitch)
-                        .getCharacteristic(this.api.hap.Characteristic.ProgrammableSwitchEvent)
-                        .updateValue(0);
-                    }
-                  } else {
-                    accessory.context.lastpressedShort = parseInt(device.button.short.lastpressedtimestamp) * 1000;
-                  }
-                }
-
-                if (device.button.long && accessory.context.config.longPress) {
-                  if (accessory.context.lastpressedLong) {
-                    const oldTimestamp = accessory.context.lastpressedLong;
-                    const newTimestamp = parseInt(device.button.long.lastpressedtimestamp) * 1000;
-
-                    if (newTimestamp > oldTimestamp) {
-                      logger.info('Clicked (long)', `${accessory.displayName} (${subtype})`);
-                      accessory.context.lastpressedLong = newTimestamp;
-
-                      accessory
-                        .getService(this.api.hap.Service.StatelessProgrammableSwitch)
-                        .getCharacteristic(this.api.hap.Characteristic.ProgrammableSwitchEvent)
-                        .updateValue(2);
-                    }
-                  } else {
-                    accessory.context.lastpressedLong = parseInt(device.button.long.lastpressedtimestamp) * 1000;
-                  }
+                if (accessory.context.config.longPress) {
+                  this.checkPress(accessory, 'lastpressedLong', device.button.long, 'long', 2);
                 }
               } else {
                 logger.warn(
@@ -164,7 +164,7 @@ class Handler {
         break;
       case 4:
         try {
-          let device = this.smarthomeList.devices.find((device) => device.ain.includes(accessory.context.config.ain));
+          let device = findDevice(this.smarthomeList.devices, accessory.context.config.ain);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -172,96 +172,10 @@ class Handler {
 
             if (device.online) {
               if (device.button) {
-                if (device.button.top_left) {
-                  if (accessory.context.lastpressedTopLeft) {
-                    const oldTimestamp = accessory.context.lastpressedTopLeft;
-                    const newTimestamp = parseInt(device.button.top_left.lastpressedtimestamp) * 1000;
-
-                    if (newTimestamp > oldTimestamp) {
-                      logger.info('Clicked (top left)', `${accessory.displayName} (${subtype})`);
-                      accessory.context.lastpressedTopLeft = newTimestamp;
-
-                      accessory
-                        .getServiceById(
-                          this.api.hap.Service.StatelessProgrammableSwitch,
-                          `${accessory.context.config.subtype}-1`
-                        )
-                        .getCharacteristic(this.api.hap.Characteristic.ProgrammableSwitchEvent)
-                        .updateValue(0);
-                    }
-                  } else {
-                    accessory.context.lastpressedTopLeft = parseInt(device.button.top_left.lastpressedtimestamp) * 1000;
-                  }
-                }
-
-                if (device.button.top_right) {
-                  if (accessory.context.lastpressedTopRight) {
-                    const oldTimestamp = accessory.context.lastpressedTopRight;
-                    const newTimestamp = parseInt(device.button.top_right.lastpressedtimestamp) * 1000;
-
-                    if (newTimestamp > oldTimestamp) {
-                      logger.info('Clicked (top right)', `${accessory.displayName} (${subtype})`);
-                      accessory.context.lastpressedTopRight = newTimestamp;
-
-                      accessory
-                        .getServiceById(
-                          this.api.hap.Service.StatelessProgrammableSwitch,
-                          `${accessory.context.config.subtype}-2`
-                        )
-                        .getCharacteristic(this.api.hap.Characteristic.ProgrammableSwitchEvent)
-                        .updateValue(0);
-                    }
-                  } else {
-                    accessory.context.lastpressedTopRight =
-                      parseInt(device.button.top_right.lastpressedtimestamp) * 1000;
-                  }
-                }
-
-                if (device.button.bottom_left) {
-                  if (accessory.context.lastpressedBottomLeft) {
-                    const oldTimestamp = accessory.context.lastpressedBottomLeft;
-                    const newTimestamp = parseInt(device.button.bottom_left.lastpressedtimestamp) * 1000;
-
-                    if (newTimestamp > oldTimestamp) {
-                      logger.info('Clicked (bottom left)', `${accessory.displayName} (${subtype})`);
-                      accessory.context.lastpressedBottomLeft = newTimestamp;
-
-                      accessory
-                        .getServiceById(
-                          this.api.hap.Service.StatelessProgrammableSwitch,
-                          `${accessory.context.config.subtype}-3`
-                        )
-                        .getCharacteristic(this.api.hap.Characteristic.ProgrammableSwitchEvent)
-                        .updateValue(0);
-                    }
-                  } else {
-                    accessory.context.lastpressedBottomLeft =
-                      parseInt(device.button.bottom_left.lastpressedtimestamp) * 1000;
-                  }
-                }
-
-                if (device.button.bottom_right) {
-                  if (accessory.context.lastpressedBottomRight) {
-                    const oldTimestamp = accessory.context.lastpressedBottomRight;
-                    const newTimestamp = parseInt(device.button.bottom_right.lastpressedtimestamp) * 1000;
-
-                    if (newTimestamp > oldTimestamp) {
-                      logger.info('Clicked (bottom right)', `${accessory.displayName} (${subtype})`);
-                      accessory.context.lastpressedBottomRight = newTimestamp;
-
-                      accessory
-                        .getServiceById(
-                          this.api.hap.Service.StatelessProgrammableSwitch,
-                          `${accessory.context.config.subtype}-4`
-                        )
-                        .getCharacteristic(this.api.hap.Characteristic.ProgrammableSwitchEvent)
-                        .updateValue(0);
-                    }
-                  } else {
-                    accessory.context.lastpressedBottomRight =
-                      parseInt(device.button.bottom_right.lastpressedtimestamp) * 1000;
-                  }
-                }
+                this.checkPress(accessory, 'lastpressedTopLeft', device.button.top_left, 'top left', 0, 1);
+                this.checkPress(accessory, 'lastpressedTopRight', device.button.top_right, 'top right', 0, 2);
+                this.checkPress(accessory, 'lastpressedBottomLeft', device.button.bottom_left, 'bottom left', 0, 3);
+                this.checkPress(accessory, 'lastpressedBottomRight', device.button.bottom_right, 'bottom right', 0, 4);
               } else {
                 logger.warn(
                   'Can not find button data - "accType" and/or options correct?',

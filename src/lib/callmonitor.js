@@ -47,6 +47,7 @@ class Callmonitor extends EventEmitter {
     const client = net.createConnection(this.port, this.ip, () => {
       this.connected = true;
       this.retryDelay = this.retryMin;
+      this.emit('connected');
 
       logger.info(`Callmonitor connection established with ${this.ip}:${this.port}`);
     });

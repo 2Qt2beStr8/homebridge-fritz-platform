@@ -2,6 +2,7 @@
 
 const fs = require('fs-extra');
 const { requestLUA, requestXml } = require('../../lib/fritzbox/request');
+const { normalizeCountryPrefix, normalizeCityPrefix, parseContacts } = require('./extras.utils');
 const logger = require('../../utils/logger');
 const Telegram = require('../../lib/telegram');
 
@@ -111,7 +112,7 @@ class Handler {
             const body = await requestLUA(formData, fritzbox.url.hostname, '/data.lua', 'nightsetting');
             logger.debug(body, `${accessory.displayName} (${subtype})`);
 
-            actives.push(body.length && body[0].checked && body[0].checked === 'checked' ? 1 : 0);
+            actives.push(body.length && 'checked' in body[0].attribs ? 1 : 0);
           }
 
           state = actives.includes(1) ? true : false;
@@ -175,17 +176,18 @@ class Handler {
             disabled: 4,
           };
 
-          const onState = validStates.find((el) => el === accessory.context.config.extras[subtype].onState) || 1;
-          //const offState = validStates.find((el) => el === accessory.context.config.extras[subtype].offState) || 4;
+          const onState =
+            validStates.find((el) => el === Number(accessory.context.config.extras[subtype].onState)) || 1;
 
           logger.debug(`GET CMD: ${JSON.stringify(formData)}`, `${accessory.displayName} (${subtype})`);
           const body = await requestLUA(formData, fritzbox.url.hostname, '/data.lua', 'activation');
           logger.debug(body, `${accessory.displayName} (${subtype})`);
 
-          const checkedElement = body.find((el) => el.attribs.checked === '');
-          const activeValue = values[checkedElement.attribs.value];
+          const checkedElement = body.find((el) => 'checked' in el.attribs);
 
-          state = onState === activeValue;
+          if (checkedElement) {
+            state = onState === values[checkedElement.attribs.value];
+          }
         } catch (err) {
           logger.warn('An error occured during getting state!', `${accessory.displayName} (${subtype})`);
           logger.error(err, `${accessory.displayName} (${subtype})`);
@@ -276,35 +278,24 @@ class Handler {
           return;
         } else {
           try {
-            let lkz, okz;
+            let countryPrefix = this.countryPrefix;
+            let cityPrefix = this.cityPrefix;
 
-            if (this.countryPrefix) {
-              let prefix = this.countryPrefix;
-
-              if (prefix.includes('+')) {
-                lkz = prefix.split('+')[1];
-              }
-
-              if (prefix.includes('00')) {
-                lkz = prefix.split('00')[1];
-              }
-            } else {
-              lkz = await fritzbox.exec('urn:X_VoIP-com:serviceId:X_VoIP1', 'X_AVM-DE_GetVoIPCommonCountryCode');
-              lkz = lkz['NewX_AVM-DE_LKZ']; //49 => 0049 => +49
+            if (!countryPrefix) {
+              const answer = await fritzbox.exec(
+                'urn:X_VoIP-com:serviceId:X_VoIP1',
+                'X_AVM-DE_GetVoIPCommonCountryCode'
+              );
+              countryPrefix = answer['NewX_AVM-DE_LKZ']; //49 => 0049 => +49
             }
 
-            if (this.cityPrefix) {
-              if (this.cityPrefix.indexOf('0') === 0) {
-                okz = this.cityPrefix.replace('0', '');
-              }
-            } else {
-              okz = await fritzbox.exec('urn:X_VoIP-com:serviceId:X_VoIP1', 'X_AVM-DE_GetVoIPCommonAreaCode');
-              okz = okz['NewX_AVM-DE_OKZ']; //531
+            if (!cityPrefix) {
+              const answer = await fritzbox.exec('urn:X_VoIP-com:serviceId:X_VoIP1', 'X_AVM-DE_GetVoIPCommonAreaCode');
+              cityPrefix = answer['NewX_AVM-DE_OKZ']; //531
             }
 
-            let lkz1 = '+' + lkz;
-            let lkz2 = '00' + lkz;
-            let okz1 = '0' + okz;
+            countryPrefix = normalizeCountryPrefix(countryPrefix);
+            cityPrefix = normalizeCityPrefix(cityPrefix);
 
             const telBook = [];
             const blackBook = [];
@@ -334,154 +325,13 @@ class Handler {
               let bookName = data.NewPhonebookName;
               let uri = data.NewPhonebookURL;
               let book = await requestXml(uri, { https: { rejectUnauthorized: false } });
-              let contacts = book.phonebooks.phonebook.contact;
+              const contacts = parseContacts(book, countryPrefix, cityPrefix);
 
-              if (contacts) {
-                for (const contact of contacts) {
-                  let numbers = contact.telephony ? contact.telephony.number : false;
+              if (contacts.length) {
+                telBook.push(...contacts);
 
-                  if (numbers) {
-                    if (numbers.length) {
-                      let telNumbers = [];
-
-                      for (const number of numbers) {
-                        let telnr = number._;
-
-                        // eslint-disable-next-line no-useless-escape
-                        /*telnr = telnr
-                          .replace(/\s/g, '')
-                          .replace(/\-/g, '')
-                          .replace(/\–/g, '')
-                          .replace(/\(/g, '')
-                          .replace(/\)/g, '');*/
-
-                        telnr = telnr.replace(/\+/g, '00').replace(/\D/g, '');
-                        telNumbers.push(telnr);
-
-                        if (telnr.startsWith(lkz1) || telnr.startsWith(lkz2)) {
-                          // +49
-                          if (telnr.startsWith(lkz1)) {
-                            telNumbers.push(telnr.replace(lkz1, '0')); // 0
-                            telNumbers.push(telnr.replace(lkz1, '00' + lkz)); // 0049
-
-                            if (telnr.includes(okz)) {
-                              telNumbers.push('0' + telnr.split(lkz1)[1]);
-                              telNumbers.push(telnr.split(okz)[1]);
-                            } /*else {
-                              telNumbers.push(telnr.split(lkz1)[0] + okz + telnr.split(lkz1)[1]);
-                            }*/
-                          }
-
-                          // 0049
-                          if (telnr.startsWith(lkz2)) {
-                            telNumbers.push(telnr.replace(lkz2, '0')); // 0
-                            telNumbers.push(telnr.replace(lkz2, '+' + lkz)); // +49
-
-                            if (telnr.includes(okz)) {
-                              telNumbers.push('0' + telnr.split(lkz2)[1]);
-                              telNumbers.push(telnr.split(okz)[1]);
-                            } /*else {
-                              telNumbers.push(telnr.split(lkz2)[0] + okz + telnr.split(lkz2)[1]);
-                            }*/
-                          }
-                        } else {
-                          // +1
-                          if (telnr.startsWith('+')) {
-                            telNumbers.push(telnr.replace('+', '00')); //  001
-                          }
-
-                          // 001
-                          if (telnr.startsWith('00')) {
-                            telNumbers.push(telnr.replace('00', '+')); //+1
-                          }
-
-                          if (telnr.startsWith(okz1)) {
-                            telNumbers.push(telnr.replace(okz1, ''));
-                          }
-
-                          /*if(!telnr.startsWith('+') && 
-                           !telnr.startsWith('00') && 
-                           !telnr.startsWith(okz1)){
-                            telNumbers.push(okz1 + telnr);
-                          }*/
-                        }
-                      }
-
-                      telBook.push({ name: contact.person.realName, number: telNumbers });
-
-                      if (blacklists.includes(bookName)) {
-                        blackBook.push({ name: contact.person.realName, number: telNumbers });
-                      }
-                    } else {
-                      let telNumbers = [];
-                      let telnr = numbers._;
-
-                      // eslint-disable-next-line no-useless-escape
-                      /*telnr = telnr
-                        .replace(/\s/g, '')
-                        .replace(/\-/g, '')
-                        .replace(/\–/g, '')
-                        .replace(/\(/g, '')
-                        .replace(/\)/g, '');*/
-
-                      telnr = telnr.replace(/\+/g, '00').replace(/\D/g, '');
-                      telNumbers.push(telnr);
-
-                      if (telnr.startsWith(lkz1) || telnr.startsWith(lkz2)) {
-                        // +49
-                        if (telnr.startsWith(lkz1)) {
-                          telNumbers.push(telnr.replace(lkz1, '0')); // 0
-                          telNumbers.push(telnr.replace(lkz1, '00' + lkz)); // 0049
-
-                          if (telnr.includes(okz)) {
-                            telNumbers.push('0' + telnr.split(lkz1)[1]);
-                            telNumbers.push(telnr.split(okz)[1]);
-                          } /*else {
-                            telNumbers.push(telnr.split(lkz1)[0] + okz + telnr.split(lkz1)[1]);
-                          }*/
-                        }
-
-                        // 0049
-                        if (telnr.startsWith(lkz2)) {
-                          telNumbers.push(telnr.replace(lkz2, '0')); // 0
-                          telNumbers.push(telnr.replace(lkz2, '+' + lkz)); // +49
-
-                          if (telnr.includes(okz)) {
-                            telNumbers.push('0' + telnr.split(lkz2)[1]);
-                            telNumbers.push(telnr.split(okz)[1]);
-                          } /*else {
-                            telNumbers.push(telnr.split(lkz2)[0] + okz + telnr.split(lkz2)[1]);
-                          }*/
-                        }
-                      } else {
-                        // +1
-                        if (telnr.startsWith('+')) {
-                          telNumbers.push(telnr.replace('+', '00')); // 001
-                        }
-
-                        // 001
-                        if (telnr.startsWith('00')) {
-                          telNumbers.push(telnr.replace('00', '+')); //  +1
-                        }
-
-                        if (telnr.startsWith(okz1)) {
-                          telNumbers.push(telnr.replace(okz1, ''));
-                        }
-
-                        /*if(!telnr.startsWith('+') && 
-                           !telnr.startsWith('00') && 
-                           !telnr.startsWith(okz1)){
-                            telNumbers.push(okz1 + telnr);
-                        }*/
-                      }
-
-                      telBook.push({ name: contact.person.realName, number: telNumbers });
-
-                      if (blacklists.includes(bookName)) {
-                        blackBook.push({ name: contact.person.realName, number: telNumbers });
-                      }
-                    }
-                  }
+                if (blacklists.includes(bookName)) {
+                  blackBook.push(...contacts);
                 }
               } else {
                 logger.debug(
@@ -500,7 +350,8 @@ class Handler {
             await fs.ensureFile(`${this.configPath}/fritzbox/phonebook.json`);
             await fs.writeJson(`${this.configPath}/fritzbox/phonebook.json`, telBook, { spaces: 2 });
 
-            if (blackBook.length) {
+            // also write an empty list, otherwise removed entries would stay blocked
+            if (blackBook.length || (await fs.pathExists(`${this.configPath}/fritzbox/blackbook.json`))) {
               logger.info(
                 `Storing blackbook results to ${this.configPath}/fritzbox/blackbook.json`,
                 `${accessory.displayName} (${subtype})`
@@ -702,8 +553,10 @@ class Handler {
 
           const validStates = [1, 2, 3, 4];
 
-          const onState = validStates.find((el) => el === accessory.context.config.extras[subtype].onState) || 1;
-          const offState = validStates.find((el) => el === accessory.context.config.extras[subtype].offState) || 4;
+          const onState =
+            validStates.find((el) => el === Number(accessory.context.config.extras[subtype].onState)) || 1;
+          const offState =
+            validStates.find((el) => el === Number(accessory.context.config.extras[subtype].offState)) || 4;
           const provider = accessory.context.config.extras[subtype].provider;
 
           const generateFormdata = (targetState) => {

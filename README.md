@@ -23,7 +23,7 @@ This plugin allows almost full control of **AVM** hardware like:
 - **Fritz!Box**
   - Router status and switch functionality,
   - WLAN 2.4Ghz,
-  - WLAN 5Ghz, 
+  - WLAN 5Ghz,
   - WLAN Guest,
   - WPS,
   - DECT,
@@ -35,11 +35,11 @@ This plugin allows almost full control of **AVM** hardware like:
   - Phonebook,
   - Alarm,
   - Wakeup,
-  - DNS Server
-  - Broadband (maximum speed; current speed, public IP address and online time are untested)
-  - Reconnect
-  - Child Lock
-  - Fallback Internet
+  - DNS Server,
+  - Broadband (maximum speed; current speed, public IP address and online time are untested),
+  - Reconnect,
+  - Child Lock,
+  - Fallback Internet (untested),
   - Status sensors: internet connection and FRITZ!OS update (see [Status sensors](#status-sensors-internet-and-update))
 - **Fritz!Repeater**
   - Repeater status and switch functionality,
@@ -89,7 +89,7 @@ This plugin allows almost full control of **AVM** hardware like:
 - **Telegram**
   - Receive custom messages for occupancy detection (presence), device detection (watch network), incoming/outgoing calls (callmonitor), alarm, router state and outlet usage
 
-Any system capable of running [Homebridge](https://github.com/nfarina/homebridge/) can be used to run **homebridge-fritz-platform**. The only need is network access to the device or program in question.
+Any system capable of running [Homebridge](https://github.com/homebridge/homebridge) can be used to run **homebridge-fritz-platform**. The only need is network access to the device or program in question.
 
 
 ## Installation
@@ -163,9 +163,18 @@ Switch them on in the plugin settings under **Options → Status Sensors**, or i
 
 If the FRITZ!Box cannot be reached, the sensors keep their last value instead of raising a false alarm.
 
+## More guides
+
+- [Preparing the FRITZ!Box and its user](docs/Installation.md)
+- [Call monitor](docs/Callmonitor.md): enable port 1012 on the FRITZ!Box
+- [Telegram](docs/Telegram.md): create a bot and find the chat ID
+- [Scripts for a reboot with several Homebridge instances](example/MultipleInstances.md)
+- [Complete example configuration](example/example-config.json) with every option
+- [Tested devices](docs/Supported.md)
+
 ## Security
 
-- Create a **separate FRITZ!Box user for Homebridge** (**System → FRITZ!Box Users**) with only the rights the plugin needs, as described in [docs/Installation.md](docs/Installation.md). Do not use your main account.
+- Create a **separate FRITZ!Box user for Homebridge** (**System → FRITZ!Box Users**) with only the rights the plugin needs, as described in [docs/Installation.md](docs/Installation.md). Do not use your main account, and leave access from the Internet switched off for this user.
 - The password is stored in the `config.json` of Homebridge, so keep your Homebridge backups private.
 - When you report a problem, remove passwords and tokens from the config and the log first.
 

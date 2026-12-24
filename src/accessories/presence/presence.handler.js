@@ -6,6 +6,8 @@ const logger = require('../../utils/logger');
 const { validIP } = require('../../utils/utils');
 const Telegram = require('../../lib/telegram');
 
+const sameMac = (a, b) => String(a || '').toLowerCase() === String(b).toLowerCase();
+
 class Handler {
   constructor() {
     this.hosts = [];
@@ -124,7 +126,7 @@ class Handler {
       let newState = oldState;
 
       const host = this.hosts.find(
-        (host) => host.ip === accessory.context.config.address || host.mac === accessory.context.config.address
+        (host) => host.ip === accessory.context.config.address || sameMac(host.mac, accessory.context.config.address)
       );
 
       if (host) {
@@ -247,8 +249,7 @@ class Handler {
         for (const accessory of userAccessories) {
           const host = this.hosts.find(
             (host) =>
-              host.ip === accessory.context.config.address ||
-              host.mac.toLowerCase() === accessory.context.config.address.toLowerCase()
+              host.ip === accessory.context.config.address || sameMac(host.mac, accessory.context.config.address)
           );
 
           if (!host) {
@@ -290,7 +291,7 @@ class Handler {
                   interface: '802.11',
                 });
               } else {
-                throw new Error(err);
+                throw err;
               }
             }
           }

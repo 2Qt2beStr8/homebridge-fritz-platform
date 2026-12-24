@@ -70,10 +70,6 @@ class Accessory {
       this.accessory.configureController(this.adaptiveLightingController);
       this.accessory.adaptiveLightingController = this.adaptiveLightingController;
     } else {
-      if (service.testCharacteristic(this.api.hap.Characteristic.Brightness)) {
-        service.removeCharacteristic(service.getCharacteristic(this.api.hap.Characteristic.Brightness));
-      }
-
       if (service.testCharacteristic(this.api.hap.Characteristic.Hue)) {
         service.removeCharacteristic(service.getCharacteristic(this.api.hap.Characteristic.Hue));
       }

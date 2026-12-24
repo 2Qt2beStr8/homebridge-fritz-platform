@@ -1,6 +1,6 @@
 'use strict';
 
-const exec = require('child_process').exec;
+const { execFile } = require('child_process');
 const fs = require('fs-extra');
 
 exports.initReboot = async (file) => {
@@ -8,15 +8,13 @@ exports.initReboot = async (file) => {
 
   return new Promise((resolve, reject) => {
     if (exists) {
-      file = 'sh ' + file;
-
-      exec(file, (error, stdout, stderr) => {
+      execFile('sh', [file], (error, stdout, stderr) => {
         if (error && error.code > 0) return reject(error);
 
         resolve(stdout ? stdout : stderr);
       });
     } else {
-      reject('File not exists!');
+      reject(new Error(`File does not exist: ${file}`));
     }
   });
 };

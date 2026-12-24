@@ -37,11 +37,11 @@ class Telegram {
       let message = this.messages[target][dest];
 
       if (message.includes('@') && replacer !== undefined) {
-        message = message.replace('@', replacer);
+        message = message.replace('@', () => replacer);
       }
 
       if (message.includes('%') && additional !== undefined) {
-        message = message.replace('%', additional);
+        message = message.replace('%', () => additional);
       }
 
       logger.debug(`Telegram: Sending Message: ${message}`);
@@ -61,6 +61,8 @@ class Telegram {
         }
 
         if (res) {
+          res.resume(); // read the answer completely, otherwise the connection stays open
+
           if (res.statusCode < 200 || res.statusCode > 200) {
             logger.error('A response error occured during sending telegram message!');
             logger.error({

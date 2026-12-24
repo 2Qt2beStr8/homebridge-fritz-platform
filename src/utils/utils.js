@@ -128,8 +128,9 @@ exports.validIP = (ip) => {
 };
 
 exports.validMAC = (mac) => {
-  if (/^([0-9A-F]{2}[:-]){5}([0-9A-F]{2})$/.test(mac)) {
-    return mac;
+  // the FRITZ!Box uses upper case letters and colons
+  if (/^([0-9A-F]{2}[:-]){5}([0-9A-F]{2})$/i.test(mac)) {
+    return mac.toUpperCase().replace(/-/g, ':');
   }
 
   return false;
