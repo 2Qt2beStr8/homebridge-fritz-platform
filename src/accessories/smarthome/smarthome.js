@@ -6,6 +6,7 @@ module.exports = {
   SHContactAccessory: require('./contact/contact.accessory'),
   SHHumidityAccessory: require('./humidity/humidity.accessory'),
   SHLightbulbAccessory: require('./lightbulb/lightbulb.accessory'),
+  SHMeterAccessory: require('./meter/meter.accessory'),
   SHOutletAccessory: require('./outlet/outlet.accessory'),
   SHOutletLightbulbAccessory: require('./outlet-lightbulb/outlet-lightbulb.accessory'),
   SHSmokeAccessory: require('./smoke/smoke.accessory'),

@@ -13,7 +13,26 @@ const installed = (() => {
 })();
 const skip = !installed && 'dependencies not installed (run npm ci)';
 
-const { nearestMired } = require('../src/accessories/smarthome/smarthome.utils');
+const { nearestMired, readMeter } = require('../src/accessories/smarthome/smarthome.utils');
+
+test('electricity meter: consumption and feed-in', () => {
+  const list = (power) => [
+    { ain: '152820000000', online: 1, powermeter: false, battery: { value: 90, low: 0 } },
+    { ain: '152820000000-1', online: 1, powermeter: { power, energy: 16933.817 }, battery: false },
+    { ain: '152820000000-2', online: 1, powermeter: { power, energy: 653.065 }, battery: false },
+  ];
+  const read = (power, ain) => readMeter(list(power), ain);
+  const battery = { value: 90, low: 0 };
+
+  assert.deepStrictEqual(read(350, '152820000000-1'), { online: 1, power: 350, energy: 16933.817, battery });
+  assert.strictEqual(read(350, '152820000000-2').power, 0);
+  assert.ok(read(-200, '152820000000-1').power === 0);
+  assert.strictEqual(read(-200, '152820000000-2').power, 200);
+  assert.strictEqual(read(-200, '152820000000-2').energy, 653.065);
+  assert.strictEqual(read(350, '152820000000').power, 350, 'without suffix: consumption');
+  assert.strictEqual(read(350, '999'), null);
+  assert.strictEqual(readMeter([{ ain: '1', online: 1, powermeter: false }], '1'), null);
+});
 
 test('color temperatures of the lamp', () => {
   assert.strictEqual(nearestMired(333), 333); // 3000 K

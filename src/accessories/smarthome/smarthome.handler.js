@@ -3,7 +3,7 @@
 const { requestAHA } = require('../../lib/fritzbox/request');
 const { unix } = require('../../utils/time');
 const logger = require('../../utils/logger');
-const { colortemp2api, getValidColor, nearestMired } = require('./smarthome.utils');
+const { colortemp2api, getValidColor, nearestMired, readMeter } = require('./smarthome.utils');
 const { findDevice, findGroup } = require('./smarthome.find');
 const Telegram = require('../../lib/telegram');
 
@@ -184,6 +184,11 @@ class Handler {
           break;
         }
         case 'smarthome-window-switch':
+          break;
+        case 'smarthome-meter':
+          if (historyService) {
+            historyService.addEntry({ time: unix(), power: context.newValue });
+          }
           break;
         case 'smarthome-thermostat': {
           if (historyService) {
@@ -945,6 +950,40 @@ class Handler {
           .updateValue(state);
 
         return state;
+      }
+      case 'smarthome-meter': {
+        const { Service, Characteristic } = this.api.hap;
+        const name = `${accessory.displayName} (${subtype})`;
+        const meter = readMeter(this.smarthomeList.devices, accessory.context.config.ain);
+        logger.debug(meter, name);
+
+        if (!meter) {
+          logger.warn(`Can not find a meter with AIN: ${accessory.context.config.ain}`, name);
+          return;
+        }
+
+        if (!meter.online) {
+          logger.warn('Device offline!', name);
+          return;
+        }
+
+        const service = accessory.getService(Service.PowerMeter);
+        service.getCharacteristic(Characteristic.CurrentConsumption).updateValue(meter.power);
+        service.getCharacteristic(Characteristic.TotalConsumption).updateValue(meter.energy);
+
+        // HomeKit allows 0.0001 to 100000 lx
+        accessory
+          .getService(Service.LightSensor)
+          .getCharacteristic(Characteristic.CurrentAmbientLightLevel)
+          .updateValue(Math.min(Math.max(meter.power, 0.0001), 100000));
+
+        if (accessory.context.config.battery && meter.battery) {
+          const battery = accessory.getService(Service.Battery);
+          battery.getCharacteristic(Characteristic.BatteryLevel).updateValue(meter.battery.value);
+          battery.getCharacteristic(Characteristic.StatusLowBattery).updateValue(meter.battery.low);
+        }
+
+        return meter.power;
       }
       case 'smarthome-thermostat': {
         let active = accessory

@@ -222,6 +222,19 @@ exports.registerWith = (hap) => {
   Characteristic.ProgramData.UUID = 'E863F12F-079E-48FF-8F27-9C2605A29F52';
 
   /*
+   * Service.PowerMeter (not part of HomeKit, shown by apps like Eve)
+   */
+  Service.PowerMeter = class extends Service {
+    constructor(displayName, subtype) {
+      super(displayName, '00000001-0000-1777-8000-775D67EC4377', subtype);
+
+      this.addCharacteristic(Characteristic.CurrentConsumption);
+      this.addCharacteristic(Characteristic.TotalConsumption);
+    }
+  };
+  Service.PowerMeter.UUID = '00000001-0000-1777-8000-775D67EC4377';
+
+  /*
    * Service.Outlet (extended)
    */
   Service.Outlet = class extends Service {

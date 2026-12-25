@@ -655,7 +655,7 @@
               "title": "Battery",
               "type": "boolean",
               "condition": {
-                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'window' || model.smarthome[arrayIndices[0]].accType === 'temperature' || model.smarthome[arrayIndices[0]].accType === 'contact' || model.smarthome[arrayIndices[0]].accTypeGroup === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'smoke' || model.smarthome[arrayIndices[0]].accType === 'button';"
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'window' || model.smarthome[arrayIndices[0]].accType === 'temperature' || model.smarthome[arrayIndices[0]].accType === 'contact' || model.smarthome[arrayIndices[0]].accTypeGroup === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'meter' || model.smarthome[arrayIndices[0]].accType === 'smoke' || model.smarthome[arrayIndices[0]].accType === 'button';"
               },
               "description": "Enable this, if the device has a built in battery sensor. This shows additional battery information within the accessory."
             },
@@ -783,9 +783,15 @@
                   "enum": [
                     "smoke"
                   ]
+                },
+                {
+                  "title": "Electricity Meter (Smart Energy 250)",
+                  "enum": [
+                    "meter"
+                  ]
                 }
               ],
-              "description": "The accessory type of the device."
+              "description": "The accessory type of the device. Electricity Meter: enter the AIN with -1 at the end for consumption or -2 for feed-in. Apple Home shows the power as a light sensor (1 lx = 1 W), the Eve app shows watts and kWh. Not tested on real devices yet."
             }
           },
           "required": [

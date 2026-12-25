@@ -1,5 +1,11 @@
 # Changelog
 
+# v6.5.0-beta.1 - 2026-12-25 (test version)
+
+## Notable Changes
+- New device type "Electricity Meter" for the FRITZ!Smart Energy 250 (Smart Home > Accessory Type). Enter the AIN with `-1` at the end for consumption or `-2` for feed-in. The Eve app shows watts, kWh and the history. Apple Home has no type for meters and shows the power as a light sensor (1 lx = 1 W), which also works in automations. **Not tested on real devices yet**, feedback is welcome.
+- Contains all fixes of 6.4.2-beta.1 to beta.3. There is no stable version 6.4.2.
+
 # v6.4.2-beta.3 - 2026-12-25 (test version)
 
 ## Bug Fixes

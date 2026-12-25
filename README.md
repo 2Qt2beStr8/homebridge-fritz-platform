@@ -67,6 +67,10 @@ This plugin allows almost full control of **AVM** hardware like:
   - Temperature sensor with FakeGato,
   - Telegram notification when device is in use/not in use
   - FakeGato support
+- **FRITZ!Smart Energy 250 (electricity meter)**, not tested on real devices yet
+  - Current power and meter reading, separately for consumption and feed-in,
+  - Apple Home shows the watts as a light sensor (1 lx = 1 W), the Eve app shows watts, kWh and the history,
+  - FakeGato support
 - **Fritz!DECT Lights**
   - Light status and switch functionality,
   - Brightness adjustment,
