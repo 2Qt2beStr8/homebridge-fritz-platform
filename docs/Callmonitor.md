@@ -1,5 +1,7 @@
 # Callmonitor
 
+[Deutsche Version](de/Callmonitor.md)
+
 Fritz!Box supports the listening of incoming and outgoing calls via the port 1012. This can be used to create automations that immediately contact you when you receive a call, even if you are not at home. Via the built-in Telegram Notifications service, you can also conveniently send push notifications with your own text which can be created over the config.json
 
 

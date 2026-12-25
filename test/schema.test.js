@@ -68,10 +68,12 @@ test('links in the documentation point to existing files', () => {
     'README.md',
     'DEBUG.md',
     'example/MultipleInstances.md',
-    ...fs
-      .readdirSync(path.join(root, 'docs'))
-      .filter((f) => f.endsWith('.md'))
-      .map((f) => `docs/${f}`),
+    ...['docs', 'docs/de'].flatMap((folder) =>
+      fs
+        .readdirSync(path.join(root, folder))
+        .filter((f) => f.endsWith('.md'))
+        .map((f) => `${folder}/${f}`)
+    ),
   ];
   for (const file of files) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');

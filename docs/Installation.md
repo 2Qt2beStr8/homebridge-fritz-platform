@@ -1,5 +1,7 @@
 # Preparing the FRITZ!Box
 
+[Deutsche Version](de/Installation.md)
+
 ## 1. Allow access for applications
 
 In the FRITZ!Box open **Home Network > Network > Network Settings** and enable:
