@@ -64,7 +64,7 @@ class Handler {
           dest = accessory.displayName === 'Anyone' ? 'anyone_out' : 'user_out';
         }
 
-        Telegram.send('presence', dest, accessory.displayName === 'Anyone' ? false : accessory.displayName);
+        Telegram.send('presence', dest, accessory.displayName === 'Anyone' ? undefined : accessory.displayName);
       }
     }
   }
@@ -138,39 +138,22 @@ class Handler {
         const offDelay = accessory.context.config.offDelay;
         const threshold = accessory.context.config.threshold;
 
-        if (newState == state && accessory.context.config.ping) {
+        // The FRITZ!Box does not see the device: a ping (or the last successful one) can still prove that it is there
+        if (!newState && accessory.context.config.ping && validIP(address)) {
           const res = await ping.promise.probe(address);
 
-          if (res.alive != newState) {
-            logger.debug('Ping and FritzBox states are not equal.', `${accessory.displayName} (${subtype})`);
+          if (res.alive) {
+            accessory.context.lastSeen = Date.now();
+            newState = true;
 
-            if (res.alive) {
-              accessory.context.lastSeen = Date.now();
-              newState = res.alive;
+            logger.debug('Not active, but it answers a ping. (DETECTED)', `${accessory.displayName} (${subtype})`);
+          } else if (accessory.context.lastSeen > Date.now() - threshold * 60 * 1000) {
+            newState = true;
 
-              logger.debug('Taking the value of Ping. (DETECTED)', `${accessory.displayName} (${subtype})`);
-            } else {
-              if (accessory.context.lastSeen) {
-                let activeThreshold = Date.now() - threshold * 60 * 1000;
-
-                if (accessory.context.lastSeen > activeThreshold) {
-                  newState = true;
-                  accessory.context.lastSeen = false;
-
-                  logger.debug(
-                    'Taking the value of Ping. (DETECTED - THRESHOLD REACHED)',
-                    `${accessory.displayName} (${subtype})`
-                  );
-                } else {
-                  newState = false;
-
-                  logger.debug(
-                    'Taking the value of Ping. (NOT DETECTED - THRESHOLD NOT REACHED)',
-                    `${accessory.displayName} (${subtype})`
-                  );
-                }
-              }
-            }
+            logger.debug(
+              'Last ping answer is within the threshold. (DETECTED)',
+              `${accessory.displayName} (${subtype})`
+            );
           }
         }
 
@@ -269,9 +252,10 @@ class Handler {
 
               const user = await this.fritzbox.exec('urn:LanDeviceHosts-com:serviceId:Hosts1', service, input);
 
+              // the FRITZ!Box does not repeat the address that was asked for
               this.hosts.push({
-                mac: user.NewMACAddress,
-                ip: user.NewIPAddress,
+                mac: user.NewMACAddress || accessory.context.config.address,
+                ip: user.NewIPAddress || accessory.context.config.address,
                 active: user.NewActive === '1',
                 name: user.NewHostName,
                 interface: user.NewInterfaceType,
@@ -291,7 +275,10 @@ class Handler {
                   interface: '802.11',
                 });
               } else {
-                throw err;
+                // keep the state of this user and go on with the others
+                logger.warn('An error occurred during looking for the user!', accessory.displayName);
+                logger.error(err, accessory.displayName);
+                continue;
               }
             }
           }

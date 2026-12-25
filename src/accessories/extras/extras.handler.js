@@ -8,7 +8,7 @@ const Telegram = require('../../lib/telegram');
 
 class Handler {
   constructor() {
-    this.alarmTimeout = null;
+    this.callTimeouts = new Map();
     this.configured = false;
   }
 
@@ -30,6 +30,32 @@ class Handler {
     setTimeout(() => this.poll(), 1000);
 
     return this;
+  }
+
+  // Hangs up after the configured duration. Without a duration the call lasts until the switch is turned off.
+  scheduleHangup(accessory, subtype, characteristic) {
+    this.cancelHangup(subtype);
+
+    const duration = parseInt(accessory.context.config.extras[subtype].duration);
+
+    if (duration > 0) {
+      const timeout = setTimeout(() => {
+        this.callTimeouts.delete(subtype);
+
+        const current = accessory.getService(this.api.hap.Service.Switch).getCharacteristic(characteristic);
+
+        if (current.value) {
+          current.setValue(false);
+        }
+      }, duration * 1000);
+
+      this.callTimeouts.set(subtype, timeout);
+    }
+  }
+
+  cancelHangup(subtype) {
+    clearTimeout(this.callTimeouts.get(subtype));
+    this.callTimeouts.delete(subtype);
   }
 
   // eslint-disable-next-line no-unused-vars
@@ -232,32 +258,11 @@ class Handler {
               'NewX_AVM-DE_PhoneNumber': accessory.context.config.extras[subtype].telNr,
             });
 
-            let duration = accessory.context.config.extras[subtype].duration || 30;
-
-            if (
-              accessory.context.config.extras[subtype].duration &&
-              parseInt(accessory.context.config.extras[subtype].duration) > 0
-            ) {
-              if (this.alarmTimeout) {
-                clearTimeout(this.alarmTimeout);
-                this.alarmTimeout = null;
-              }
-
-              this.alarmTimeout = setTimeout(() => {
-                let value = accessory.getService(this.api.hap.Service.Switch).getCharacteristic(characteristic).value;
-
-                if (value) {
-                  accessory.getService(this.api.hap.Service.Switch).getCharacteristic(characteristic).setValue(false);
-                }
-              }, duration * 1000);
-            }
+            this.scheduleHangup(accessory, subtype, characteristic);
           } else {
             logger.info('OFF', `${accessory.displayName} (${subtype})`);
 
-            if (this.alarmTimeout) {
-              clearTimeout(this.alarmTimeout);
-              this.alarmTimeout = null;
-            }
+            this.cancelHangup(subtype);
 
             await fritzbox.exec('urn:X_VoIP-com:serviceId:X_VoIP1', 'X_AVM-DE_DialHangup');
           }
@@ -476,8 +481,12 @@ class Handler {
             await fritzbox.exec('urn:X_VoIP-com:serviceId:X_VoIP1', 'X_AVM-DE_DialNumber', {
               'NewX_AVM-DE_PhoneNumber': accessory.context.config.extras[subtype].internNr,
             });
+
+            this.scheduleHangup(accessory, subtype, characteristic);
           } else {
             logger.info('OFF', `${accessory.displayName} (${subtype})`);
+
+            this.cancelHangup(subtype);
 
             await fritzbox.exec('urn:X_VoIP-com:serviceId:X_VoIP1', 'X_AVM-DE_DialHangup');
           }

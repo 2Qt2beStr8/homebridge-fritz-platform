@@ -125,5 +125,12 @@ test('history service stores entries in a file and reloads them', async () => {
   assert.strictEqual(second.initialTime, saved.initialTime);
   assert.ok(second.history.filter(Boolean).length >= 2, 'entries must be loaded again');
 
+  // An empty file (power failure while writing) must not block the history forever
+  fs.writeFileSync(path.join(folder, files[0]), '');
+  const third = new History('energy', accessory, { storage: 'fs', path: folder, disableTimer: true, log: quietLog });
+  assert.ok(third.getInitialTime() >= now, 'a number even before the history is loaded');
+  await wait(300);
+  assert.strictEqual(third.isHistoryLoaded(), true);
+
   fs.rmSync(folder, { recursive: true, force: true });
 });

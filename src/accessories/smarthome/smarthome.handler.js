@@ -3,7 +3,7 @@
 const { requestAHA } = require('../../lib/fritzbox/request');
 const { unix } = require('../../utils/time');
 const logger = require('../../utils/logger');
-const { colortemp2api, getValidColor } = require('./smarthome.utils');
+const { colortemp2api, getValidColor, nearestMired } = require('./smarthome.utils');
 const { findDevice, findGroup } = require('./smarthome.find');
 const Telegram = require('../../lib/telegram');
 
@@ -14,6 +14,7 @@ class Handler {
       groups: [],
     };
     this.hkrTimeouts = new Map();
+    this.lastColors = new Map();
     this.configured = false;
   }
 
@@ -97,7 +98,16 @@ class Handler {
         }
         case 'smarthome-temperature': {
           if (historyService) {
-            historyService.addEntry({ time: unix(), temp: context.newValue, humidity: 0, ppm: 0 });
+            const humidity = accessory.getService(this.api.hap.Service.HumiditySensor);
+
+            historyService.addEntry({
+              time: unix(),
+              temp: context.newValue,
+              humidity: humidity
+                ? humidity.getCharacteristic(this.api.hap.Characteristic.CurrentRelativeHumidity).value
+                : 0,
+              ppm: 0,
+            });
           }
           break;
         }
@@ -221,6 +231,46 @@ class Handler {
     }
   }
 
+  // Takes over the color of the lamp. With adaptive lighting HomeKit changes its value all the time, while the lamp
+  // only knows nine color temperatures and gets no commands when it is off. So only a change at the lamp itself
+  // (for example with the FRITZ! app) may end adaptive lighting.
+  updateColor(accessory, temp, hue, sat) {
+    const service = accessory.getService(this.api.hap.Service.Lightbulb);
+    const Characteristic = this.api.hap.Characteristic;
+    const controller = accessory.adaptiveLightingController;
+
+    if (!temp && (hue === null || hue === undefined)) {
+      return; // no color data, for example because the lamp is offline
+    }
+
+    const color = JSON.stringify([temp, hue, sat]);
+    const lastColor = this.lastColors.get(accessory.UUID);
+    this.lastColors.set(accessory.UUID, color);
+
+    if (controller.isAdaptiveLightingActive() && (lastColor === undefined || lastColor === color)) {
+      return;
+    }
+
+    if (temp !== null && temp !== undefined) {
+      const expected = nearestMired(service.getCharacteristic(Characteristic.ColorTemperature).value);
+
+      if (Math.abs(expected - temp) > 5) {
+        controller.disableAdaptiveLighting();
+
+        const { hue, saturation } = this.api.hap.ColorUtils.colorTemperatureToHueAndSaturation(temp);
+        service.getCharacteristic(Characteristic.ColorTemperature).updateValue(temp);
+        service.getCharacteristic(Characteristic.Hue).updateValue(hue);
+        service.getCharacteristic(Characteristic.Saturation).updateValue(saturation);
+      }
+    }
+
+    if (hue !== null && hue !== undefined && sat !== null && sat !== undefined) {
+      controller.disableAdaptiveLighting();
+      service.getCharacteristic(Characteristic.Hue).updateValue(hue);
+      service.getCharacteristic(Characteristic.Saturation).updateValue(sat);
+    }
+  }
+
   // eslint-disable-next-line no-unused-vars
   async get(accessory, subtype, ownCharacteristic) {
     if (!this.configured) {
@@ -257,16 +307,6 @@ class Handler {
           accessory.context.config.brightnessValue = accessory
             .getService(this.api.hap.Service.Lightbulb)
             .getCharacteristic(this.api.hap.Characteristic.Brightness).value;
-        }
-
-        if (accessory.context.config.color) {
-          accessory.context.config.brightnessValue = accessory
-            .getService(this.api.hap.Service.Lightbulb)
-            .getCharacteristic(this.api.hap.Characteristic.Brightness).value;
-
-          accessory.context.config.tempValue = accessory
-            .getService(this.api.hap.Service.Lightbulb)
-            .getCharacteristic(this.api.hap.Characteristic.ColorTemperature).value;
         }
 
         try {
@@ -406,49 +446,7 @@ class Handler {
         }
 
         if (accessory.context.config.color) {
-          if (temp !== null && temp !== undefined) {
-            let changed = Math.abs(accessory.context.config.tempValue - temp) > 5;
-
-            if (changed) {
-              //Logger.debug('Color temperature changed from outside. Disabling AdaptiveLighting.', `${accessory.displayName} (${subtype})`);
-
-              accessory.adaptiveLightingController.disableAdaptiveLighting(true);
-
-              let colorTemperatureMired = temp;
-              let color = this.api.hap.ColorUtils.colorTemperatureToHueAndSaturation(colorTemperatureMired);
-
-              accessory
-                .getService(this.api.hap.Service.Lightbulb)
-                .getCharacteristic(this.api.hap.Characteristic.ColorTemperature)
-                .updateValue(colorTemperatureMired);
-
-              accessory
-                .getService(this.api.hap.Service.Lightbulb)
-                .getCharacteristic(this.api.hap.Characteristic.Hue)
-                .updateValue(color.hue);
-
-              accessory
-                .getService(this.api.hap.Service.Lightbulb)
-                .getCharacteristic(this.api.hap.Characteristic.Saturation)
-                .updateValue(color.saturation);
-            }
-          }
-
-          if (hue !== null && hue !== undefined && sat !== null && sat !== undefined) {
-            //Logger.debug('Color changed from outside. Disabling AdaptiveLighting.', `${accessory.displayName} (${subtype})`);
-
-            accessory.adaptiveLightingController.disableAdaptiveLighting(true);
-
-            accessory
-              .getService(this.api.hap.Service.Lightbulb)
-              .getCharacteristic(this.api.hap.Characteristic.Hue)
-              .updateValue(hue);
-
-            accessory
-              .getService(this.api.hap.Service.Lightbulb)
-              .getCharacteristic(this.api.hap.Characteristic.Saturation)
-              .updateValue(sat);
-          }
+          this.updateColor(accessory, temp, hue, sat);
         }
 
         return state;
@@ -464,16 +462,6 @@ class Handler {
           accessory.context.config.brightnessValue = accessory
             .getService(this.api.hap.Service.Lightbulb)
             .getCharacteristic(this.api.hap.Characteristic.Brightness).value;
-        }
-
-        if (accessory.context.config.color) {
-          accessory.context.config.brightnessValue = accessory
-            .getService(this.api.hap.Service.Lightbulb)
-            .getCharacteristic(this.api.hap.Characteristic.Brightness).value;
-
-          accessory.context.config.tempValue = accessory
-            .getService(this.api.hap.Service.Lightbulb)
-            .getCharacteristic(this.api.hap.Characteristic.ColorTemperature).value;
         }
 
         try {
@@ -553,48 +541,7 @@ class Handler {
         }
 
         if (accessory.context.config.color) {
-          if (temp !== null && temp !== undefined) {
-            let changed = Math.abs(accessory.context.config.tempValue - temp) > 5;
-
-            if (changed) {
-              //Logger.debug('Color temperature changed from outside. Disabling AdaptiveLighting.', `${accessory.displayName} (${subtype})`);
-
-              accessory.adaptiveLightingController.disableAdaptiveLighting(true);
-
-              let colorTemperatureMired = temp;
-              let color = this.api.hap.ColorUtils.colorTemperatureToHueAndSaturation(colorTemperatureMired);
-
-              accessory
-                .getService(this.api.hap.Service.Lightbulb)
-                .getCharacteristic(this.api.hap.Characteristic.ColorTemperature)
-                .updateValue(colorTemperatureMired);
-
-              accessory
-                .getService(this.api.hap.Service.Lightbulb)
-                .getCharacteristic(this.api.hap.Characteristic.Hue)
-                .updateValue(color.hue);
-
-              accessory
-                .getService(this.api.hap.Service.Lightbulb)
-                .getCharacteristic(this.api.hap.Characteristic.Saturation)
-                .updateValue(color.saturation);
-            }
-          }
-
-          if (hue !== null && hue !== undefined && sat !== null && sat !== undefined) {
-            //Logger.debug('Color changed from outside. Disabling AdaptiveLighting.', `${accessory.displayName} (${subtype})`);
-
-            accessory.adaptiveLightingController.disableAdaptiveLighting(true);
-
-            accessory
-              .getService(this.api.hap.Service.Lightbulb)
-              .getCharacteristic(this.api.hap.Characteristic.Hue)
-              .updateValue(hue);
-            accessory
-              .getService(this.api.hap.Service.Lightbulb)
-              .getCharacteristic(this.api.hap.Characteristic.Saturation)
-              .updateValue(sat);
-          }
+          this.updateColor(accessory, temp, hue, sat);
         }
 
         return state;
@@ -771,6 +718,20 @@ class Handler {
                   'Can not find temperature data - "accType" and/or options correct?',
                   `${accessory.displayName} (${subtype})`
                 );
+              }
+
+              if (accessory.context.config.humidity) {
+                if (device.humidity) {
+                  accessory
+                    .getService(this.api.hap.Service.HumiditySensor)
+                    .getCharacteristic(this.api.hap.Characteristic.CurrentRelativeHumidity)
+                    .updateValue(device.humidity.value);
+                } else {
+                  logger.warn(
+                    'Can not find humidity data - "accType" and/or options correct?',
+                    `${accessory.displayName} (${subtype})`
+                  );
+                }
               }
 
               if (accessory.context.config.battery) {
@@ -1031,7 +992,7 @@ class Handler {
                   : device.thermostat.target;
                 */
 
-                if (accessory.context.config.externTemperatureSensor) {
+                if (accessory.context.config.externTemperatureSensor && device.temperature) {
                   currentTemp = device.temperature.value || currentTemp;
                 }
 
@@ -1091,6 +1052,13 @@ class Handler {
                   .getService(this.api.hap.Service.HeaterCooler)
                   .getCharacteristic(this.api.hap.Characteristic.CurrentHeaterCoolerState)
                   .updateValue(currentState);
+
+                if (targetTemp === 'off') {
+                  accessory
+                    .getService(this.api.hap.Service.HeaterCooler)
+                    .getCharacteristic(this.api.hap.Characteristic.ValvePosition)
+                    .updateValue(0);
+                }
               } else {
                 logger.warn(
                   'Can not find thermostat data - "accType" and/or options correct?',
@@ -1154,7 +1122,7 @@ class Handler {
             accessory.context.config.ain = device.ain;
 
             if (device.online) {
-              if (device.blind.position) {
+              if (device.blind && device.blind.position) {
                 validCurrentPosition = 100 - device.blind.position.levelpercentage || 0;
               } else {
                 logger.warn(

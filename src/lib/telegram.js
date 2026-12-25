@@ -44,37 +44,55 @@ class Telegram {
         message = message.replace('%', () => additional);
       }
 
-      logger.debug(`Telegram: Sending Message: ${message}`);
-
-      const form = new FormData();
-
-      this.request.headers = form.getHeaders();
-      form.append('chat_id', this.chatID);
-      form.append('parse_mode', 'Markdown');
-      form.append('text', message);
-
-      form.submit(this.request, (err, res) => {
-        if (err) {
-          logger.error('An error occured during sending telegram message!');
-          logger.error(err);
-          return;
-        }
-
-        if (res) {
-          res.resume(); // read the answer completely, otherwise the connection stays open
-
-          if (res.statusCode < 200 || res.statusCode > 200) {
-            logger.error('A response error occured during sending telegram message!');
-            logger.error({
-              code: res.statusCode,
-              message: res.statusMessage,
-            });
-          }
-        }
-      });
+      this.post(message, true);
     } else {
       logger.debug(`Telegram: Skip sending, no message defined for ${target}`);
     }
+  }
+
+  post(message, markdown) {
+    logger.debug(`Telegram: Sending Message: ${message}`);
+
+    const form = new FormData();
+
+    form.append('chat_id', this.chatID);
+    form.append('text', message);
+
+    if (markdown) {
+      form.append('parse_mode', 'Markdown');
+    }
+
+    form.submit({ ...this.request, headers: form.getHeaders() }, (err, res) => {
+      if (err) {
+        logger.error('An error occured during sending telegram message!');
+        logger.error(err);
+        return;
+      }
+
+      // read the answer completely, otherwise the connection stays open
+      let body = '';
+      res.on('data', (chunk) => (body += chunk));
+      res.on('end', () => {
+        if (res.statusCode === 200) {
+          return;
+        }
+
+        const reason = (/"description":"([^"]*)"/.exec(body) || [])[1] || res.statusMessage;
+
+        // a name like "Max_Mueller" is no valid Markdown and Telegram refuses the whole message
+        if (markdown && res.statusCode === 400 && /parse entities/i.test(reason)) {
+          logger.debug('Telegram: Message is no valid Markdown. Sending it as plain text.');
+          this.post(message, false);
+          return;
+        }
+
+        logger.error('A response error occured during sending telegram message!');
+        logger.error({
+          code: res.statusCode,
+          message: reason,
+        });
+      });
+    });
   }
 }
 

@@ -1,6 +1,6 @@
 # Tested devices & OS version
 
-This list was taken over from the original project. Newer devices and FRITZ!OS versions usually work as well.
+This list comes from the original project, extended by devices that were tested with this fork. Newer devices and FRITZ!OS versions usually work as well.
 
 ## Fritz!OS
 
@@ -13,6 +13,7 @@ This list was taken over from the original project. Newer devices and FRITZ!OS v
 - [ ] Fritz!OS 7.0 (partial support)
 
 ## Fritz!Box
+- [x] Fritz!Box 7690
 - [x] Fritz!Box 7590
 - [x] Fritz!Box 7530
 - [x] Fritz!Box 7490
@@ -35,9 +36,10 @@ This list was taken over from the original project. Newer devices and FRITZ!OS v
 
 ## Fritz!DECT Smart Home
 - [x] Fritz!DECT 500
-- [x] Fritz!DECT 440 
+- [x] Fritz!DECT 440
 - [x] Fritz!DECT 404
 - [x] Fritz!DECT 400
+- [x] Fritz!DECT 302
 - [x] Fritz!DECT 301
 - [x] Fritz!DECT 210
 - [x] Fritz!DECT 200
@@ -45,4 +47,4 @@ This list was taken over from the original project. Newer devices and FRITZ!OS v
 - [x] Telekom smoke detector
 - [x] Telekom light bulb
 
-**Note:** The page is constantly updated. If your device is also supported, please [open an issue](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new/choose)
+**Note:** Does another device work for you as well? Please [open an issue](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new/choose)

@@ -29,7 +29,7 @@ class Accessory {
         'Removing Thermostat service',
         `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
       );
-      service = this.accessory.removeService(serviceOld);
+      this.accessory.removeService(serviceOld);
     }
 
     if (!service) {

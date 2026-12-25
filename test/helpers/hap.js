@@ -118,6 +118,9 @@ exports.createApi = (storagePath) => {
     Units: {},
     AdaptiveLightingControllerMode: { AUTOMATIC: 1 },
     AdaptiveLightingController: class {
+      isAdaptiveLightingActive() {
+        return false;
+      }
       disableAdaptiveLighting() {}
     },
     ColorUtils: { colorTemperatureToHueAndSaturation: () => ({ hue: 30, saturation: 50 }) },

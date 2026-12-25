@@ -67,7 +67,7 @@ class Handler {
         logger.info('No one connected to Guest Wifi', `${accessory.displayName} (${accessory.context.config.subtype})`);
       }
 
-      Telegram.send('presence', dest, false);
+      Telegram.send('presence', dest);
     }
   }
 

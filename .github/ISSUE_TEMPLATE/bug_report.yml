@@ -26,7 +26,7 @@ body:
     attributes:
       label: Plugin version
       description: Shown in the Homebridge UI below the plugin name.
-      placeholder: "6.4.0"
+      placeholder: "6.4.2"
     validations:
       required: true
   - type: input
@@ -76,7 +76,7 @@ body:
     id: config
     attributes:
       label: Plugin configuration (optional)
-      description: Open the plugin settings, switch to JSON and paste the relevant part. **Replace passwords and tokens with ********.**
+      description: Open the plugin settings, switch to JSON and paste the relevant part. **Replace passwords and tokens with XXXX.**
       render: json
     validations:
       required: false
