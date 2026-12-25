@@ -1,0 +1,20 @@
+name: tmp-audit
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          mkdir /tmp/t && cd /tmp/t && npm init -y >/dev/null && npm install @2qt2bestr8/homebridge-fritz-platform@6.4.1 --ignore-scripts
+          echo "=== AUDIT"; npm audit || true
+          echo "=== TREE"; npm ls --all
+          echo "=== LATEST"; for p in xml2js ping xmlbuilder form-data fs-extra debug; do echo "$p $(npm view $p version) engines=$(npm view $p engines.node)"; done
+          cd $GITHUB_WORKSPACE && echo "=== PROD AUDIT REPO" && (npm audit --omit=dev || true)
+          npm install xml2js@latest --package-lock-only --ignore-scripts && echo "=== AFTER" && (npm audit --omit=dev || true)
+          echo "=== DIFF"; git diff
