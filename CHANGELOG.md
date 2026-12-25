@@ -23,6 +23,7 @@ The complete code and all guides were checked a second time. Existing configurat
 ## Other Changes
 - Plugin settings: spelling mistakes and wrong hints corrected, the two choices of "Fallback Internet" have the correct type.
 - Guides for the call monitor and Telegram rewritten, `DEBUG.md` explains the most common errors, `CONTRIBUTING.md` explains how to help.
+- `package.json` names SeydX as the author of the original plugin.
 
 # v6.4.2-beta.1 - 2026-12-25 (test version)
 

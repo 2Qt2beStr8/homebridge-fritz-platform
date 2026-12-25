@@ -12,7 +12,11 @@
     "type": "git",
     "url": "git+https://github.com/2Qt2beStr8/homebridge-fritz-platform.git"
   },
-  "author": "minhtuannguyen",
+  "author": "SeydX (https://github.com/SeydX)",
+  "contributors": [
+    "2Qt2beStr8 (https://github.com/2Qt2beStr8)",
+    "minhtuannguyen (https://github.com/minhtuannguyen)"
+  ],
   "license": "MIT",
   "publishConfig": {
     "access": "public",
