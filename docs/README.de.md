@@ -1,0 +1,150 @@
+<p align="center">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="homebridge-fritz-platform" height="160">
+</p>
+
+# homebridge-fritz-platform
+
+🇬🇧 [English version](../README.md)
+
+Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) steuerst du deine FRITZ!Box und viele FRITZ!-Geräte in **Apple Home**: WLAN schalten, Steckdosen und Heizkörper bedienen, Anwesenheit erkennen und vieles mehr. Es ist kostenlos und Open Source.
+
+<p align="center">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/overview.de.png" alt="Übersicht: Das Plugin verbindet die FRITZ!Box und FRITZ!-Geräte mit Apple Home" width="900">
+</p>
+
+> Das Plugin ist eine gepflegte Weiterentwicklung (Fork) des ursprünglichen Plugins von [@SeydX](https://github.com/SeydX/homebridge-fritz-platform), das nicht mehr weiterentwickelt wird. Es baut außerdem auf dem Fork von [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform) auf. Vielen Dank an beide!
+
+**Inhalt:** [Funktionen](#das-kann-das-plugin) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Umstieg](#umstieg-von-einer-anderen-version) · [Einstellungen](#wichtige-einstellungen-kurz-erklärt) · [Hilfe](#hilfe-bei-problemen)
+
+## Das kann das Plugin
+
+| Bereich | Funktionen |
+| --- | --- |
+| **FRITZ!Box und FRITZ!Repeater** | Gerät neu starten, WLAN (2,4 GHz, 5 GHz, Gast) schalten, WPS, LEDs, Tastensperre |
+| **Nur FRITZ!Box** | DECT, Anrufbeantworter, Rufumleitung, Klingelsperre, Telefonbuch, Weckruf, DNS-Server, Internet neu verbinden, Kindersicherung, Breitband-Anzeige |
+| **Status** | Sensoren für „Internet ausgefallen“ und „FRITZ!OS-Update verfügbar“ |
+| **Anwesenheit** | erkennt über das WLAN, wer zu Hause ist, auch im Gastnetz |
+| **Steckdosen** | FRITZ!DECT und FRITZ!Powerline schalten, Verbrauch und Temperatur anzeigen |
+| **Heizkörperregler** | FRITZ!DECT und Comet DECT: Temperatur einstellen, Fenster-offen-Erkennung |
+| **Taster** | FRITZ!DECT 400 und 440, Telekom-Wandtaster |
+| **Lampen** | schalten, Helligkeit, Farbe, adaptives Licht |
+| **Rollläden** | Rollotron DECT 1213 und ähnliche |
+| **Fensterkontakte** | HAN-FUN-Sensoren, zum Beispiel von der Telekom |
+| **Anrufmonitor** | Sensor für ein- und ausgehende Anrufe, mit Filter für Rufnummern |
+| **Netzwerk** | Geräte per Wake on LAN einschalten und beobachten, ob ein Gerät verbunden ist |
+| **Telegram** | Nachrichten bei Anrufen, Anwesenheit und mehr |
+
+Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige (aktuelle Geschwindigkeit, öffentliche IP-Adresse, Online-Zeit) und der Internet-Ersatz über Mobilfunk. Rückmeldungen dazu sind willkommen.
+
+## Das brauchst du
+
+- ein laufendes **Homebridge**, Version 1.6 oder neuer, auch Version 2 (zum Beispiel auf einem Raspberry Pi oder NAS)
+- **Node.js** 20.15 oder neuer, 22, 24 oder 26
+- eine **FRITZ!Box** im selben Netzwerk
+
+## Installation Schritt für Schritt
+
+Die Oberfläche des Plugins ist auf Englisch. Die englischen Begriffe stehen deshalb hier immer dabei.
+
+**1. FRITZ!Box vorbereiten**
+
+Schalte unter **Heimnetz > Netzwerk > Netzwerkeinstellungen** *Zugriff für Anwendungen zulassen* und *Statusinformationen über UPnP übertragen* ein. Lege dann unter **System > FRITZ!Box-Benutzer** einen eigenen Benutzer für Homebridge an.
+
+👉 [Genaue Anleitung mit Bild und allen Rechten](de/Installation.md)
+
+**2. Plugin installieren**
+
+1. Öffne die Homebridge-Oberfläche im Browser und gehe zu **Plugins**.
+2. Suche nach `@2qt2bestr8/homebridge-fritz-platform`.
+3. Installiere das Plugin.
+
+**3. FRITZ!Box eintragen**
+
+Öffne die Einstellungen des Plugins und lege unter **Devices** deine FRITZ!Box an:
+
+| Feld | Was eintragen |
+| --- | --- |
+| Active | einschalten |
+| Name | ein Name, der in Apple Home erscheinen soll |
+| Host | die IP-Adresse der FRITZ!Box, meistens `192.168.178.1` |
+| Port | `49000` |
+| Username, Password | der Benutzer aus Schritt 1 |
+| Master Device | einschalten, wenn es deine Haupt-FRITZ!Box ist |
+| Connection | Art des Anschlusses: DSL, Cable (Kabel) oder Repeater |
+
+**4. Speichern und Homebridge neu starten**
+
+Danach erscheinen die Geräte in Apple Home. Weitere Geräte wie Steckdosen, Heizkörper oder Smartphones fügst du genauso in den passenden Abschnitten hinzu.
+
+<details>
+<summary>Lieber von Hand? Installation über npm und config.json</summary>
+
+```bash
+sudo npm install -g @2qt2bestr8/homebridge-fritz-platform
+sudo hb-service restart
+```
+
+Als Vorlage für die `config.json` dient die [Beispielkonfiguration für eine FRITZ!Box 7690](../example/example-config-7690.json). Ersetze Benutzer, Passwort, Gerätenamen und AINs durch deine eigenen Werte. Alle möglichen Einstellungen zeigt die [vollständige Beispielkonfiguration](../example/example-config.json).
+
+</details>
+
+## Umstieg von einer anderen Version
+
+Du nutzt schon `homebridge-fritz-platform` oder `@minguyen68/homebridge-fritz-platform`? Deine Konfiguration und deine Geräte in Apple Home bleiben erhalten.
+
+1. Mache eine Sicherung (Homebridge-Oberfläche, **Settings > Backup**).
+2. **Deinstalliere** das alte Plugin. Es dürfen nie zwei Versionen gleichzeitig installiert sein, sonst entfernt Homebridge die gespeicherten Geräte.
+3. Installiere `@2qt2bestr8/homebridge-fritz-platform` und starte Homebridge neu.
+
+## Wichtige Einstellungen kurz erklärt
+
+**Anwesenheit (Presence)**
+
+Trage den Namen und die IP- oder MAC-Adresse des Smartphones ein. Wichtig ist **Delay on NO detection**: So viele Sekunden wartet das Plugin, bevor es jemanden als abwesend meldet. Für Smartphones ist **180** ein guter Wert, weil sie das WLAN zum Stromsparen kurz verlassen.
+
+**Smart-Home-Geräte (Smart Home)**
+
+Hier brauchst du die **AIN** des Geräts. Du findest sie in der FRITZ!Box unter **Smart Home**, in den Einstellungen des jeweiligen Geräts.
+
+**Status-Sensoren (Options > Status Sensors)**
+
+Zwei Sensoren erscheinen in Apple Home als Kontaktsensoren. „Geschlossen“ heißt, alles ist in Ordnung.
+
+| Sensor | „Offen“ bedeutet |
+| --- | --- |
+| Internet | Die FRITZ!Box hat keine Internetverbindung. |
+| Update | Es gibt eine neue FRITZ!OS-Version. |
+
+Ist die FRITZ!Box selbst nicht erreichbar, behalten die Sensoren ihren letzten Wert, damit es keinen Fehlalarm gibt.
+
+**Weitere Anleitungen**
+
+- [Anrufmonitor einschalten](de/Callmonitor.md)
+- [Nachrichten über Telegram](de/Telegram.md)
+
+## Sicherheit
+
+- Lege für Homebridge einen **eigenen FRITZ!Box-Benutzer** an und nimm nicht dein Hauptkonto. Den Zugang aus dem Internet lässt du für ihn ausgeschaltet.
+- Das Passwort steht in der `config.json` von Homebridge. Gib deine Homebridge-Sicherungen deshalb nicht weiter.
+- Entferne Passwörter und Tokens, bevor du ein Log oder deine Konfiguration veröffentlichst.
+
+## Hilfe bei Problemen
+
+| Problem | Was du prüfen kannst |
+| --- | --- |
+| Die Anmeldung schlägt fehl | Stimmen Benutzername und Passwort? Hat der Benutzer die [nötigen Rechte](de/Installation.md)? |
+| Keine Verbindung zur FRITZ!Box | Stimmen IP-Adresse und Port (49000)? Ist *Zugriff für Anwendungen zulassen* eingeschaltet? |
+| Geräte sind nach dem Umstieg verschwunden | Ist das alte Plugin noch installiert? Es darf nur eine Version vorhanden sein. |
+| Warnung wegen der Node-Version | Unterstützt werden Node.js 20.15 oder neuer, 22, 24 und 26. |
+| Etwas anderes | Schalte in den Plugin-Einstellungen **Debug Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |
+
+**Fehler melden oder einen Wunsch äußern**
+
+- [Fehler melden](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml)
+- [Wunsch äußern](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml)
+
+Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüllen**. Nenne bitte das Modell deiner FRITZ!Box und die FRITZ!OS-Version. Das Plugin ist ein Hobbyprojekt, deshalb gibt es keine feste Antwortzeit.
+
+## Rechtliches
+
+Lizenz: [MIT](../LICENSE). Alle Produkt- und Firmennamen sind Marken ihrer jeweiligen Inhaber. Das Plugin steht in keiner Verbindung zu FRITZ! (früher AVM) oder Apple.

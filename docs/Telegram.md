@@ -1,5 +1,7 @@
 # Telegram - First steps
 
+[Deutsche Version](de/Telegram.md)
+
 Before you can use the "Telegram Notification" functionality, you need to set up a bot. Below you can see how to do this.
 
 ## Create Bot and obtain token
