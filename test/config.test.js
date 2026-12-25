@@ -65,3 +65,8 @@ test('MAC addresses are accepted in every common spelling', { skip }, () => {
   assert.strictEqual(validMAC('aa-bb-cc-dd-ee-ff'), 'AA:BB:CC:DD:EE:FF');
   assert.strictEqual(validMAC('nonsense'), false);
 });
+
+test('the ping package still offers what presence detection uses', { skip }, async () => {
+  const result = await require('ping').promise.probe('127.0.0.1');
+  assert.strictEqual(typeof result.alive, 'boolean');
+});
