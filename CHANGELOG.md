@@ -1,5 +1,11 @@
 # Changelog
 
+# v6.4.2-beta.1 - 2026-12-25 (test version)
+
+## Notable Changes
+- Security: updated `xml2js` to 0.6.2, `form-data` to 4.0.7 and `ping` to 0.4.4. `npm audit` no longer reports any vulnerabilities for the installed plugin (before: 2 moderate, both caused by `xml2js`). The packages `underscore` and `q` are no longer installed.
+- No change to how the plugin works.
+
 # v6.4.1 - 2026-12-25
 
 The complete code was reviewed, and many bugs were fixed, most of them inherited from the original plugin. All accessories, services and settings keep their names, existing configurations keep working. Tested on a FRITZ!Box 7690 with Wi-Fi, outlet, thermostats, presence and status sensors. Call monitor, phonebook, light groups and watch network were only tested automatically with a simulated FRITZ!Box.
