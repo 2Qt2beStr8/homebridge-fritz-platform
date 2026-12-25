@@ -636,7 +636,8 @@ module.exports = function (pHomebridge) {
 			}
 		}
 		getInitialTime() {
-			return this.initialTime;
+			// undefined as long as the history is not loaded
+			return this.initialTime || Math.round(new Date().valueOf() / 1000);
 		}
 
 		setExtraPersistedData(extra) {
@@ -699,6 +700,9 @@ module.exports = function (pHomebridge) {
 								cb(e, false);
 							}
 							cb(null, true);
+						} else {
+							// empty file, for example after a power failure: start from zero
+							cb(null, false);
 						}
 					} else {
 						// file don't exists

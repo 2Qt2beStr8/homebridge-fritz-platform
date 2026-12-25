@@ -12,6 +12,9 @@ exports.colortemp2api = (param) => {
   else return 2700;
 };
 
+// The color temperature a lamp really shows for a HomeKit value (both in mired)
+exports.nearestMired = (mired) => Math.round(1000000 / exports.colortemp2api(Math.round(1000000 / mired)));
+
 exports.getValidColor = (hue, sat) => {
   sat = Math.round(sat * 2.55);
 

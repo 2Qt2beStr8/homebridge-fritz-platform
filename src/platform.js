@@ -79,7 +79,7 @@ function FritzPlatform(log, config, api) {
   this.polling = this.config.options.polling;
 
   if (this.config.telegram.active && this.config.telegram.token && this.config.telegram.chatID) {
-    Telegram.configure(this.config.telegram, this.messages);
+    Telegram.configure(this.config.telegram);
   }
 
   if (this.config.devices) {
@@ -164,7 +164,14 @@ FritzPlatform.prototype = {
 
       if (device) {
         logger.info('Setup accessory...', device.name);
-        this.setupAccessory(accessory, device);
+
+        try {
+          this.setupAccessory(accessory, device);
+        } catch (err) {
+          // one broken accessory must not stop all others
+          logger.error('An error occurred during setup of the accessory!', device.name);
+          logger.error(err, device.name);
+        }
       }
     });
   },

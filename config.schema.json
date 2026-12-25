@@ -256,7 +256,7 @@
                       ]
                     }
                   ],
-                  "description": "Enables WPS as Switch or Characteristic. (Only for Master Device)"
+                  "description": "Enables WPS as Switch or Characteristic."
                 },
                 "dect": {
                   "title": "DECT",
@@ -398,7 +398,7 @@
                       ]
                     }
                   ],
-                  "description": "Enables Reconnect as Characteristic."
+                  "description": "Enables Reconnect as Switch or Characteristic. (Not for repeaters)"
                 }
               },
               "description": "Optional settings for this FRITZ!Box."
@@ -468,12 +468,12 @@
             "ping": {
               "title": "Ping",
               "type": "boolean",
-              "description": "Enable this, to additionally ping the device if the status is not recognized correctly by the FritzBox."
+              "description": "Enable this if the FritzBox sometimes shows the device as disconnected although it is there. The plugin then pings the device before it counts as gone."
             },
             "threshold": {
               "title": "Threshold",
               "type": "integer",
-              "description": "Some devices deliberately disconnect from the network once the screen is turned off to save power. Ping works by keeping track of the last time a device was seen, and comparing that to a threshold value (in minutes). (Empty = 0. 15 is a good value to start with.)",
+              "description": "Only with Ping: some devices do not answer every ping, because they sleep to save power. The device stays present until its last answer is older than this many minutes. (Empty = 0. 15 is a good value to start with.)",
               "condition": {
                 "functionBody": "try { return model.presence[arrayIndices[0]].ping } catch(e){ return false }"
               }
@@ -596,12 +596,12 @@
               "minimum": 1
             },
             "externTemperatureSensor": {
-              "title": "Use Extern Temperature Sensor",
+              "title": "Use External Temperature Sensor",
               "type": "boolean",
               "condition": {
                 "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
               },
-              "description": "Enable this, if you want to show the temperature value from the extern temperature sensor setted up in your FritzBox GUI as the current temperature."
+              "description": "Enable this, if you want to show the temperature value from the external temperature sensor set up in your FritzBox as the current temperature."
             },
             "temperature": {
               "title": "Temperature Sensor",
@@ -617,7 +617,7 @@
               "condition": {
                 "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'button' || model.smarthome[arrayIndices[0]].accType === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb';"
               },
-              "description": "Enable this, if the device(s) has a built in humidty sensor. This exposes an additional humidty sensor as an accessory to HomeKit."
+              "description": "Enable this, if the device(s) has a built in humidity sensor. This exposes an additional humidity sensor as an accessory to HomeKit."
             },
             "window": {
               "title": "Window Sensor",
@@ -992,17 +992,16 @@
             "properties": {
               "active": {
                 "title": "Active",
-                "description": "If enabled, a Alarm switch/characteristic will be exposed to Apple Home. (Your FritzBox must support VOIP to use this function)",
+                "description": "If enabled, an Alarm switch/characteristic will be exposed to Apple Home. (Your FritzBox must support VOIP to use this function)",
                 "type": "boolean"
               },
               "duration": {
                 "title": "Duration",
                 "type": "integer",
-                "placeholder": 30,
                 "condition": {
                   "functionBody": "try { return model.extras.alarm.active } catch(e){ return false }"
                 },
-                "description": "Duration of the call."
+                "description": "Hang up after this many seconds. Empty = the call lasts until you turn the switch off."
               },
               "telNr": {
                 "title": "Telephone Number",
@@ -1052,8 +1051,7 @@
                   "functionBody": "try { return model.extras.wakeup.active } catch(e){ return false }"
                 },
                 "type": "integer",
-                "placeholder": 30,
-                "description": "Duration of the call."
+                "description": "Hang up after this many seconds. Empty = the call lasts until you turn the switch off."
               },
               "internNr": {
                 "title": "Intern Phone Number",
@@ -1267,7 +1265,7 @@
                 "condition": {
                   "functionBody": "try { return model.extras.fallbackInternet.active } catch(e){ return false }"
                 },
-                "type": "string",
+                "type": "integer",
                 "oneOf": [
                   {
                     "title": "Internet access via mobile active",
@@ -1288,20 +1286,20 @@
                     ]
                   },
                   {
-                    "title": "Internet access via mobile deactive",
+                    "title": "Internet access via mobile inactive",
                     "enum": [
                       4
                     ]
                   }
                 ],
-                "description": "Because Fritzbox provides 4 options how to handle fallback, you can enter here a user defined option (1 = Internet access via mobile active, 2 = Fallback Mode for DSL, 3 = Fallback Mode for DSL/WAN, 4 = Internet access via mobile deactive) what should happen when the switch is turned on OR when the status 'ON' should be detected."
+                "description": "Because Fritzbox provides 4 options how to handle fallback, you can enter here a user defined option (1 = Internet access via mobile active, 2 = Fallback Mode for DSL, 3 = Fallback Mode for DSL/WAN, 4 = Internet access via mobile inactive) what should happen when the switch is turned on OR when the status 'ON' should be detected."
               },
               "offState": {
                 "title": "Off State",
                 "condition": {
                   "functionBody": "try { return model.extras.fallbackInternet.active } catch(e){ return false }"
                 },
-                "type": "string",
+                "type": "integer",
                 "oneOf": [
                   {
                     "title": "Internet access via mobile active",
@@ -1322,13 +1320,13 @@
                     ]
                   },
                   {
-                    "title": "Internet access via mobile deactive",
+                    "title": "Internet access via mobile inactive",
                     "enum": [
                       4
                     ]
                   }
                 ],
-                "description": "Because Fritzbox provides 4 options how to handle fallback, you can enter here a user defined option (1 = Internet access via mobile active, 2 = Fallback Mode for DSL, 3 = Fallback Mode for DSL/WAN, 4 = Internet access via mobile deactive) what should happen when the switch is turned off OR when the status 'OFF' should be detected."
+                "description": "Because Fritzbox provides 4 options how to handle fallback, you can enter here a user defined option (1 = Internet access via mobile active, 2 = Fallback Mode for DSL, 3 = Fallback Mode for DSL/WAN, 4 = Internet access via mobile inactive) what should happen when the switch is turned off OR when the status 'OFF' should be detected."
               },
               "accType": {
                 "title": "Accessory Type",
@@ -2138,7 +2136,7 @@
           "type": "section",
           "title": "Messages",
           "condition": {
-            "functionBody": "return model.telegram.active === true;"
+            "functionBody": "try { return model.telegram.active === true } catch(e){ return false }"
           },
           "orderable": false,
           "expandable": true,

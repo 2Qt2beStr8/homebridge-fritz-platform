@@ -2,6 +2,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
 const {
   normalizeCountryPrefix,
@@ -58,6 +61,30 @@ test('call monitor starts without a configured port', { skip }, () => {
   Setup(new Map(), { active: true, ip: '192.168.178.1' });
   lib.configure = original;
   assert.strictEqual(options.port, 1012);
+});
+
+test('the host may be entered like a web address', { skip }, () => {
+  const Config = require('../src/accessories/router/router.config');
+  const host = (value) => Config({ host: value }, {}, {}).host;
+  assert.strictEqual(host('192.168.178.1'), '192.168.178.1');
+  assert.strictEqual(host(' http://fritz.box/ '), 'fritz.box');
+  assert.strictEqual(host(undefined), '');
+});
+
+test('reboot scripts: every failure is reported', { skip }, async () => {
+  const { initReboot } = require('../src/accessories/router/router.utils');
+  const file = path.join(os.tmpdir(), `fritz-reboot-${process.pid}.sh`);
+  try {
+    fs.writeFileSync(file, 'echo done');
+    assert.strictEqual((await initReboot(file)).trim(), 'done');
+    fs.writeFileSync(file, 'exit 3');
+    await assert.rejects(initReboot(file));
+    fs.writeFileSync(file, 'kill -9 $$');
+    await assert.rejects(initReboot(file));
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+  await assert.rejects(initReboot(file), /does not exist/);
 });
 
 test('MAC addresses are accepted in every common spelling', { skip }, () => {

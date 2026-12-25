@@ -20,3 +20,23 @@ Das Plugin kann dir Nachrichten schicken, zum Beispiel bei Anrufen oder wenn jem
 3. Suche in der Antwort nach `"chat":{"id":`. Die Zahl dahinter ist die Chat-ID. Bei Gruppen beginnt sie mit einem Minuszeichen, das gehört dazu.
 
 Token und Chat-ID trägst du in den Einstellungen des Plugins unter **Telegram** ein.
+
+## 3. Texte eintragen
+
+Nachrichten bekommst du nur für die Felder, die du ausfüllst. Zwei Zeichen werden dabei ersetzt:
+
+| Zeichen | Ersetzt durch |
+| --- | --- |
+| `@` | Name der Person oder des Geräts, bei Anrufen der Anrufer |
+| `%` | deine eigene Rufnummer (Anrufe) oder die aktuelle Leistung in Watt (Steckdosen) |
+
+Beispiel: `Anruf von @ für %`
+
+Du kannst den Text auch gestalten:
+
+```
+*fetter Text*
+_kursiver Text_
+[Link](http://www.example.com/)
+`Text mit fester Breite`
+```

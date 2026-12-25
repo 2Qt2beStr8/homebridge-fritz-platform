@@ -37,6 +37,14 @@ test('required lists only name existing properties', () => {
   });
 });
 
+test('the values of every choice fit the type of the setting', () => {
+  walk(schema.schema, (node) => {
+    if (!Array.isArray(node.oneOf) || !node.type) return;
+    const type = node.type === 'integer' ? 'number' : node.type;
+    node.oneOf.flatMap((option) => option.enum).forEach((v) => assert.strictEqual(typeof v, type, node.title));
+  });
+});
+
 test('package.json declares supports-hap keyword', () => {
   assert.ok(pkg.keywords.includes('supports-hap'));
 });
@@ -67,6 +75,7 @@ test('links in the documentation point to existing files', () => {
   const files = [
     'README.md',
     'DEBUG.md',
+    'CONTRIBUTING.md',
     'example/MultipleInstances.md',
     ...['docs', 'docs/de'].flatMap((folder) =>
       fs

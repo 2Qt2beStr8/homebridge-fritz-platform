@@ -1,5 +1,12 @@
 'use strict';
 
+// accepts "http://192.168.178.1/" as well, only the address is needed
+const cleanHost = (host) =>
+  String(host || '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '');
+
 const Config = (routerConfig, extrasConfig, optionsConfig) => {
   const validTypes = ['dsl', 'cable', 'repeater'];
   const validOptionsSwitches = ['wifi_2ghz', 'wifi_5ghz', 'wifi_guest', 'wps', 'led', 'lock'];
@@ -20,7 +27,7 @@ const Config = (routerConfig, extrasConfig, optionsConfig) => {
     name: routerConfig.name,
     type: 'router',
     subtype: validTypes.find((el) => el === routerConfig.connection) || 'dsl',
-    host: routerConfig.host,
+    host: cleanHost(routerConfig.host),
     port: routerConfig.port || 49000,
     username: routerConfig.username || false,
     password: routerConfig.password || false,

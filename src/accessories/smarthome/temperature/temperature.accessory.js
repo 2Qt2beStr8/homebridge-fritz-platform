@@ -114,11 +114,14 @@ class Accessory {
 
   async refreshHistory(service) {
     let state = service.getCharacteristic(this.api.hap.Characteristic.CurrentTemperature).value;
+    let humidityService = this.accessory.getService(this.api.hap.Service.HumiditySensor);
 
     this.historyService.addEntry({
       time: unix(),
       temp: state,
-      humidity: 0,
+      humidity: humidityService
+        ? humidityService.getCharacteristic(this.api.hap.Characteristic.CurrentRelativeHumidity).value
+        : 0,
       ppm: 0,
     });
 

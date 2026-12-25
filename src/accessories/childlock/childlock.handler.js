@@ -104,7 +104,7 @@ class Handler {
         );
       }
     } catch (err) {
-      logger.warn('An error occured during getting state!', `${accessory.displayName} (${subtype})`);
+      logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
       logger.error(err, `${accessory.displayName} (${subtype})`);
     }
   }
@@ -120,7 +120,7 @@ class Handler {
         await this.get(accessory);
       }
     } catch (err) {
-      logger.warn('An error occurred during polling smarthome devices!');
+      logger.warn('An error occurred during polling child locks!');
       logger.error(err);
     } finally {
       setTimeout(() => this.poll(), this.polling.timer * 1000);

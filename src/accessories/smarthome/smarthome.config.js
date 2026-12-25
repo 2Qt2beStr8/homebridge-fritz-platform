@@ -32,7 +32,7 @@ const Config = (smarthomeConfig) => {
     humidity: smarthomeConfig.humidity || false,
     window: smarthomeConfig.window || false,
     openWindow: smarthomeConfig.openWindow || false,
-    brightness: smarthomeConfig.brightness || false,
+    brightness: smarthomeConfig.brightness || smarthomeConfig.color || false, // a color lamp always has both
     color: smarthomeConfig.color || false,
     battery: smarthomeConfig.battery || false,
     buttons: validButtons.find((el) => el === smarthomeConfig.buttons) || false,

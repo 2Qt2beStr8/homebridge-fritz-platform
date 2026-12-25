@@ -153,7 +153,7 @@ class Service {
       }
       return res;
     } else {
-      throw new Error(`Device responded with fault ${resultBody['s:Fault']}`);
+      throw new Error(`Device responded with fault ${JSON.stringify(resultBody['s:Fault'])}`);
     }
   }
 

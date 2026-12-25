@@ -1,23 +1,23 @@
-# Callmonitor
+# Call monitor
 
 [Deutsche Version](de/Callmonitor.md)
 
-Fritz!Box supports the listening of incoming and outgoing calls via the port 1012. This can be used to create automations that immediately contact you when you receive a call, even if you are not at home. Via the built-in Telegram Notifications service, you can also conveniently send push notifications with your own text which can be created over the config.json
+The FRITZ!Box reports incoming and outgoing calls on port 1012. You can use this for automations in Apple Home, for example to switch on a light when the phone rings. If you like, the plugin also sends you a message with your own text via [Telegram](Telegram.md).
 
+## Enable port 1012
 
+Dial **#96\*5\*** with a phone that is connected to the FRITZ!Box. That's it.
 
-## First steps
+Dial **#96\*4\*** to close the port again.
 
-Before you can use Callmonitor you have to activate port **1012**. You do that by calling the number **#96\*5*** with the phone which is connected to the Fritz!Box. That's it. (Port can be closed again at any time via the number **#96\*4***)
+## Without a connected phone
 
-If you do not have a connected device, you can also do it via the phone book. Activate "Phone Dialer" and then create a new entry with the phone number "#96\*5*" in the phone book. Go back to the overview and click on the number with the mouse, the Fritz!Box already calls the number and activates the port 1012
+1. Enable the **dialing help** in the FRITZ!Box.
 
+   ![Dialer](https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/dialer.png)
 
+2. Create a phonebook entry with the number **#96\*5\***.
 
-**1. Phone dialer**
-![Dialer](https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/dialer.png)
+   ![PhoneBook](https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/ports_callmonitor.png)
 
-
-
-**2. Enable port via phone book**
-![PhoneBook](https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/ports_callmonitor.png)
+3. Click on this number in the phonebook. The FRITZ!Box dials it and opens the port.

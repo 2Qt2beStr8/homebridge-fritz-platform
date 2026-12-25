@@ -9,7 +9,7 @@ exports.initReboot = async (file) => {
   return new Promise((resolve, reject) => {
     if (exists) {
       execFile('sh', [file], (error, stdout, stderr) => {
-        if (error && error.code > 0) return reject(error);
+        if (error) return reject(error);
 
         resolve(stdout ? stdout : stderr);
       });

@@ -1,5 +1,29 @@
 # Changelog
 
+# v6.4.2-beta.2 - 2026-12-25 (test version)
+
+The complete code and all guides were checked a second time. Existing configurations keep working.
+
+## Bug Fixes
+- Presence: a device that is not in the device list of the FRITZ!Box and is looked up by its address kept its last state forever.
+- Presence: an error with one person no longer stops the update of all others.
+- Presence with "Ping": a device that only answers a ping no longer switches between present and gone all the time. The ping is only used if the FRITZ!Box shows the device as disconnected.
+- Lights: Apple's adaptive lighting was switched off again by the plugin after a few seconds (not tested on real devices).
+- Lights: with "Color" but without "Brightness" the brightness slider had no effect.
+- Groups of the type "Switch & Lightbulb": switching the lamp in the Home app had no effect.
+- Thermostat groups: a weak battery is reported as soon as one thermostat has one. Before, all of them had to be weak.
+- Temperature sensor with the option "Humidity Sensor": the humidity always stayed at 0.
+- Wake up: the call ends after the configured duration. Before, this setting had no effect.
+- Telegram: messages with a name like "Max_Mueller" got lost. They are now sent as plain text. Errors show the reason given by Telegram.
+- FRITZ!Box switch: after a reboot command the box was sometimes reported as "back again" before it had restarted, and the script for the end of the reboot ran too early.
+- Eve: an empty history file, for example after a power failure, blocked the history of this device.
+- One accessory with an error no longer stops the setup of all others.
+- The host of the FRITZ!Box may also be entered as `http://192.168.178.1`.
+
+## Other Changes
+- Plugin settings: spelling mistakes and wrong hints corrected, the two choices of "Fallback Internet" have the correct type.
+- Guides for the call monitor and Telegram rewritten, `DEBUG.md` explains the most common errors, `CONTRIBUTING.md` explains how to help.
+
 # v6.4.2-beta.1 - 2026-12-25 (test version)
 
 ## Notable Changes

@@ -6,9 +6,13 @@ const { initReboot } = require('./router.utils');
 const Telegram = require('../../lib/telegram');
 const { formatRate, formatDuration } = require('../../utils/format');
 
+// The FRITZ!Box still answers for some seconds after the reboot command
+const REBOOT_GRACE = 30 * 1000;
+
 class Handler {
   constructor() {
     this.configured = false;
+    this.reboots = new Map();
   }
 
   configure(api, accessories, polling, meshMaster) {
@@ -95,6 +99,14 @@ class Handler {
     let fritzbox = accessory.context.config.fritzbox || this.fritzbox;
     let characteristic = ownCharacteristic ? ownCharacteristic : this.api.hap.Characteristic.On;
     let state = accessory.getService(this.api.hap.Service.Switch).getCharacteristic(characteristic).value;
+
+    // otherwise it would be reported as "back again" before it even went down
+    if (
+      ['dsl', 'cable', 'repeater'].includes(subtype) &&
+      Date.now() - this.reboots.get(accessory.UUID) < REBOOT_GRACE
+    ) {
+      return state;
+    }
 
     switch (subtype) {
       case 'dsl': {
@@ -563,6 +575,7 @@ class Handler {
             await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'Reboot');
 
             accessory.context.restart = true;
+            this.reboots.set(accessory.UUID, Date.now());
           } catch (err) {
             logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
             logger.error(err, `${accessory.displayName} (${subtype})`);

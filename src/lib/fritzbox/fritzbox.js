@@ -425,10 +425,12 @@ class Fritzbox {
               })
               .filter((device) => !isNaN(device));
 
-            formattedGroup.battery = {
-              value: batteryValues.reduce((p, c) => p + c, 0) / batteryValues.length,
-              low: batteryLows.includes(0) ? 0 : 1,
-            };
+            if (batteryValues.length) {
+              formattedGroup.battery = {
+                value: Math.round(batteryValues.reduce((p, c) => p + c, 0) / batteryValues.length),
+                low: batteryLows.includes(1) ? 1 : 0, // one weak battery is enough
+              };
+            }
           }
 
           if (types.includes('switch') || types.includes('thermostat')) {
@@ -458,14 +460,14 @@ class Fritzbox {
 
             if (temps.length && offs.length) {
               formattedGroup.temperature = {
-                value: temps.reduce((p, c) => p + c, 0) / temps.length,
+                value: Math.round((temps.reduce((p, c) => p + c, 0) / temps.length) * 10) / 10,
                 offset: offs.reduce((p, c) => p + c, 0) / offs.length,
               };
             }
 
             if (humids.length) {
               formattedGroup.humidity = {
-                value: humids.reduce((p, c) => p + c, 0) / humids.length,
+                value: Math.round(humids.reduce((p, c) => p + c, 0) / humids.length),
               };
             }
           }
@@ -494,8 +496,8 @@ class Fritzbox {
             }
 
             formattedGroup.light.brightness = {
-              level: levels.reduce((p, c) => p + c, 0) / levels.length,
-              levelpercentage: levelpercentages.reduce((p, c) => p + c, 0) / levelpercentages.length,
+              level: Math.round(levels.reduce((p, c) => p + c, 0) / levels.length),
+              levelpercentage: Math.round(levelpercentages.reduce((p, c) => p + c, 0) / levelpercentages.length),
             };
           }
 

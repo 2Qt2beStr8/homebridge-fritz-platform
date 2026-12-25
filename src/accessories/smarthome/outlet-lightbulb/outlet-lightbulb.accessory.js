@@ -72,6 +72,8 @@ class Accessory {
         minValue: -100,
         maxValue: 100,
       });
+    } else if (serviceTemp) {
+      this.accessory.removeService(serviceTemp);
     }
 
     if (this.accessory.context.config.brightness) {
@@ -177,18 +179,21 @@ class Accessory {
       serviceOutlet.getCharacteristic(this.api.hap.Characteristic.TotalConsumption).updateValue(0);
     });
 
-    if (!this.accessory.context.config.readOnly) {
-      serviceOutlet
-        .getCharacteristic(this.api.hap.Characteristic.On)
-        .onSet((state) => this.handler.set(state, this.accessory, null, null, 'on'));
-    } else {
-      serviceOutlet.getCharacteristic(this.api.hap.Characteristic.On).onSet((state) => {
-        logger.info(
-          'Changing state not allowed - "readOnly" is active!',
-          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
-        );
-        setTimeout(() => serviceOutlet.getCharacteristic(this.api.hap.Characteristic.On).updateValue(!state), 1000);
-      });
+    // the group is always switched as a whole, no matter which of the two is used in the Home app
+    for (const service of [serviceOutlet, serviceLightbulb]) {
+      const on = service.getCharacteristic(this.api.hap.Characteristic.On);
+
+      if (!this.accessory.context.config.readOnly) {
+        on.onSet((state) => this.handler.set(state, this.accessory, null, null, 'on'));
+      } else {
+        on.onSet((state) => {
+          logger.info(
+            'Changing state not allowed - "readOnly" is active!',
+            `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+          );
+          setTimeout(() => on.updateValue(!state), 1000);
+        });
+      }
     }
 
     if (this.accessory.context.config.brightness) {

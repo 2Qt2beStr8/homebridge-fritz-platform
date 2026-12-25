@@ -1,54 +1,42 @@
-# Telegram - First steps
+# Messages via Telegram
 
 [Deutsche Version](de/Telegram.md)
 
-Before you can use the "Telegram Notification" functionality, you need to set up a bot. Below you can see how to do this.
+The plugin can send you messages, for example about calls or when somebody comes home. You need your own Telegram bot for this.
 
-## Create Bot and obtain token
+## 1. Create a bot
 
-- Talk to BotFather, grap your phone where telegram is installed and goto **@BotFather** in Telegram or goto: https://telegram.me/botfather
+1. Open the chat with **@BotFather** in Telegram.
+2. Send `/newbot` and answer the questions. You choose a name and a user name that ends with `bot`.
+3. You get a **token**, a long text with a colon. Treat it like a password and do not show it to anybody.
 
-- Create a new Bot: /newbot
+## 2. Find the chat ID
 
-- Enter name of your Bot: FirstWarningBot
+1. Send any message to your new bot. For a group, add the bot to the group and write something there.
+2. Open this address in the browser and replace `YOUR_TOKEN` with your token. The word `bot` in front of it stays:
 
-- Enter username for Bot: FirstWarningBot
+   `https://api.telegram.org/botYOUR_TOKEN/getUpdates`
 
-- Then you will see a token, something like this: **110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw** - Copy token 
+3. Look for `"chat":{"id":` in the answer. The number after it is the chat ID. For groups it starts with a minus sign, which belongs to it.
 
-- In Telegram write: **/setjoingroups**
+Enter the token and the chat ID in the plugin settings under **Telegram**.
 
-- Select the Bot that should join the Alarm group: Click the Bot and Click Enable
+## 3. Write your messages
 
-- Add the Bot to the group, the same procedure as when adding a normal person to a group.
+You only get messages for the fields you fill in. Two characters are replaced:
 
-- You and the Bot should now be members of the Alarm group.
+| Character | Replaced by |
+| --- | --- |
+| `@` | name of the person or device, or the caller |
+| `%` | your own phone number (calls) or the current power in watts (outlets) |
 
-## Obtain chatID
+Example: `Call from @ to %`
 
-- Now you need to get the **ChatID** for the group
-
-- Then go to url: https://api.telegram.org/botYOURBOTTOKENTHATYOUCOPIEDABOVE/getUpdates
-Replace **YOURBOTTOKENTHATYOUCOPIEDABOVE** with your bot token. Remember to write bot just before your token in the url
-
-- Look for "chat":{"id":-yyyyyyyyy,
-**-yyyyyyyyy** is the groups chatid (it should have a negative sign)
-
-
-Now you have both the Bot's token and Group's chatID. Have Fun.
-
-
-## Markdown
-
-FritzPlatform supports Markdown for Telegram notifications. Below you find a list how to customize your messages:
+You can format the text:
 
 ```
 *bold text*
 _italic text_
-[inline URL](http://www.example.com/)
-[inline mention of a user](tg://user?id=123456789)
-`inline fixed-width code`
-```block_language
-pre-formatted fixed-width code block
-```
+[link](http://www.example.com/)
+`text with a fixed width`
 ```

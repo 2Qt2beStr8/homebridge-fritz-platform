@@ -84,6 +84,8 @@ test(
         'urn:X_VoIP-com:serviceId:X_VoIP1': {
           'X_AVM-DE_GetVoIPCommonCountryCode': { 'NewX_AVM-DE_LKZ': '49' },
           'X_AVM-DE_GetVoIPCommonAreaCode': { 'NewX_AVM-DE_OKZ': '941' },
+          'X_AVM-DE_DialNumber': {},
+          'X_AVM-DE_DialHangup': {},
         },
         'urn:X_AVM-DE_OnTel-com:serviceId:X_AVM-DE_OnTel1': {
           GetPhonebookList: { NewPhonebookList: '0' },
@@ -114,6 +116,11 @@ test(
           '44444 0000001',
           'Bulb',
           '<simpleonoff><state>1</state></simpleonoff><levelcontrol><level>128</level><levelpercentage>50</levelpercentage></levelcontrol>'
+        ) +
+        device(
+          '55555 0000001',
+          'Climate',
+          '<temperature><celsius>198</celsius><offset>0</offset></temperature><humidity><rel_humidity>47</rel_humidity></humidity>'
         ) +
         '<group identifier="grp1" id="900" functionbitmask="512"><present>1</present><name>Living room extra</name><switch><state>0</state></switch><groupinfo><members>11111 0000001</members></groupinfo></group>' +
         '<group identifier="grp2" id="901" functionbitmask="512"><present>1</present><name>Living room</name><switch><state>1</state></switch><groupinfo><members>11111 0000001,44444 0000001</members></groupinfo></group>' +
@@ -187,11 +194,13 @@ test(
         },
         { active: true, name: 'Buttons', ain: '33333 0000001', accType: 'button', buttons: 4 },
         { active: true, name: 'Bulb', ain: '44444 0000001', accType: 'lightbulb', brightness: true },
+        { active: true, name: 'Climate', ain: '55555 0000001', accType: 'temperature', humidity: true },
         { active: true, name: 'Living room', group: true, accTypeGroup: 'switch-lightbulb', brightness: true },
       ],
       extras: {
         phoneBook: { active: true, accType: 'switch', blacklists: ['Spam'] },
         fallbackInternet: { active: true, accType: 'switch', provider: 'x', onState: '1', offState: '4' },
+        wakeup: { active: true, accType: 'switch', internNr: '**620', duration: 1 },
       },
       options: {
         polling: { timer: 0.2, timerSmarthomeButtons: 0.2 },
@@ -242,6 +251,8 @@ test(
       assert.strictEqual(value('Outlet Temperature', 'TemperatureSensor', 'CurrentTemperature'), 21.5);
       await until(() => value('Bulb', 'Lightbulb', 'Brightness') === 50, 'brightness');
       await until(() => value('Living room', 'Switch', 'On') === true, 'group with the exact name');
+      await until(() => value('Climate', 'HumiditySensor', 'CurrentRelativeHumidity') === 47, 'humidity');
+      assert.strictEqual(value('Climate', 'TemperatureSensor', 'CurrentTemperature'), 19.8);
       state.window = 1;
       await until(() => value('Heater Window', 'ContactSensor', 'ContactSensorState') === 1, 'window');
     });
@@ -273,6 +284,27 @@ test(
       );
       await set('PC', 'Switch', 'On', true);
       assert.ok(fake.calls.some((c) => c.action === 'X_AVM-DE_WakeOnLANByMACAddress'));
+
+      // a group can be switched with its lamp as well
+      await set('Living room', 'Lightbulb', 'On', false);
+      assert.ok(fake.calls.some((c) => c.action === 'setswitchoff' && c.url.includes('ain=grp2')));
+    });
+
+    await t.test('a wake-up call ends after the configured duration', async () => {
+      const on = acc('Box WakeUp').getService(Service.Switch).getCharacteristic(Characteristic.On);
+      on.setValue(true);
+      await until(() => fake.calls.some((c) => c.action === 'X_AVM-DE_DialNumber'), 'call');
+      await until(() => fake.calls.some((c) => c.action === 'X_AVM-DE_DialHangup'), 'hang up');
+      assert.strictEqual(on.value, false);
+    });
+
+    await t.test('after a reboot command the box is not reported as back at once', async () => {
+      const on = acc('Box').getService(Service.Switch).getCharacteristic(Characteristic.On);
+      on.setValue(false);
+      await until(() => fake.calls.some((c) => c.action === 'Reboot'), 'reboot');
+      await wait(700); // several checks, the box still answers
+      assert.strictEqual(on.value, false);
+      assert.strictEqual(acc('Box').context.restart, true);
     });
 
     await t.test('phonebook with a single contact and an empty number', async () => {
@@ -306,5 +338,32 @@ test(
       );
       fake.calls.filter((c) => c.sid).forEach((c) => assert.strictEqual(c.sid, SID));
     });
+  }
+);
+
+test(
+  'one broken accessory does not stop the others',
+  { skip: !installed && 'dependencies not installed' },
+  async () => {
+    const platform = {};
+    const homebridge = { platformAccessory: class {}, registerPlatform: (...args) => (platform.Class = args[2]) };
+    require('../index.js')(homebridge);
+
+    const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'fritz-platform-'));
+    const done = [];
+    try {
+      await platform.Class.prototype.didFinishLaunching.call({
+        api: { user: { storagePath: () => storage } },
+        devices: new Map(['a', 'b', 'c'].map((name) => [name, { name }])),
+        accessories: ['a', 'b', 'c'].map((UUID) => ({ UUID })),
+        setupAccessory: (accessory, device) => {
+          if (device.name === 'b') throw new Error('broken');
+          done.push(device.name);
+        },
+      });
+    } finally {
+      fs.rmSync(storage, { recursive: true, force: true });
+    }
+    assert.deepStrictEqual(done, ['a', 'c']);
   }
 );

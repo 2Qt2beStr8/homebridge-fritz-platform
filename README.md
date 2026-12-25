@@ -116,8 +116,8 @@ Your existing configuration keeps working: the platform is still called `FritzPl
 2. Go to **Plugins** → **Install Plugin**
 3. Search for `@2qt2bestr8/homebridge-fritz-platform`
 4. Click **Install**
-5. Restart Homebridge
-6. Configure the plugin with your FritzBox IP, username, and password
+5. Configure the plugin with your FritzBox IP, username, and password
+6. Restart Homebridge
 
 **Option 2: From npm**
 
@@ -127,8 +127,6 @@ sudo hb-service restart
 ```
 
 Installing from a local clone (for development or testing) is described in [docs/Development.md](docs/Development.md).
-
-After installing, you may need to **remove any old plugin entry** in the Homebridge UI from the original `homebridge-fritz-platform` package, as this scoped package uses a different namespace.
 
 ## Quick start
 
