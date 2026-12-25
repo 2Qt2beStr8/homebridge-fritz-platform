@@ -1,5 +1,11 @@
 # Changelog
 
+# v6.4.2-beta.3 - 2026-12-25 (test version)
+
+## Bug Fixes
+- Plugin settings: the option "Humidity Sensor" is now also shown for devices of the type "Temperature", for example a FRITZ!DECT 440. Before, it could only be set in the JSON configuration.
+- Plugin settings: the option "Read Only" for outlets and groups was never shown.
+
 # v6.4.2-beta.2 - 2026-12-25 (test version)
 
 The complete code and all guides were checked a second time. Existing configurations keep working.
