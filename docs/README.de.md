@@ -25,6 +25,7 @@ Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) st
 | **Status** | Sensoren für „Internet ausgefallen“ und „FRITZ!OS-Update verfügbar“ |
 | **Anwesenheit** | erkennt über das WLAN, wer zu Hause ist, auch im Gastnetz |
 | **Steckdosen** | FRITZ!DECT und FRITZ!Powerline schalten, Verbrauch und Temperatur anzeigen |
+| **Stromzähler** | FRITZ!Smart Energy 250: aktuelle Leistung und Zählerstand, getrennt nach Bezug und Einspeisung (noch nicht an echten Geräten getestet) |
 | **Heizkörperregler** | FRITZ!DECT und Comet DECT: Temperatur einstellen, Fenster-offen-Erkennung |
 | **Taster** | FRITZ!DECT 400 und 440, Telekom-Wandtaster |
 | **Lampen** | schalten, Helligkeit, Farbe, adaptives Licht |
@@ -105,6 +106,12 @@ Trage den Namen und die IP- oder MAC-Adresse des Smartphones ein. Wichtig ist **
 **Smart-Home-Geräte (Smart Home)**
 
 Hier brauchst du die **AIN** des Geräts. Du findest sie in der FRITZ!Box unter **Smart Home**, in den Einstellungen des jeweiligen Geräts.
+
+**Stromzähler (FRITZ!Smart Energy 250)**
+
+Lege unter **Smart Home** ein Gerät mit dem Typ **Electricity Meter** an. An die AIN kommt `-1` für den Strombezug oder `-2` für die Einspeisung. Wer beides sehen möchte, legt zwei Geräte an.
+
+Apple Home kennt keine Stromzähler. Dort siehst du die Leistung deshalb als Helligkeitssensor, 350 lx bedeuten 350 Watt. Die Eve-App zeigt die richtigen Werte in Watt und kWh, auch mit Verlauf.
 
 **Status-Sensoren (Options > Status Sensors)**
 

@@ -11,6 +11,7 @@ const Config = (smarthomeConfig) => {
     'blind',
     'button',
     'smoke',
+    'meter',
   ];
   const validTypesGroup = ['switch', 'lightbulb', 'thermostat', 'switch-lightbulb'];
   const validButtons = [1, 4];

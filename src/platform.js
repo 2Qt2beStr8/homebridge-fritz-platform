@@ -24,6 +24,7 @@ const {
   SHContactAccessory,
   SHHumidityAccessory,
   SHLightbulbAccessory,
+  SHMeterAccessory,
   SHOutletAccessory,
   SHOutletLightbulbAccessory,
   SHSmokeAccessory,
@@ -218,6 +219,8 @@ FritzPlatform.prototype = {
           new SHButtonAccessory(this.api, accessory, this.accessories, this.meshMaster);
         else if (device.subtype === 'smarthome-contact')
           new SHContactAccessory(this.api, accessory, this.accessories, this.meshMaster, HistoryService);
+        else if (device.subtype === 'smarthome-meter')
+          new SHMeterAccessory(this.api, accessory, this.accessories, this.meshMaster, HistoryService);
         else if (device.subtype === 'smarthome-window')
           new SHWindowAccessory(this.api, accessory, this.accessories, this.meshMaster, HistoryService);
         else if (device.subtype === 'smarthome-window-switch')

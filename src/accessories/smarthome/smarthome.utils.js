@@ -15,6 +15,28 @@ exports.colortemp2api = (param) => {
 // The color temperature a lamp really shows for a HomeKit value (both in mired)
 exports.nearestMired = (mired) => Math.round(1000000 / exports.colortemp2api(Math.round(1000000 / mired)));
 
+// Read head of an electricity meter: the FRITZ!Box lists the head itself (battery) and one device per direction,
+// "<AIN>-1" for consumption and "<AIN>-2" for feed-in. Both report the same power, negative means feed-in.
+exports.readMeter = (devices, ain) => {
+  const base = String(ain).replace(/-\d+$/, '');
+  const find = (id) => devices.find((device) => device.ain === id);
+  const own = find(ain);
+  const meter = own && own.powermeter ? own : find(`${base}-1`);
+
+  if (!meter || !meter.powermeter) {
+    return null;
+  }
+
+  const direction = meter.ain.endsWith('-2') ? -1 : 1;
+
+  return {
+    online: meter.online,
+    power: Math.max(0, direction * meter.powermeter.power), // W
+    energy: meter.powermeter.energy, // kWh
+    battery: meter.battery || (find(base) || {}).battery || false,
+  };
+};
+
 exports.getValidColor = (hue, sat) => {
   sat = Math.round(sat * 2.55);
 

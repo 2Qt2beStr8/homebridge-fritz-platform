@@ -45,7 +45,7 @@ test(
   { skip: !installed && 'dependencies not installed (run npm ci)' },
   async (t) => {
     const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'fritz-platform-'));
-    const state = { phone: 1, pressed: 0, window: 0, wan: 'Connected' };
+    const state = { power: 350500, phone: 1, pressed: 0, window: 0, wan: 'Connected' };
     const url = 'NewX_AVM-DE_UrlSID';
 
     const pages = {
@@ -122,6 +122,17 @@ test(
           'Climate',
           '<temperature><celsius>198</celsius><offset>0</offset></temperature><humidity><rel_humidity>47</rel_humidity></humidity>'
         ) +
+        device('66666 0000001', 'Read head', '<battery>90</battery><batterylow>0</batterylow>') +
+        device(
+          '66666 0000001-1',
+          'Consumption',
+          `<powermeter><voltage/><power>${state.power}</power><energy>16933817</energy></powermeter>`
+        ) +
+        device(
+          '66666 0000001-2',
+          'Feed-in',
+          `<powermeter><voltage/><power>${state.power}</power><energy>653065</energy></powermeter>`
+        ) +
         '<group identifier="grp1" id="900" functionbitmask="512"><present>1</present><name>Living room extra</name><switch><state>0</state></switch><groupinfo><members>11111 0000001</members></groupinfo></group>' +
         '<group identifier="grp2" id="901" functionbitmask="512"><present>1</present><name>Living room</name><switch><state>1</state></switch><groupinfo><members>11111 0000001,44444 0000001</members></groupinfo></group>' +
         '</devicelist>',
@@ -195,6 +206,8 @@ test(
         { active: true, name: 'Buttons', ain: '33333 0000001', accType: 'button', buttons: 4 },
         { active: true, name: 'Bulb', ain: '44444 0000001', accType: 'lightbulb', brightness: true },
         { active: true, name: 'Climate', ain: '55555 0000001', accType: 'temperature', humidity: true },
+        { active: true, name: 'Grid', ain: '66666 0000001-1', accType: 'meter', battery: true },
+        { active: true, name: 'Solar', ain: '66666 0000001-2', accType: 'meter' },
         { active: true, name: 'Living room', group: true, accTypeGroup: 'switch-lightbulb', brightness: true },
       ],
       extras: {
@@ -255,6 +268,17 @@ test(
       assert.strictEqual(value('Climate', 'TemperatureSensor', 'CurrentTemperature'), 19.8);
       state.window = 1;
       await until(() => value('Heater Window', 'ContactSensor', 'ContactSensorState') === 1, 'window');
+    });
+
+    await t.test('electricity meter', async () => {
+      await until(() => value('Grid', 'PowerMeter', 'CurrentConsumption') === 350.5, 'consumption');
+      assert.strictEqual(value('Grid', 'PowerMeter', 'TotalConsumption'), 16933.817);
+      assert.strictEqual(value('Grid', 'LightSensor', 'CurrentAmbientLightLevel'), 350.5);
+      assert.strictEqual(value('Grid', 'Battery', 'BatteryLevel'), 90);
+      state.power = -1200000;
+      await until(() => value('Solar', 'PowerMeter', 'CurrentConsumption') === 1200, 'feed-in');
+      await until(() => value('Grid', 'PowerMeter', 'CurrentConsumption') === 0, 'no consumption');
+      assert.strictEqual(value('Grid', 'LightSensor', 'CurrentAmbientLightLevel'), 0.0001);
     });
 
     await t.test('the very first press of a button is reported', async () => {
