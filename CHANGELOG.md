@@ -1,5 +1,38 @@
 # Changelog
 
+# v6.4.1 - 2026-12-25
+
+The complete code was reviewed, and many bugs were fixed, most of them inherited from the original plugin. All accessories, services and settings keep their names, existing configurations keep working. Tested on a FRITZ!Box 7690 with Wi-Fi, outlet, thermostats, presence and status sensors. Call monitor, phonebook, light groups and watch network were only tested automatically with a simulated FRITZ!Box.
+
+## Bug Fixes
+- Call monitor: the connection to the FRITZ!Box is rebuilt automatically after it was lost, for example after a FRITZ!Box restart. Before, the call monitor stayed silent until Homebridge was restarted.
+- Call monitor: a malformed message or phonebook can no longer crash the plugin.
+- Watch network: without a value for "Polling" the FRITZ!Box was asked hundreds of times per second. It is now checked every 30 seconds.
+- Call monitor: without a configured port the whole plugin could not start. It now uses 1012.
+- Call monitor: the sensor could stay open after a call if only some of the number filters were set. Only the last entry of the blacklist was used. Several messages at once are now processed correctly.
+- Smart home: a group of the type "Switch & Lightbulb" stopped the update of all smart home devices after it.
+- Smart home: a group or device whose name or AIN is part of another one could be mixed up. An exact match is now preferred.
+- Smart home: a FRITZ!Box with exactly one device in its network list or without smart home devices caused errors.
+- Buttons: the very first press of a button was ignored.
+- DECT, ring lock and LED (old firmware): the state of the switches was not read correctly.
+- Fallback internet: the option "Switch" had no effect (not tested on real devices).
+- Presence, Wake on LAN and watch network: MAC addresses in lower case or with "-" are accepted.
+- Presence: a waiting time that began before a restart is no longer counted.
+- Phonebook: a single contact, an empty number or a country prefix like "49" no longer cause wrong results or errors.
+- Internet sensor: reports an outage only if neither of the two connection types of the FRITZ!Box is connected.
+- Thermostat: the valve position goes back to 0 when the target temperature is reached.
+- Eve: the open duration of contact sensors is written to the correct field.
+
+## Other Changes
+- New German guide (`docs/README.de.md`) with step-by-step installation, linked at the top of the README.
+- README: overview graphic, new sections for the status sensors and for security, shorter installation part.
+- The page about the FRITZ!Box user no longer recommends access from the Internet.
+- Direct links to the forms for bug reports and feature requests in the README, in the plugin settings and in the plugin list of Homebridge.
+- The help texts for the waiting times of presence and network devices explain what happens if they are empty.
+- Session ids of the FRITZ!Box are masked in the log.
+- Removed unused files and the dependency `rxjs`.
+- New automatic test that starts the complete plugin with a simulated FRITZ!Box.
+
 # v6.4.1-beta.4 - 2026-12-24 (test version)
 
 The complete code was reviewed. All accessories, services and settings keep their names, existing configurations keep working.
