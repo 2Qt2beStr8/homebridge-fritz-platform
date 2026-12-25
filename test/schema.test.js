@@ -45,6 +45,19 @@ test('the values of every choice fit the type of the setting', () => {
   });
 });
 
+test('settings are shown for the types that use them', () => {
+  const settings = schema.schema.properties.smarthome.items.properties;
+  const shown = (name, device) =>
+    new Function('model', 'arrayIndices', settings[name].condition.functionBody)({ smarthome: [device] }, [0]);
+
+  assert.strictEqual(shown('humidity', { accType: 'temperature' }), true);
+  assert.strictEqual(shown('humidity', { accType: 'lightbulb' }), false);
+  assert.strictEqual(shown('readOnly', { accType: 'switch' }), true);
+  walk(schema, (node) => {
+    if (node.functionBody) assert.match(node.functionBody, /^(try \{ )?return /);
+  });
+});
+
 test('package.json declares supports-hap keyword', () => {
   assert.ok(pkg.keywords.includes('supports-hap'));
 });
