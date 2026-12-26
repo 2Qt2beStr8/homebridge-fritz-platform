@@ -43,6 +43,8 @@ const { StatusAccessory, StatusSetup } = require('./accessories/status/status');
 const CustomTypes = require('./types/custom.types');
 const EveTypes = require('./types/eve.types');
 
+// Not the npm name (@2qt2bestr8/homebridge-fritz-platform) on purpose: the original plugin used this name, too. So users
+// can switch to this plugin without losing accessories, rooms and automations. Homebridge only writes a debug message.
 const PLUGIN_NAME = 'homebridge-fritz-platform';
 const PLATFORM_NAME = 'FritzPlatform';
 

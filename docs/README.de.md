@@ -40,7 +40,7 @@ Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige
 ## Das brauchst du
 
 - ein laufendes **Homebridge**, Version 1.6 oder neuer, auch Version 2 (zum Beispiel auf einem Raspberry Pi oder NAS)
-- **Node.js** 20.15 oder neuer, 22, 24 oder 26
+- **Node.js** 20.15.1 oder neuer, 22, 24 oder 26 (Homebridge 2 selbst braucht mindestens Node.js 22)
 - eine **FRITZ!Box** im selben Netzwerk
 
 ## Installation Schritt für Schritt
@@ -129,6 +129,12 @@ Ist die FRITZ!Box selbst nicht erreichbar, behalten die Sensoren ihren letzten W
 - [Anrufmonitor einschalten](de/Callmonitor.md)
 - [Nachrichten über Telegram](de/Telegram.md)
 
+Nur auf Englisch gibt es:
+
+- [Getestete Geräte](Supported.md)
+- [Häufige Fehlermeldungen und Debug-Log](../DEBUG.md)
+- [Skripte für einen Neustart mit mehreren Homebridge-Instanzen](../example/MultipleInstances.md)
+
 ## Sicherheit
 
 - Lege für Homebridge einen **eigenen FRITZ!Box-Benutzer** an und nimm nicht dein Hauptkonto. Den Zugang aus dem Internet lässt du für ihn ausgeschaltet.
@@ -142,8 +148,8 @@ Ist die FRITZ!Box selbst nicht erreichbar, behalten die Sensoren ihren letzten W
 | Die Anmeldung schlägt fehl | Stimmen Benutzername und Passwort? Hat der Benutzer die [nötigen Rechte](de/Installation.md)? |
 | Keine Verbindung zur FRITZ!Box | Stimmen IP-Adresse und Port (49000)? Ist *Zugriff für Anwendungen zulassen* eingeschaltet? |
 | Geräte sind nach dem Umstieg verschwunden | Ist das alte Plugin noch installiert? Es darf nur eine Version vorhanden sein. |
-| Warnung wegen der Node-Version | Unterstützt werden Node.js 20.15 oder neuer, 22, 24 und 26. |
-| Etwas anderes | Schalte in den Plugin-Einstellungen **Debug Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |
+| Warnung wegen der Node-Version | Unterstützt werden Node.js 20.15.1 oder neuer, 22, 24 und 26. |
+| Etwas anderes | Klappe in den Plugin-Einstellungen **Log** auf, schalte **Debug Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |
 
 **Fehler melden oder einen Wunsch äußern**
 
