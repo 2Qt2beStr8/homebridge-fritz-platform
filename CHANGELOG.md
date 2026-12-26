@@ -1,35 +1,32 @@
 # Changelog
 
-# v6.5.1-beta.2 - 2026-12-26 (test version)
+# v6.5.1 - 2026-12-26
 
-The code and all guides were checked a third time. The plugin was started with every kind of accessory and every option, with more than 3000 configurations with wrong values and with more than 400 unusual answers of a simulated FRITZ!Box. This is what was found and fixed. Existing configurations keep working.
+The complete code and all guides were checked a third time. The plugin was started with every kind of accessory and every option, with more than 3000 configurations with wrong values and with more than 400 unusual answers of a simulated FRITZ!Box. Existing configurations keep working. Tested on a FRITZ!Box 7690 with Wi-Fi, outlet, thermostats, presence, temperature, humidity and status sensors. Everything else was only tested automatically.
 
 ## Bug Fixes
+- Security: the password of the FRITZ!Box was also stored in the accessory cache of Homebridge.
+- Security: the developer output (`DEBUG=fritzbox:*`, not the option "Debug Log" of the plugin) contained the password and the session id of the FRITZ!Box. Both are masked now, as well as the login of the internet provider in the debug log.
+- Connection: if the switch to HTTPS failed at the start, the plugin used HTTP until the next restart. It now tries again every 10 minutes and writes a warning to the log.
+- Temperature, humidity, thermostats and blinds: if the FRITZ!Box does not know a value, the last one is kept. Before, it became 0, which could start automations.
 - Groups of the type "Switch & Lightbulb": the lamp was always shown as off. Groups of lamps also show brightness and color if the FRITZ!Box only reports them for the single lamps.
+- Changing the type of a smart home device (for example from "Button" to "Temperature") or the number of buttons left the old tiles in the Home app.
 - DNS server and fallback internet as "Characteristic": their state was never read from the FRITZ!Box.
 - Call deflection: with several deflections only the first one was used for the state of the switch.
-- Changing the type of a smart home device (for example from "Button" to "Temperature") or the number of buttons left the old tiles in the Home app.
 - Call monitor: two calls at the same time were mixed up. The sensor now stays open until the last call has ended, and the log and Telegram name the right number.
 - Call monitor: if the connection was lost during a call, the sensor stayed open until the next call.
+- Call monitor: numbers on the blacklist never trigger the sensor or a message. Before, this depended on the other filters. Only numbers under "Filter Incoming From number" are always reported.
 - Call monitor: numbers in the filters may contain spaces. Calls without a number are shown as "Unknown".
-- Temperature, humidity, thermostats and blinds: if the FRITZ!Box does not know a value, the last one is kept. Before, it became 0, which could start automations.
 - Mistakes in a manually edited `config.json` (for example a missing list or a number as name) no longer stop the plugin or Homebridge. They are reported in the log, and no accessory is removed because of them.
 - Without the setting "TR064" in the `config.json` nothing worked. It is now switched on unless it is explicitly switched off.
-- Security: the password of the FRITZ!Box was also stored in the accessory cache of Homebridge. The login of the internet provider is masked in the debug log.
+- An error while creating one new accessory no longer stops the start of all others.
 
 ## Other Changes
 - Broadband: the speed values are read with one request instead of two.
 - Watch network: "Polling" can be set to 10 seconds, as the settings page already allowed.
 - Plugin settings: clearer texts, the setting "IGD" without any effect was removed.
 - Unused code of older versions was removed, including two files of the history module and four packages that were only needed for development.
-- Guides: corrected Node.js versions, more links in the German guide, information for developers in one place.
-
-# v6.5.1-beta.1 - 2026-12-26 (test version)
-
-## Bug Fixes
-- Security: the developer output (`DEBUG=fritzbox:*`, not the option "Debug Log" of the plugin) contained the password and the session id of the FRITZ!Box. Both are masked now.
-- Connection: if the switch to HTTPS failed at the start, the plugin used HTTP until the next restart. It now tries again every 10 minutes and writes a warning to the log.
-- An error while creating one new accessory no longer stops the start of all others.
+- Guides: corrected Node.js versions, more links in the German guide, information for developers in one place, clearer disclaimer.
 
 # v6.5.0 - 2026-12-26
 
