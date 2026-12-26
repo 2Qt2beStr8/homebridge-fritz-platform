@@ -157,7 +157,9 @@ FritzPlatform.prototype = {
       const device = this.devices.get(accessory.UUID);
 
       try {
-        if (!device) {
+        if (!device && this.config.damaged) {
+          logger.warn('Not removed, because there are mistakes in the settings (see above).', accessory.displayName);
+        } else if (!device) {
           this.removeAccessory(accessory);
         }
       } catch (err) {
@@ -197,10 +199,29 @@ FritzPlatform.prototype = {
     AccessoryInformation.setCharacteristic(this.api.hap.Characteristic.FirmwareRevision, version);
   },
 
+  // The type of a smart home device was changed in the settings (for example from "button" to "temperature").
+  // Without this the services of the old type would stay in the Home app forever.
+  removeOldServices: function (accessory, device) {
+    const old = accessory.context.config;
+
+    if (!old || old.type !== 'smarthome' || device.type !== 'smarthome' || old.subtype === device.subtype) {
+      return;
+    }
+
+    accessory.services
+      .filter((service) => service.UUID !== this.api.hap.Service.AccessoryInformation.UUID)
+      .forEach((service) => {
+        logger.info(`Removing service of the old type (${old.subtype})`, `${device.name} (${device.subtype})`);
+        accessory.removeService(service);
+      });
+  },
+
   setupAccessory: function (accessory, device) {
     this.setupAccessoryInformation(accessory, device);
 
     accessory.on('identify', () => logger.info('Identify requested.', `${accessory.displayName} (${device.subtype})`));
+
+    this.removeOldServices(accessory, device);
 
     accessory.context.config = device;
     accessory.context.config.polling = this.polling;

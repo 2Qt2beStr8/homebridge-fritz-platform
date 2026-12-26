@@ -1,12 +1,12 @@
 'use strict';
 
-const { validIP } = require('../../utils/utils');
+const { validIP, toList } = require('../../utils/utils');
 
 const Config = (childlockConfig) => {
   return {
     active: childlockConfig.active || false,
     name: childlockConfig.name,
-    ips: (childlockConfig.ips || []).filter((ip) => validIP(ip)),
+    ips: toList(childlockConfig.ips).filter((ip) => validIP(ip)),
     type: 'childlock',
     subtype: 'childlock',
   };

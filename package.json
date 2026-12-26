@@ -1,6 +1,6 @@
 {
   "name": "@2qt2bestr8/homebridge-fritz-platform",
-  "version": "6.5.1-beta.1",
+  "version": "6.5.1-beta.2",
   "description": "Homebridge v2 Plugin to control FritzBox router, smarthome devices and more (community fork).",
   "main": "index.js",
   "scripts": {
@@ -60,12 +60,8 @@
     "xmlbuilder": "^15.1.1"
   },
   "devDependencies": {
-    "@babel/core": "7.15.5",
-    "@babel/eslint-parser": "7.15.7",
-    "@babel/eslint-plugin": "7.14.5",
     "eslint": "^7.32.0",
     "eslint-config-prettier": "^8.3.0",
-    "eslint-plugin-import": "^2.24.2",
     "eslint-plugin-prettier": "^4.0.0",
     "prettier": "^2.4.1"
   }

@@ -134,7 +134,7 @@ const hasDependencies = (() => {
     require.resolve('fs-extra');
     require.resolve('form-data');
     return true;
-  } catch (err) {
+  } catch {
     return false;
   }
 })();
@@ -203,6 +203,17 @@ test(
       lib.emit('data', Buffer.from('01.01.26 10:02:00;RING;3;0123;555;SIP0;\n'));
       await until(() => values['incoming state'] === 1);
       lib.emit('data', Buffer.from('01.01.26 10:02:05;DISCONNECT;3;0;\n'));
+      await until(() => values['incoming state'] === 0);
+
+      // the number can be written with spaces in the settings
+      handler.accessories[0].context.config.incomingTo = ['0941 555-1'];
+      lib.emit('data', Buffer.from('01.01.26 10:03:00;RING;4;;09415551;SIP0;\n'));
+      await until(() => values['incoming state'] === 1);
+      assert.strictEqual(values['incoming caller'], 'Unknown', 'suppressed number');
+
+      // the connection was lost during the call, so its end is never reported
+      handler.accessories.forEach((accessory) => (accessory.context.config.type = 'callmonitor'));
+      lib.emit('connected');
       await until(() => values['incoming state'] === 0);
     } finally {
       lib.removeAllListeners('data');

@@ -6,20 +6,22 @@ const { getPhonebook, getBlackbook, parseMessage } = require('./callmonitor.util
 const Callmonitor = require('../../lib/callmonitor');
 const Telegram = require('../../lib/telegram');
 
+// "+49 941 123" -> "0049941123"
+const digits = (number) =>
+  String(number || '')
+    .replace(/\+/g, '00')
+    .replace(/\D/g, '');
+
+// Is the number (as sent by the FRITZ!Box or digits only) part of the configured list? "0941 123" is fine, too.
+const isListed = (list, raw, number) =>
+  list.some((entry) => entry === raw || (digits(entry) !== '' && digits(entry) === number));
+
+// The other end of the line, with the name from the phonebook
+const partner = (call) => (call.name ? `${call.name} (${call.number})` : call.number);
+
 class Handler {
   constructor() {
-    this.call = {};
-    this.from = {};
-    this.incomingState = 0;
-    this.outgoingState = 0;
-
-    this.callerNr = null;
-    this.callerName = null;
-    this.denyCall = null;
-    this.inbound = null;
-    this.outgoing = null;
-    this.homeNr = null;
-
+    this.calls = new Map(); // active calls by the connection id of the FRITZ!Box
     this.configured = false;
   }
 
@@ -40,6 +42,7 @@ class Handler {
     return this;
   }
 
+  // eslint-disable-next-line no-unused-vars
   async change(context, accessory, subtype, historyService) {
     if (context.oldValue !== context.newValue) {
       if (!this.configured) {
@@ -49,8 +52,6 @@ class Handler {
         );
         return;
       }
-
-      subtype = subtype || accessory.context.config.subtype;
 
       if (context.newValue) {
         accessory.context.timesOpened = accessory.context.timesOpened || 0;
@@ -83,23 +84,6 @@ class Handler {
       }
 
       historyService.addEntry({ time: unix(), status: context.newValue ? 1 : 0 });
-
-      if (!this.denyCall) {
-        let dest;
-
-        if (context.newValue) {
-          dest = this.inbound ? 'incoming' : 'outgoing';
-        } else {
-          dest = 'disconnected';
-        }
-
-        Telegram.send(
-          'callmonitor',
-          dest,
-          this.callerName ? `${this.callerName} (${this.callerNr})` : this.callerNr,
-          this.homeNr
-        );
-      }
     }
   }
 
@@ -113,49 +97,8 @@ class Handler {
       return 0;
     }
 
-    subtype = subtype || accessory.context.config.subtype;
-
-    let state = accessory
-      .getService(this.api.hap.Service.ContactSensor)
-      .getCharacteristic(this.api.hap.Characteristic.ContactSensorState).value;
-
-    if (subtype === 'incoming') {
-      state = this.incomingState;
-
-      if (this.from.caller) {
-        accessory
-          .getService(this.api.hap.Service.ContactSensor)
-          .getCharacteristic(this.api.hap.Characteristic.Caller)
-          .updateValue(this.from.caller);
-      }
-    } else if (subtype === 'outgoing') {
-      state = this.outgoingState;
-
-      if (this.from.called) {
-        accessory
-          .getService(this.api.hap.Service.ContactSensor)
-          .getCharacteristic(this.api.hap.Characteristic.Called)
-          .updateValue(this.from.called);
-      }
-    } else if (subtype === 'group') {
-      state = this.incomingState || this.outgoingState;
-
-      if (this.from.caller) {
-        accessory
-          .getService(this.api.hap.Service.ContactSensor)
-          .getCharacteristic(this.api.hap.Characteristic.Caller)
-          .updateValue(this.from.caller);
-      }
-
-      if (this.from.called) {
-        accessory
-          .getService(this.api.hap.Service.ContactSensor)
-          .getCharacteristic(this.api.hap.Characteristic.Called)
-          .updateValue(this.from.called);
-      }
-    } else {
-      logger.warn(`Can not handle GET event. Unknown subtype (${subtype})`, `${accessory.displayName} (${subtype})`);
-    }
+    // open as long as at least one call is active
+    const state = [...this.calls.values()].some((call) => call.matched && call.accessory === accessory) ? 1 : 0;
 
     accessory
       .getService(this.api.hap.Service.ContactSensor)
@@ -168,316 +111,207 @@ class Handler {
   // eslint-disable-next-line no-unused-vars
   async set(state, accessory, subtype, ownCharacteristic) {}
 
+  findAccessory(subtype) {
+    return (
+      this.accessories.find((accessory) => accessory.context.config.subtype === subtype) ||
+      this.accessories.find((accessory) => accessory.context.config.subtype === 'group')
+    );
+  }
+
+  // Name from the phonebook and "denied" for numbers of the blacklist
+  async lookup(call, raw) {
+    const storagePath = this.api.user.storagePath();
+    const hasNumber = (entry) => entry.number.some((nr) => nr === raw || nr === call.number);
+
+    const entries = (await getPhonebook(storagePath)).filter(hasNumber);
+    call.name = entries.length ? entries[entries.length - 1].name : false;
+    call.denied = (await getBlackbook(storagePath)).some(hasNumber);
+  }
+
+  // The call passed the number filters: open the sensor and tell it to Telegram
+  async open(call) {
+    const { Service, Characteristic } = this.api.hap;
+    const incoming = call.type === 'inbound';
+
+    call.matched = true;
+
+    call.accessory
+      .getService(Service.ContactSensor)
+      .getCharacteristic(incoming ? Characteristic.Caller : Characteristic.Called)
+      .updateValue(call.number);
+
+    await this.get(call.accessory);
+
+    if (!call.denied) {
+      Telegram.send('callmonitor', incoming ? 'incoming' : 'outgoing', partner(call), call.home);
+    }
+  }
+
+  async onRing([, , id, caller, called]) {
+    const accessory = this.findAccessory('incoming');
+    const call = { accessory, type: 'inbound', number: digits(caller) || 'Unknown', home: digits(called) };
+    this.calls.set(id, call);
+
+    await this.lookup(call, caller);
+
+    const name = `${accessory.displayName} (${accessory.context.config.subtype})`;
+    const { incomingFrom, incomingTo } = accessory.context.config;
+    const text = `Incoming call from: ${partner(call)} to ${call.home}`;
+
+    if (incomingFrom.length) {
+      if (!isListed(incomingFrom, caller, call.number)) {
+        logger.info(`"incomingFrom" nr not matched. Receiving new call from ${partner(call)} to ${call.home}`, name);
+        return;
+      }
+
+      logger.debug('"incomingFrom" nr matched!', name);
+      logger.info(text, name);
+
+      call.denied = false; // chosen on purpose, more important than the blacklist
+    } else if (incomingTo.length) {
+      if (!isListed(incomingTo, called, call.home)) {
+        logger.info(`"incomingTo" nr not matched. Receiving new call from ${partner(call)} to ${call.home}`, name);
+        return;
+      }
+
+      logger.debug('"incomingTo" nr matched!', name);
+      logger.info(text, name);
+
+      if (call.denied) {
+        logger.debug(`Blocking notification for ${partner(call)}`, name);
+        return;
+      }
+    } else {
+      logger.info(`Receiving new call from ${partner(call)} to ${call.home}`, name);
+    }
+
+    await this.open(call);
+  }
+
+  async onCall([, , id, , caller, called]) {
+    const accessory = this.findAccessory('outgoing');
+    const call = { accessory, type: 'outbound', number: digits(called) || 'Unknown', home: digits(caller) };
+    this.calls.set(id, call);
+
+    await this.lookup(call, called);
+
+    const name = `${accessory.displayName} (${accessory.context.config.subtype})`;
+    const { outgoingFrom } = accessory.context.config;
+
+    if (outgoingFrom.length) {
+      if (!isListed(outgoingFrom, caller, call.home)) {
+        logger.info(`"outgoingFrom" nr not matched. Calling from ${call.home} to ${partner(call)}`, name);
+        return;
+      }
+
+      logger.debug('"outgoingFrom" nr matched!', name);
+      logger.info(`Calling ${partner(call)} from ${call.home}`, name);
+
+      if (call.denied) {
+        logger.debug(`Blocking notification for ${call.home}`, name);
+        return;
+      }
+    } else {
+      logger.info(`Calling from ${call.home} to ${partner(call)}`, name);
+    }
+
+    await this.open(call);
+  }
+
+  onConnect([, , id]) {
+    const call = this.calls.get(id);
+
+    if (call) {
+      logger.debug(
+        `Connection established between: ${call.home} and ${partner(call)}`,
+        `${call.accessory.displayName} (${call.accessory.context.config.subtype})`
+      );
+    }
+  }
+
+  async onDisconnect([, , id]) {
+    const call = this.calls.get(id);
+
+    if (!call) {
+      return;
+    }
+
+    this.calls.delete(id);
+
+    const name = `${call.accessory.displayName} (${call.accessory.context.config.subtype})`;
+
+    // The filters were already checked when the call started. Only a call that opened the sensor may close it,
+    // and it always has to close it, no matter which filters are set.
+    if (!call.matched) {
+      logger.debug(`Call disconnected with ${partner(call)} (ignored by the number filters)`, name);
+      return;
+    }
+
+    logger.info(`Call disconnected with ${partner(call)}`, name);
+
+    await this.get(call.accessory);
+
+    if (!call.denied) {
+      Telegram.send('callmonitor', 'disconnected', partner(call), call.home);
+    }
+  }
+
+  // After a (new) connection nothing is known about calls that started before. Their end may have been missed,
+  // so a sensor that is still open would never close.
+  async reset() {
+    this.calls.clear();
+
+    for (const accessory of this.accessories.filter((acc) => acc.context.config.type === 'callmonitor')) {
+      await this.get(accessory);
+    }
+  }
+
   async poll() {
-    let accessory, text, message;
     let buffer = '';
     let queue = Promise.resolve();
 
     const onMessage = async (line) => {
-      let data = parseMessage(line);
+      const data = parseMessage(line);
 
-      if (data[1] === 'ring') {
-        accessory =
-          this.accessories.find((accessory) => accessory.context.config.subtype === 'incoming') ||
-          this.accessories.find((accessory) => accessory.context.config.subtype === 'group');
-
-        this.call[data[2]] = {
-          accessory: accessory,
-          type: 'inbound',
-          start: data[0],
-          caller: data[3],
-          called: data[4],
-        };
-
-        message = {
-          time: data[0],
-          caller: data[3],
-          called: data[4],
-        };
-
-        let called = message.called.replace(/\+/g, '00').replace(/\D/g, '');
-        let caller = message.caller.replace(/\+/g, '00').replace(/\D/g, '');
-
-        this.callerNr = caller;
-        this.callerName = false;
-        this.denyCall = false;
-        this.inbound = true;
-        this.outgoing = false;
-        this.homeNr = called;
-
-        text = `Incoming call from: ${
-          this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-        } to ${this.homeNr}`;
-
-        let phoneBook = await getPhonebook(this.api.user.storagePath());
-        let blackBook = await getBlackbook(this.api.user.storagePath());
-
-        phoneBook.forEach((entry) => {
-          let callerToNr = entry.number.find((nr) => nr === message.caller || nr === this.callerNr);
-
-          if (callerToNr) {
-            this.callerName = entry.name;
-            text = `Incoming call from: ${this.callerName} (${this.callerNr}) to ${this.homeNr}`;
-          }
-        });
-
-        this.denyCall = blackBook.some((entry) =>
-          entry.number.some((nr) => nr === message.caller || nr === this.callerNr)
-        );
-
-        if (accessory.context.config.incomingFrom.length) {
-          if (
-            accessory.context.config.incomingFrom.includes(message.caller) ||
-            accessory.context.config.incomingFrom.includes(this.callerNr)
-          ) {
-            logger.debug(
-              '"incomingFrom" nr matched!',
-              `${accessory.displayName} (${accessory.context.config.subtype})`
-            );
-            logger.info(text, `${accessory.displayName} (${accessory.context.config.subtype})`);
-
-            this.denyCall = false;
-            this.from = { caller: this.callerNr };
-            this.call[data[2]].matched = true;
-            this.incomingState = 1;
-            this.outgoingState = 0;
-
-            return await this.get(accessory, 'incoming');
-          } else {
-            logger.info(
-              `"incomingFrom" nr not matched. Receiving new call from ${
-                this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-              } to ${this.homeNr}`,
-              `${accessory.displayName} (${accessory.context.config.subtype})`
-            );
-
-            this.denyCall = true;
-          }
-        } else {
-          if (accessory.context.config.incomingTo.length) {
-            if (
-              accessory.context.config.incomingTo.includes(message.called) ||
-              accessory.context.config.incomingTo.includes(this.homeNr)
-            ) {
-              logger.debug(
-                '"incomingTo" nr matched!',
-                `${accessory.displayName} (${accessory.context.config.subtype})`
-              );
-              logger.info(text, `${accessory.displayName} (${accessory.context.config.subtype})`);
-
-              if (this.denyCall) {
-                logger.debug(
-                  `Blocking notification for ${
-                    this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-                  }`,
-                  `${accessory.displayName} (${accessory.context.config.subtype})`
-                );
-
-                return;
-              }
-
-              this.from = { caller: this.callerNr };
-              this.call[data[2]].matched = true;
-              this.incomingState = 1;
-              this.outgoingState = 0;
-
-              await this.get(accessory, 'incoming');
-            } else {
-              logger.info(
-                `"incomingTo" nr not matched. Receiving new call from ${
-                  this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-                } to ${this.homeNr}`,
-                `${accessory.displayName} (${accessory.context.config.subtype})`
-              );
-            }
-          } else {
-            logger.info(
-              `Receiving new call from ${
-                this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-              } to ${this.homeNr}`,
-              `${accessory.displayName} (${accessory.context.config.subtype})`
-            );
-
-            this.from = { caller: this.callerNr };
-            this.call[data[2]].matched = true;
-            this.incomingState = 1;
-            this.outgoingState = 0;
-
-            await this.get(accessory, 'incoming');
-          }
-        }
+      switch (data[1]) {
+        case 'ring':
+          return this.onRing(data);
+        case 'call':
+          return this.onCall(data);
+        case 'connect':
+          return this.onConnect(data);
+        case 'disconnect':
+          return this.onDisconnect(data);
+        default:
+          return;
       }
+    };
 
-      if (data[1] === 'call') {
-        accessory =
-          this.accessories.find((accessory) => accessory.context.config.subtype === 'outgoing') ||
-          this.accessories.find((accessory) => accessory.context.config.subtype === 'group');
-
-        this.call[data[2]] = {
-          accessory: accessory,
-          type: 'outbound',
-          start: data[0],
-          extension: data[3],
-          caller: data[4],
-          called: data[5],
-        };
-
-        message = {
-          time: data[0],
-          extension: data[3],
-          caller: data[4],
-          called: data[5],
-        };
-
-        let caller = message.caller.replace(/\D/g, '');
-        let called = message.called.replace(/\D/g, '');
-
-        this.callerName = false;
-        this.callerNr = called;
-        this.denyCall = false;
-        this.outgoing = true;
-        this.inbound = false;
-        this.homeNr = caller;
-
-        text = `Outgoing call from: ${this.homeNr} to ${
-          this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-        }`;
-
-        const phoneBook = await getPhonebook(this.api.user.storagePath());
-        const blackBook = await getBlackbook(this.api.user.storagePath());
-
-        phoneBook.forEach((entry) => {
-          let callerToNr = entry.number.find((nr) => nr === message.called || nr === this.callerNr);
-          if (callerToNr) {
-            this.callerName = entry.name;
-            text = `Calling ${this.callerName} (${this.callerNr}) from ${this.homeNr}`;
-          }
-        });
-
-        this.denyCall = blackBook.some((entry) =>
-          entry.number.some((nr) => nr === message.called || nr === this.callerNr)
-        );
-
-        if (accessory.context.config.outgoingFrom.length) {
-          if (
-            accessory.context.config.outgoingFrom.includes(message.caller) ||
-            accessory.context.config.outgoingFrom.includes(this.homeNr)
-          ) {
-            logger.debug(
-              '"outgoingFrom" nr matched!',
-              `${accessory.displayName} (${accessory.context.config.subtype})`
-            );
-            logger.info(text, `${accessory.displayName} (${accessory.context.config.subtype})`);
-
-            if (this.denyCall) {
-              logger.debug(
-                `Blocking notification for ${this.homeNr}`,
-                `${accessory.displayName} (${accessory.context.config.subtype})`
-              );
-
-              return;
-            }
-
-            this.from = { called: this.callerNr };
-            this.incomingState = 0;
-            this.call[data[2]].matched = true;
-            this.outgoingState = 1;
-
-            await this.get(accessory, 'outgoing');
-          } else {
-            logger.info(
-              `"outgoingFrom" nr not matched. Calling from ${this.homeNr} to ${
-                this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-              }`,
-              `${accessory.displayName} (${accessory.context.config.subtype})`
-            );
-          }
-        } else {
-          logger.info(
-            `Calling from ${this.homeNr} to ${
-              this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-            }`,
-            `${accessory.displayName} (${accessory.context.config.subtype})`
-          );
-
-          this.from = { called: this.callerNr };
-          this.incomingState = 0;
-          this.call[data[2]].matched = true;
-          this.outgoingState = 1;
-
-          await this.get(accessory, 'outgoing');
-        }
-      }
-
-      if (data[1] === 'connect') {
-        if (this.call[data[2]]) {
-          this.call[data[2]]['connect'] = data[0];
-
-          message = {
-            time: data[0],
-            extension: this.call[data[2]]['extension'],
-            caller: this.call[data[2]]['caller'],
-            called: this.call[data[2]]['called'],
-          };
-
-          logger.debug(
-            `Connection established between: ${this.homeNr} and ${
-              this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr
-            }`,
-            `${accessory.displayName} (${accessory.context.config.subtype})`
-          );
-        }
-      }
-
-      if (data[1] === 'disconnect') {
-        const call = this.call[data[2]];
-
-        if (call) {
-          delete this.call[data[2]];
-
-          const name = `${call.accessory.displayName} (${call.accessory.context.config.subtype})`;
-          const partner = this.callerName ? this.callerName + ' (' + this.callerNr + ')' : this.callerNr;
-
-          // The filters were already checked when the call started. Only a call that opened the sensor may close it,
-          // and it always has to close it, no matter which filters are set.
-          if (!call.matched) {
-            logger.debug(`Call disconnected with ${partner} (ignored by the number filters)`, name);
-            return;
-          }
-
-          logger.info(`Call disconnected with ${partner}`, name);
-
-          this.from = {};
-          this.incomingState = 0;
-          this.outgoingState = 0;
-
-          await this.get(call.accessory, call.type === 'inbound' ? 'incoming' : 'outgoing');
-        }
-      }
+    // The messages are processed one after another, so that a quick hang-up cannot overtake the ringing.
+    // A malformed message or phonebook must never crash the plugin
+    const run = (task) => {
+      queue = queue.then(task).catch((err) => {
+        logger.error('Callmonitor: An error occured while processing a message!');
+        logger.error(err);
+      });
     };
 
     Callmonitor.on('connected', () => {
       buffer = '';
+      run(() => this.reset());
     });
 
     // The FRITZ!Box sends one message per line. A chunk can contain several lines or only a part of one.
-    // The messages are processed one after another, so that a quick hang-up cannot overtake the ringing.
-    // A malformed message or phonebook must never crash the plugin
     Callmonitor.on('data', (chunk) => {
       const lines = (buffer + chunk.toString()).split(/\r\n|\r|\n/);
       buffer = lines.pop();
 
-      lines
-        .filter((line) => line.trim())
-        .forEach((line) => {
-          queue = queue
-            .then(() => onMessage(line))
-            .catch((err) => {
-              logger.error('Callmonitor: An error occured while processing a message!');
-              logger.error(err);
-            });
-        });
+      lines.filter((line) => line.trim()).forEach((line) => run(() => onMessage(line)));
     });
+
+    if (Callmonitor.connected) {
+      run(() => this.reset()); // the connection was faster
+    }
   }
 }
 

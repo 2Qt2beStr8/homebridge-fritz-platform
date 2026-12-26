@@ -16,7 +16,7 @@ const Setup = (devices, routerConfig, extrasConfig, optionsConfig, meshMaster) =
       logger.warn('One of the ROUTER devices has no name configured. This device will be skipped.');
       error = true;
     } else if (!device.host) {
-      logger.warn('There is no host configured for this  device. This device will be skipped.', device.name);
+      logger.warn('There is no or no valid host configured for this device. This device will be skipped.', device.name);
       error = true;
     }
 
@@ -27,6 +27,18 @@ const Setup = (devices, routerConfig, extrasConfig, optionsConfig, meshMaster) =
         logger.warn('Multiple devices are configured with this name. Duplicate devices will be skipped.', device.name);
       } else {
         device.fritzbox = new Fritzbox(device);
+
+        // The device is stored in the accessory cache of Homebridge. The login does not belong there.
+        delete device.username;
+        delete device.password;
+
+        if (!device.tr064) {
+          logger.warn('"TR064" is switched off for this device, so the plugin can not control it.', device.name);
+        }
+
+        if (device.wifiUnits < 2 && device.options.wifi_5ghz) {
+          logger.warn('Wifi 5ghz needs "wifiUnits" to be 2 or higher.', device.name);
+        }
 
         if (device.master && !meshMaster.configured) {
           meshMaster.config = device;

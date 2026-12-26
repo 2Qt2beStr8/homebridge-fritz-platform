@@ -31,8 +31,11 @@ const isTransientNetworkError = (message) => {
   return false;
 };
 
-// Session ids of the FRITZ!Box must not end up in logs that users post in public
-const maskSid = (text) => text.replace(/(\bsid"?\s*[:=]\s*"?)[0-9a-f]{16}/gi, '$1***');
+// Session ids of the FRITZ!Box and the login of the internet provider must not end up in logs that users post in public
+const maskSecrets = (text) =>
+  text
+    .replace(/(\bsid"?\s*[:=]\s*"?)[0-9a-f]{16}/gi, '$1***')
+    .replace(/("New(?:UserName|Password|KeyPassphrase)"\s*:\s*")[^"]+/g, '$1***');
 
 class Logger {
   constructor() {
@@ -85,9 +88,9 @@ class Logger {
         formatted += message.message;
       }
     } else if (typeof message === 'object') {
-      formatted += maskSid(String(JSON.stringify(message)));
+      formatted += maskSecrets(String(JSON.stringify(message)));
     } else {
-      formatted += maskSid(String(message));
+      formatted += maskSecrets(String(message));
     }
 
     return formatted;

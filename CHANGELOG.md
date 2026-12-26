@@ -1,5 +1,29 @@
 # Changelog
 
+# v6.5.1-beta.2 - 2026-12-26 (test version)
+
+The code and all guides were checked a third time. The plugin was started with every kind of accessory and every option, with more than 3000 configurations with wrong values and with more than 400 unusual answers of a simulated FRITZ!Box. This is what was found and fixed. Existing configurations keep working.
+
+## Bug Fixes
+- Groups of the type "Switch & Lightbulb": the lamp was always shown as off. Groups of lamps also show brightness and color if the FRITZ!Box only reports them for the single lamps.
+- DNS server and fallback internet as "Characteristic": their state was never read from the FRITZ!Box.
+- Call deflection: with several deflections only the first one was used for the state of the switch.
+- Changing the type of a smart home device (for example from "Button" to "Temperature") or the number of buttons left the old tiles in the Home app.
+- Call monitor: two calls at the same time were mixed up. The sensor now stays open until the last call has ended, and the log and Telegram name the right number.
+- Call monitor: if the connection was lost during a call, the sensor stayed open until the next call.
+- Call monitor: numbers in the filters may contain spaces. Calls without a number are shown as "Unknown".
+- Temperature, humidity, thermostats and blinds: if the FRITZ!Box does not know a value, the last one is kept. Before, it became 0, which could start automations.
+- Mistakes in a manually edited `config.json` (for example a missing list or a number as name) no longer stop the plugin or Homebridge. They are reported in the log, and no accessory is removed because of them.
+- Without the setting "TR064" in the `config.json` nothing worked. It is now switched on unless it is explicitly switched off.
+- Security: the password of the FRITZ!Box was also stored in the accessory cache of Homebridge. The login of the internet provider is masked in the debug log.
+
+## Other Changes
+- Broadband: only half as many requests to the FRITZ!Box.
+- Watch network: "Polling" can be set to 10 seconds, as the settings page already allowed.
+- Plugin settings: clearer texts, the setting "IGD" without any effect was removed.
+- Unused code of older versions was removed, including two files of the history module and four packages that were only needed for development.
+- Guides: corrected Node.js versions, more links in the German guide, information for developers in one place.
+
 # v6.5.1-beta.1 - 2026-12-26 (test version)
 
 ## Bug Fixes

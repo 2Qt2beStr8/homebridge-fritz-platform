@@ -57,6 +57,21 @@ class Accessory {
       }
     }
 
+    // "buttons" was changed from 4 to 1: the other three must not stay in the Home app
+    const wanted = Array.from({ length: buttons || 0 }, (_, i) => `${this.accessory.context.config.subtype}-${i + 1}`);
+
+    this.accessory.services
+      .filter(
+        (item) => item.UUID === this.api.hap.Service.StatelessProgrammableSwitch.UUID && !wanted.includes(item.subtype)
+      )
+      .forEach((item) => {
+        logger.info(
+          `Removing StatelessProgrammableSwitch service (${item.subtype})`,
+          `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
+        );
+        this.accessory.removeService(item);
+      });
+
     for (let i = 0; i < buttons; i++) {
       let identifier = i + 1;
 

@@ -402,7 +402,7 @@ class Handler {
 
               if (accessory.context.config.temperature) {
                 if (device.temperature) {
-                  temperature = device.temperature.value || 0;
+                  temperature = device.temperature.value ?? temperature;
                 } else {
                   logger.warn(
                     'Can not find temperature data - "accType" and/or options correct?',
@@ -648,7 +648,7 @@ class Handler {
 
             if (device.online) {
               if (device.humidity) {
-                state = device.humidity.value || 0;
+                state = device.humidity.value ?? state;
 
                 accessory
                   .getService(this.api.hap.Service.HumiditySensor)
@@ -717,7 +717,7 @@ class Handler {
 
             if (device.online) {
               if (device.temperature) {
-                state = device.temperature.value;
+                state = device.temperature.value ?? state;
               } else {
                 logger.warn(
                   'Can not find temperature data - "accType" and/or options correct?',
@@ -727,10 +727,11 @@ class Handler {
 
               if (accessory.context.config.humidity) {
                 if (device.humidity) {
-                  accessory
+                  const humidity = accessory
                     .getService(this.api.hap.Service.HumiditySensor)
-                    .getCharacteristic(this.api.hap.Characteristic.CurrentRelativeHumidity)
-                    .updateValue(device.humidity.value);
+                    .getCharacteristic(this.api.hap.Characteristic.CurrentRelativeHumidity);
+
+                  humidity.updateValue(device.humidity.value ?? humidity.value);
                 } else {
                   logger.warn(
                     'Can not find humidity data - "accType" and/or options correct?',
@@ -998,10 +999,6 @@ class Handler {
           .getService(this.api.hap.Service.HeaterCooler)
           .getCharacteristic(this.api.hap.Characteristic.CurrentTemperature).value;
 
-        let targetTemp = accessory
-          .getService(this.api.hap.Service.HeaterCooler)
-          .getCharacteristic(this.api.hap.Characteristic.HeatingThresholdTemperature).value;
-
         try {
           let device = !accessory.context.config.group
             ? findDevice(this.smarthomeList.devices, accessory.context.config.ain)
@@ -1014,90 +1011,43 @@ class Handler {
 
             if (device.online) {
               if (device.thermostat) {
-                currentTemp = device.thermostat.current;
-                targetTemp = device.thermostat.target;
+                const update = (name, value) =>
+                  accessory
+                    .getService(this.api.hap.Service.HeaterCooler)
+                    .getCharacteristic(this.api.hap.Characteristic[name])
+                    .updateValue(value);
 
-                if (targetTemp === 'on') {
-                  targetTemp = 28;
+                const { current, target } = device.thermostat; // °C, "on", "off" or null (unknown)
+                const sensor =
+                  accessory.context.config.externTemperatureSensor && device.temperature
+                    ? device.temperature.value
+                    : null;
+
+                if (typeof (sensor ?? current) === 'number') {
+                  currentTemp = sensor ?? current;
+                  update('CurrentTemperature', currentTemp);
                 }
 
-                /*
-                currentTemp = (device.thermostat.current === 'on' || device.thermostat.current === 'off')
-                  ? currentTemp
-                  : device.thermostat.current;
-              
-                targetTemp = (device.thermostat.target === 'on' || device.thermostat.target === 'off')
-                  ? targetTemp
-                  : device.thermostat.target;
-                */
-
-                if (accessory.context.config.externTemperatureSensor && device.temperature) {
-                  currentTemp = device.temperature.value || currentTemp;
-                }
-
-                if (targetTemp === 'off') {
+                if (target === 'off') {
                   active = this.api.hap.Characteristic.Active.INACTIVE;
                   currentState = this.api.hap.Characteristic.CurrentHeaterCoolerState.INACTIVE;
-                } else {
+
+                  update('ValvePosition', 0);
+                } else if (target !== null) {
+                  const targetTemp = target === 'on' ? 28 : target;
                   active = this.api.hap.Characteristic.Active.ACTIVE;
+                  currentState =
+                    currentTemp < targetTemp
+                      ? this.api.hap.Characteristic.CurrentHeaterCoolerState.HEATING
+                      : this.api.hap.Characteristic.CurrentHeaterCoolerState.COOLING;
 
-                  if (currentTemp && targetTemp) {
-                    if (targetTemp !== 'on' && currentTemp !== 'on' && currentTemp !== 'off') {
-                      if (currentTemp < targetTemp) {
-                        currentState = this.api.hap.Characteristic.CurrentHeaterCoolerState.HEATING;
-
-                        let valvePos = Math.round(
-                          targetTemp - currentTemp >= 5 ? 100 : (targetTemp - currentTemp) * 20
-                        );
-
-                        accessory
-                          .getService(this.api.hap.Service.HeaterCooler)
-                          .getCharacteristic(this.api.hap.Characteristic.ValvePosition)
-                          .updateValue(valvePos);
-                      } else {
-                        currentState = this.api.hap.Characteristic.CurrentHeaterCoolerState.COOLING;
-
-                        accessory
-                          .getService(this.api.hap.Service.HeaterCooler)
-                          .getCharacteristic(this.api.hap.Characteristic.ValvePosition)
-                          .updateValue(0);
-                      }
-
-                      accessory
-                        .getService(this.api.hap.Service.HeaterCooler)
-                        .getCharacteristic(this.api.hap.Characteristic.HeatingThresholdTemperature)
-                        .updateValue(targetTemp);
-
-                      accessory
-                        .getService(this.api.hap.Service.HeaterCooler)
-                        .getCharacteristic(this.api.hap.Characteristic.CoolingThresholdTemperature)
-                        .updateValue(targetTemp);
-                    }
-                  }
+                  update('ValvePosition', Math.round(Math.min(Math.max((targetTemp - currentTemp) * 20, 0), 100)));
+                  update('HeatingThresholdTemperature', targetTemp);
+                  update('CoolingThresholdTemperature', targetTemp);
                 }
 
-                if (!isNaN(currentTemp))
-                  accessory
-                    .getService(this.api.hap.Service.HeaterCooler)
-                    .getCharacteristic(this.api.hap.Characteristic.CurrentTemperature)
-                    .updateValue(currentTemp);
-
-                accessory
-                  .getService(this.api.hap.Service.HeaterCooler)
-                  .getCharacteristic(this.api.hap.Characteristic.Active)
-                  .updateValue(active);
-
-                accessory
-                  .getService(this.api.hap.Service.HeaterCooler)
-                  .getCharacteristic(this.api.hap.Characteristic.CurrentHeaterCoolerState)
-                  .updateValue(currentState);
-
-                if (targetTemp === 'off') {
-                  accessory
-                    .getService(this.api.hap.Service.HeaterCooler)
-                    .getCharacteristic(this.api.hap.Characteristic.ValvePosition)
-                    .updateValue(0);
-                }
+                update('Active', active);
+                update('CurrentHeaterCoolerState', currentState);
               } else {
                 logger.warn(
                   'Can not find thermostat data - "accType" and/or options correct?',
@@ -1147,10 +1097,6 @@ class Handler {
           .getService(this.api.hap.Service.WindowCovering)
           .getCharacteristic(this.api.hap.Characteristic.CurrentPosition).value;
 
-        /*let targetPosition = accessory
-          .getService(this.api.hap.Service.WindowCovering)
-          .getCharacteristic(this.api.hap.Characteristic.TargetPosition).value;*/
-
         let validCurrentPosition = state;
 
         try {
@@ -1162,7 +1108,8 @@ class Handler {
 
             if (device.online) {
               if (device.blind && device.blind.position) {
-                validCurrentPosition = 100 - device.blind.position.levelpercentage || 0;
+                const { levelpercentage } = device.blind.position;
+                validCurrentPosition = isNaN(levelpercentage) ? validCurrentPosition : 100 - levelpercentage;
               } else {
                 logger.warn(
                   'Can not find position data - "accType" and/or options correct?',
@@ -1288,11 +1235,7 @@ class Handler {
             .getCharacteristic(this.api.hap.Characteristic.On).value;
 
           try {
-            const response = await this.fritzbox.exec(
-              'urn:DeviceConfig-com:serviceId:DeviceConfig1',
-              'X_AVM-DE_CreateUrlSID'
-            );
-            const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+            const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
               let device = findGroup(this.smarthomeList.groups, accessory.displayName);
@@ -1336,8 +1279,6 @@ class Handler {
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
                 await requestAHA(this.fritzbox.url.hostname, cmd);
               } else if (target === 'temperature') {
-                logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
-
                 let colorTemperatureMired = state;
                 let colorTemperatureKelvin = Math.round(1000000 / colorTemperatureMired);
                 let validColorTemperatureKelvin = colortemp2api(colorTemperatureKelvin);
@@ -1415,11 +1356,7 @@ class Handler {
             .getCharacteristic(this.api.hap.Characteristic.On).value;
 
           try {
-            const response = await this.fritzbox.exec(
-              'urn:DeviceConfig-com:serviceId:DeviceConfig1',
-              'X_AVM-DE_CreateUrlSID'
-            );
-            const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+            const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
               let device = findGroup(this.smarthomeList.groups, accessory.displayName);
@@ -1539,11 +1476,7 @@ class Handler {
           try {
             logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
-            const response = await this.fritzbox.exec(
-              'urn:DeviceConfig-com:serviceId:DeviceConfig1',
-              'X_AVM-DE_CreateUrlSID'
-            );
-            const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+            const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
               let device = findGroup(this.smarthomeList.groups, accessory.displayName);
@@ -1591,11 +1524,7 @@ class Handler {
           try {
             logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
-            const response = await this.fritzbox.exec(
-              'urn:DeviceConfig-com:serviceId:DeviceConfig1',
-              'X_AVM-DE_CreateUrlSID'
-            );
-            const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+            const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
               let device = findGroup(this.smarthomeList.groups, accessory.displayName);
@@ -1637,11 +1566,7 @@ class Handler {
       case 'smarthome-thermostat':
         {
           try {
-            const response = await this.fritzbox.exec(
-              'urn:DeviceConfig-com:serviceId:DeviceConfig1',
-              'X_AVM-DE_CreateUrlSID'
-            );
-            const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+            const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
               let device = findGroup(this.smarthomeList.groups, accessory.displayName);
@@ -1764,11 +1689,7 @@ class Handler {
               .getCharacteristic(this.api.hap.Characteristic.PositionState)
               .updateValue(positionState);
 
-            const response = await this.fritzbox.exec(
-              'urn:DeviceConfig-com:serviceId:DeviceConfig1',
-              'X_AVM-DE_CreateUrlSID'
-            );
-            const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+            const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
               let device = findGroup(this.smarthomeList.groups, accessory.displayName);
@@ -1843,7 +1764,6 @@ class Handler {
   async poll() {
     try {
       this.smarthomeList = await this.fritzbox.getSmarthomeDevices();
-      //logger.debug(this.smarthomeList, 'Smarthome');
 
       if (this.smarthomeList.devices.length) {
         //buttons have its own handler

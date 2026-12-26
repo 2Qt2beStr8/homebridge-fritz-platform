@@ -14,7 +14,7 @@
 [![node](https://img.shields.io/node/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
 [![license](https://img.shields.io/npm/l/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](LICENSE)
 
-> ⚠️ **This is a community fork** of the original [SeydX/homebridge-fritz-platform](https://github.com/SeydX/homebridge-fritz-platform), updated to work with **Homebridge v2** (released May 2026) and HAP-NodeJS v1. The original project is no longer actively maintained for v2. It continues the community fork by [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform). All credit for the plugin goes to the original author [@SeydX](https://github.com/SeydX).
+> ⚠️ **This is a community fork** of the original [SeydX/homebridge-fritz-platform](https://github.com/SeydX/homebridge-fritz-platform), updated to work with **Homebridge v2**. The original project is no longer actively maintained for v2. It continues the community fork by [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform). All credit for the plugin goes to the original author [@SeydX](https://github.com/SeydX).
 
 <p align="center">
     <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/overview.png" alt="Overview: the plugin connects the FRITZ!Box and AVM devices with Apple Home" width="900">
@@ -87,13 +87,16 @@ This plugin allows almost full control of **AVM** hardware like:
   - Position adjustment/status
 - **HAN-FUN sensors (e.g. Deutsche Telekom)**
   - Contact state,
+  - Smoke detector,
   - FakeGato support
 - **Presence**
   - Detect occupancy through wifi,
   - Detect occupancy through guest wifi,
   - Fakegato support
+- **Wake on LAN**
+  - Switch on computers and other devices in your network
 - **Watch Network**
-  - Control devices if connected or disconnected from network
+  - Telegram message when a device connects to or disconnects from your network
 - **Telegram**
   - Receive custom messages for occupancy detection (presence), device detection (watch network), incoming/outgoing calls (callmonitor), alarm, router state and outlet usage
 
@@ -166,7 +169,7 @@ If the FRITZ!Box cannot be reached, the sensors keep their last value instead of
 - [Call monitor](docs/Callmonitor.md): enable port 1012 on the FRITZ!Box
 - [Telegram](docs/Telegram.md): create a bot and find the chat ID
 - [Scripts for a reboot with several Homebridge instances](example/MultipleInstances.md)
-- [Complete example configuration](example/example-config.json) with every option
+- [Large example configuration](example/example-config.json) with almost every option
 - [Tested devices](docs/Supported.md)
 
 ## Security

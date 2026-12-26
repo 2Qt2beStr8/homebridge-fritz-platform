@@ -51,6 +51,7 @@ test(
     const pages = {
       dectSet: '<form><input type="checkbox" name="dect_activ" checked></form>',
       mobile: '<input type="radio" name="activation" value="disabled" checked>',
+      dnsSrv: '{"data":{"vars":{"ipv4":{"userdns":{"value":"1"}}}}}',
     };
 
     const box = {
@@ -80,6 +81,7 @@ test(
         'urn:UserInterface-com:serviceId:UserInterface1': { GetInfo: { NewUpgradeAvailable: 0 } },
         'urn:X_AVM-DE_HostFilter-com:serviceId:X_AVM-DE_HostFilter1': {
           GetWANAccessByIP: { NewWANAccess: 'granted', NewDisallow: 0 },
+          DisallowWANAccessByIP: {},
         },
         'urn:X_VoIP-com:serviceId:X_VoIP1': {
           'X_AVM-DE_GetVoIPCommonCountryCode': { 'NewX_AVM-DE_LKZ': '49' },
@@ -136,7 +138,10 @@ test(
         '<group identifier="grp1" id="900" functionbitmask="512"><present>1</present><name>Living room extra</name><switch><state>0</state></switch><groupinfo><members>11111 0000001</members></groupinfo></group>' +
         '<group identifier="grp2" id="901" functionbitmask="512"><present>1</present><name>Living room</name><switch><state>1</state></switch><groupinfo><members>11111 0000001,44444 0000001</members></groupinfo></group>' +
         '</devicelist>',
-      lua: (page) => pages[page.get('page')] || '{}',
+      lua: (page) =>
+        page.get('oldpage') === '/fon_devices/edit_dect_ring_block.lua'
+          ? '<input type="checkbox" name="nightsetting">'
+          : pages[page.get('page')] || '{}',
       phonebook: () =>
         '<phonebooks><phonebook><contact><person><realName>Anna</realName></person>' +
         '<telephony><number type="home">+49 941 12345</number><number type="work"></number></telephony></contact></phonebook></phonebooks>',
@@ -214,6 +219,9 @@ test(
         phoneBook: { active: true, accType: 'switch', blacklists: ['Spam'] },
         fallbackInternet: { active: true, accType: 'switch', provider: 'x', onState: '1', offState: '4' },
         wakeup: { active: true, accType: 'switch', internNr: '**620', duration: 1 },
+        alarm: { active: true, accType: 'switch', telNr: '**9' },
+        ringlock: { active: true, accType: 'switch', DECTphones: 1 },
+        dnsServer: { active: true, accType: 'switch', preferredDns: '1.1.1.1', alternateDns: '1.0.0.1' },
       },
       options: {
         polling: { timer: 0.2, timerSmarthomeButtons: 0.2 },
@@ -247,6 +255,9 @@ test(
       await until(() => value('Box', 'Switch', 'On') === true, 'router');
       await until(() => value('Box Dect', 'Switch', 'On') === true, 'dect state is read');
       await until(() => value('Box Fallback', 'Switch', 'On') === false, 'fallback internet');
+      await until(() => value('Box DNS', 'Switch', 'On') === true, 'dns server');
+      await until(() => value('Box RingLock', 'Switch', 'On') === false, 'ring lock');
+      assert.ok(acc('Box Alarm'));
     });
 
     await t.test('presence with a lower case MAC address, one host only, guest and anyone', async () => {
@@ -306,6 +317,9 @@ test(
         () => fake.calls.some((c) => c.action === 'sethkrtsoll' && c.url.includes('param=40')),
         'temperature'
       );
+      await set('Kids', 'Switch', 'On', true);
+      const lock = fake.calls.find((c) => c.action === 'DisallowWANAccessByIP');
+      assert.match(lock.body, /<NewIPv4Address>192\.168\.178\.30<.*<NewDisallow>1</);
       await set('PC', 'Switch', 'On', true);
       assert.ok(fake.calls.some((c) => c.action === 'X_AVM-DE_WakeOnLANByMACAddress'));
 
@@ -383,6 +397,7 @@ test(
             throw new Error('can not be created');
           },
         },
+        config: {},
         devices: new Map(['new', 'a', 'b', 'c'].map((name) => [name, { name }])),
         accessories: ['a', 'b', 'c'].map((UUID) => ({ UUID })),
         setupAccessory: (accessory, device) => {
@@ -394,5 +409,75 @@ test(
       fs.rmSync(storage, { recursive: true, force: true });
     }
     assert.deepStrictEqual(done, ['a', 'c']);
+  }
+);
+
+test(
+  'typos in a manually edited config.json do not stop Homebridge',
+  { skip: !installed && 'dependencies not installed' },
+  async () => {
+    const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'fritz-platform-'));
+    const { api } = createApi(storage);
+    const warnings = [];
+    const log = { info() {}, error() {}, warn: (text) => warnings.push(String(text)) };
+
+    let Platform;
+    require('../index.js')({
+      platformAccessory: api.platformAccessory,
+      registerPlatform: (...args) => (Platform = args[2]),
+    });
+
+    const config = {
+      devices: [
+        { active: true, name: 101, host: '192.0.2.1', port: 'abc', master: true, tr064: true },
+        { active: true, name: 'Wrong host', host: '192.0.2.1:49000' },
+        null,
+      ],
+      smarthome: { active: true, name: 'no list' },
+      wol: ['PC'],
+      childLock: [{ active: true, name: 'Kids', ips: '192.168.178.30' }],
+      network: 'camera',
+      callmonitor: true,
+      extras: [],
+      options: { polling: { timer: 'fast', exclude: 'lock' } },
+      telegram: null,
+    };
+
+    try {
+      const platform = new Platform(log, config, api);
+      const devices = [...platform.devices.values()];
+      assert.deepStrictEqual(
+        devices.map((device) => device.name),
+        ['101', 'Kids']
+      );
+      assert.strictEqual(devices[0].port, 49000);
+      assert.deepStrictEqual(devices[1].ips, ['192.168.178.30']);
+      assert.strictEqual(platform.polling.timer, 15);
+      assert.deepStrictEqual(platform.polling.exclude, ['lock']);
+      ['Wrong host', '"devices"', '"smarthome"', '"wol"', '"network"'].forEach((text) =>
+        assert.ok(
+          warnings.some((warning) => warning.includes(text)),
+          `${text} is not reported`
+        )
+      );
+
+      // rooms and automations would be lost, only because of a typo
+      const removed = [];
+      const accessory = { UUID: 'x', displayName: 'Outlet', context: {} };
+      const launch = (settings) =>
+        Platform.prototype.didFinishLaunching.call({
+          api,
+          config: settings,
+          devices: new Map(),
+          accessories: [accessory],
+          removeAccessory: (item) => removed.push(item.displayName),
+        });
+      await launch(platform.config);
+      assert.deepStrictEqual(removed, []);
+      await launch({ ...platform.config, damaged: false });
+      assert.deepStrictEqual(removed, ['Outlet']);
+    } finally {
+      fs.rmSync(storage, { recursive: true, force: true });
+    }
   }
 );

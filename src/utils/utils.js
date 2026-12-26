@@ -4,87 +4,106 @@ const crypto = require('crypto');
 const fs = require('fs-extra');
 const logger = require('./logger');
 
+// ["a", "b"] or a single value -> list of texts
+exports.toList = (value) =>
+  (Array.isArray(value) ? value : [value])
+    .filter((entry) => ['string', 'number'].includes(typeof entry) && entry !== '')
+    .map(String);
+
+// Number between 1 and 65535
+exports.validPort = (port, fallback) => {
+  const number = Number(port);
+  return typeof port !== 'boolean' && Number.isInteger(number) && number > 0 && number < 65536 ? number : fallback;
+};
+
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const section = (value) => (isObject(value) ? value : {});
+const positive = (value, fallback) => (Number(value) > 0 ? Number(value) : fallback);
+const texts = (value) =>
+  Object.fromEntries(Object.entries(section(value)).filter(([, text]) => typeof text === 'string'));
+
+// A list of the settings. A typo in a manually edited config.json must not stop Homebridge, so everything that is no
+// list or no entry is reported and left out. Then "damaged" is set, so that no accessory gets lost because of it.
+const entries = (config, key, result) => {
+  const value = config[key];
+
+  if (value === undefined || value === null) {
+    return [];
+  }
+
+  if (!Array.isArray(value)) {
+    logger.warn(`"${key}" has to be a list. It will be ignored, please check your settings.`);
+    result.damaged = true;
+    return [];
+  }
+
+  if (!value.every(isObject)) {
+    logger.warn(`"${key}" contains an entry that can not be read. It will be ignored, please check your settings.`);
+    result.damaged = true;
+  }
+
+  // a name like 101 is a number in the config.json
+  return value.filter(isObject).map((entry) => ({
+    ...entry,
+    name: ['string', 'number'].includes(typeof entry.name) ? String(entry.name) : undefined,
+  }));
+};
+
 exports.generateConfig = (config) => {
+  const extras = section(config.extras);
+  const options = section(config.options);
+  const polling = section(options.polling);
+  const presence = section(options.presence);
+  const status = section(options.status);
+  const reboot = section(options.reboot);
+  const telegram = section(config.telegram);
+  const messages = section(telegram.messages);
+
+  const lists = { damaged: false };
+  ['devices', 'presence', 'childLock', 'wol', 'smarthome', 'network'].forEach(
+    (key) => (lists[key] = entries(config, key, lists))
+  );
+
   return {
     name: config.name || 'FritzPlatform',
     debug: config.debug || false,
-    devices: config.devices || [],
-    presence: config.presence || [],
-    childLock: config.childLock || [],
-    wol: config.wol || [],
-    smarthome: config.smarthome || [],
-    network: config.network || [],
-    callmonitor: config.callmonitor || {},
+    ...lists,
+    callmonitor: section(config.callmonitor),
     extras: {
-      alarm: config.extras && config.extras.alarm ? config.extras.alarm : {},
-      wakeup: config.extras && config.extras.wakeup ? config.extras.wakeup : {},
-      ringlock: config.extras && config.extras.ringlock ? config.extras.ringlock : {},
-      phoneBook: config.extras && config.extras.phoneBook ? config.extras.phoneBook : {},
-      dnsServer: config.extras && config.extras.dnsServer ? config.extras.dnsServer : {},
-      fallbackInternet: config.extras && config.extras.fallbackInternet ? config.extras.fallbackInternet : {},
+      alarm: section(extras.alarm),
+      wakeup: section(extras.wakeup),
+      ringlock: section(extras.ringlock),
+      phoneBook: section(extras.phoneBook),
+      dnsServer: section(extras.dnsServer),
+      fallbackInternet: section(extras.fallbackInternet),
     },
     options: {
       polling: {
-        timer:
-          config.options && config.options.polling && config.options.polling.timer > 0
-            ? config.options.polling.timer
-            : 15,
-        timerSmarthomeButtons:
-          config.options && config.options.polling && config.options.polling.timerSmarthomeButtons > 0
-            ? config.options.polling.timerSmarthomeButtons
-            : 5,
-        exclude:
-          config.options && config.options.polling && config.options.polling.exclude
-            ? config.options.polling.exclude
-            : [],
+        timer: positive(polling.timer, 15),
+        timerSmarthomeButtons: positive(polling.timerSmarthomeButtons, 5),
+        exclude: exports.toList(polling.exclude),
       },
       presence: {
-        anyone: config.options && config.options.presence && config.options.presence.anyone ? true : false,
-        guest: config.options && config.options.presence && config.options.presence.guest ? true : false,
-        accType:
-          config.options && config.options.presence && config.options.presence.accType
-            ? config.options.presence.accType
-            : 'occupancy',
+        anyone: Boolean(presence.anyone),
+        guest: Boolean(presence.guest),
+        accType: presence.accType || 'occupancy',
       },
       status: {
-        internet: config.options && config.options.status && config.options.status.internet ? true : false,
-        update: config.options && config.options.status && config.options.status.update ? true : false,
+        internet: Boolean(status.internet),
+        update: Boolean(status.update),
       },
       reboot: {
-        on: config.options && config.options.reboot && config.options.reboot.on ? config.options.reboot.on : false,
-        off: config.options && config.options.reboot && config.options.reboot.off ? config.options.reboot.off : false,
+        on: typeof reboot.on === 'string' && reboot.on,
+        off: typeof reboot.off === 'string' && reboot.off,
       },
     },
     telegram: {
-      active: config.telegram && config.telegram.active ? true : false,
-      token: config.telegram && config.telegram.token ? config.telegram.token : false,
-      chatID: config.telegram && config.telegram.chatID ? config.telegram.chatID : false,
-      messages: {
-        presence:
-          config.telegram && config.telegram && config.telegram.messages && config.telegram.messages.presence
-            ? config.telegram.messages.presence
-            : {},
-        callmonitor:
-          config.telegram && config.telegram && config.telegram.messages && config.telegram.messages.callmonitor
-            ? config.telegram.messages.callmonitor
-            : {},
-        alarm:
-          config.telegram && config.telegram && config.telegram.messages && config.telegram.messages.alarm
-            ? config.telegram.messages.alarm
-            : {},
-        reboot:
-          config.telegram && config.telegram && config.telegram.messages && config.telegram.messages.reboot
-            ? config.telegram.messages.reboot
-            : {},
-        network:
-          config.telegram && config.telegram && config.telegram.messages && config.telegram.messages.network
-            ? config.telegram.messages.network
-            : {},
-        outlet:
-          config.telegram && config.telegram && config.telegram.messages && config.telegram.messages.outlet
-            ? config.telegram.messages.outlet
-            : {},
-      },
+      active: Boolean(telegram.active),
+      token: telegram.token || false,
+      chatID: telegram.chatID || false,
+      messages: Object.fromEntries(
+        ['presence', 'callmonitor', 'alarm', 'reboot', 'network', 'outlet'].map((name) => [name, texts(messages[name])])
+      ),
     },
   };
 };
@@ -92,7 +111,7 @@ exports.generateConfig = (config) => {
 exports.createPluginStorageDir = async (path) => {
   try {
     await fs.ensureDir(path);
-  } catch (err) {
+  } catch {
     logger.warn('Can not create fritzbox directory into your homebridge directory. Please create it manually.');
   }
 };

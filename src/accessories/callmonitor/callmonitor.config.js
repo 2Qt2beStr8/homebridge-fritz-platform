@@ -1,6 +1,6 @@
 'use strict';
 
-const { validIP } = require('../../utils/utils');
+const { validIP, validPort, toList } = require('../../utils/utils');
 
 const Config = (extrasConfig) => {
   return {
@@ -10,12 +10,12 @@ const Config = (extrasConfig) => {
     type: 'callmonitor',
     subtype: null,
     ip: validIP(extrasConfig.ip),
-    port: extrasConfig.port || 1012,
+    port: validPort(extrasConfig.port, 1012),
     cityPrefix: extrasConfig.cityPrefix || false,
     countryPrefix: extrasConfig.countryPrefix || false,
-    incomingFrom: extrasConfig.incomingFrom || [],
-    incomingTo: extrasConfig.incomingTo || [],
-    outgoingFrom: extrasConfig.outgoingFrom || [],
+    incomingFrom: toList(extrasConfig.incomingFrom),
+    incomingTo: toList(extrasConfig.incomingTo),
+    outgoingFrom: toList(extrasConfig.outgoingFrom),
   };
 };
 
