@@ -1,20 +1,12 @@
 # Changelog
 
-# v6.5.0-beta.1 - 2026-12-25 (test version)
+# v6.5.0 - 2026-12-26
+
+The complete code and all guides were checked a second time. Existing configurations keep working. Tested on a FRITZ!Box 7690 with Wi-Fi, outlet, thermostats, presence, temperature, humidity and status sensors. Everything else was only tested automatically with a simulated FRITZ!Box.
 
 ## Notable Changes
 - New device type "Electricity Meter" for the FRITZ!Smart Energy 250 (Smart Home > Accessory Type). Enter the AIN with `-1` at the end for consumption or `-2` for feed-in. The Eve app shows watts, kWh and the history. Apple Home has no type for meters and shows the power as a light sensor (1 lx = 1 W), which also works in automations. **Not tested on real devices yet**, feedback is welcome.
-- Contains all fixes of 6.4.2-beta.1 to beta.3. There is no stable version 6.4.2.
-
-# v6.4.2-beta.3 - 2026-12-25 (test version)
-
-## Bug Fixes
-- Plugin settings: the option "Humidity Sensor" is now also shown for devices of the type "Temperature", for example a FRITZ!DECT 440. Before, it could only be set in the JSON configuration.
-- Plugin settings: the option "Read Only" for outlets and groups was never shown.
-
-# v6.4.2-beta.2 - 2026-12-25 (test version)
-
-The complete code and all guides were checked a second time. Existing configurations keep working.
+- Security: updated `xml2js`, `form-data` and `ping`. `npm audit` no longer reports any vulnerabilities for the installed plugin (before: 2 moderate).
 
 ## Bug Fixes
 - Presence: a device that is not in the device list of the FRITZ!Box and is looked up by its address kept its last state forever.
@@ -31,17 +23,13 @@ The complete code and all guides were checked a second time. Existing configurat
 - Eve: an empty history file, for example after a power failure, blocked the history of this device.
 - One accessory with an error no longer stops the setup of all others.
 - The host of the FRITZ!Box may also be entered as `http://192.168.178.1`.
+- Plugin settings: the option "Humidity Sensor" is now also shown for devices of the type "Temperature", for example a FRITZ!DECT 440.
+- Plugin settings: the option "Read Only" for outlets and groups was never shown.
 
 ## Other Changes
 - Plugin settings: spelling mistakes and wrong hints corrected, the two choices of "Fallback Internet" have the correct type.
 - Guides for the call monitor and Telegram rewritten, `DEBUG.md` explains the most common errors, `CONTRIBUTING.md` explains how to help.
 - `package.json` names SeydX as the author of the original plugin.
-
-# v6.4.2-beta.1 - 2026-12-25 (test version)
-
-## Notable Changes
-- Security: updated `xml2js` to 0.6.2, `form-data` to 4.0.7 and `ping` to 0.4.4. `npm audit` no longer reports any vulnerabilities for the installed plugin (before: 2 moderate, both caused by `xml2js`). The packages `underscore` and `q` are no longer installed.
-- No change to how the plugin works.
 
 # v6.4.1 - 2026-12-25
 
