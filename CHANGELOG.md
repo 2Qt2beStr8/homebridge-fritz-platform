@@ -18,7 +18,7 @@ The code and all guides were checked a third time. The plugin was started with e
 - Security: the password of the FRITZ!Box was also stored in the accessory cache of Homebridge. The login of the internet provider is masked in the debug log.
 
 ## Other Changes
-- Broadband: only half as many requests to the FRITZ!Box.
+- Broadband: the speed values are read with one request instead of two.
 - Watch network: "Polling" can be set to 10 seconds, as the settings page already allowed.
 - Plugin settings: clearer texts, the setting "IGD" without any effect was removed.
 - Unused code of older versions was removed, including two files of the history module and four packages that were only needed for development.
