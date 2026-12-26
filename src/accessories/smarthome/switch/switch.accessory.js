@@ -1,6 +1,7 @@
 'use strict';
 
 const logger = require('../../../utils/logger');
+const { removeHistory } = require('../../../utils/utils');
 const Handler = require('../smarthome.handler');
 
 class Accessory {
@@ -26,6 +27,7 @@ class Accessory {
         `${this.accessory.displayName} (${this.accessory.context.config.subtype})`
       );
       this.accessory.removeService(serviceOld);
+      removeHistory(this.accessory);
     }
 
     if (!service) {

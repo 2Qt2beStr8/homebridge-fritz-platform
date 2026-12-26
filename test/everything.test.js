@@ -338,6 +338,9 @@ test(
     [1, 2, 3, 4].forEach((i) =>
       hadFourButtons.addService(Service.StatelessProgrammableSwitch, 'Button', `smarthome-button-${i}`)
     );
+    const hadPowerMeter = cached('Plain switch', 'smarthome-switch');
+    hadPowerMeter.addService(Service.Outlet, 'Plain switch', 'smarthome-switch');
+    hadPowerMeter.addService(new Service('History', 'E863F007-079E-48FF-8F27-9C2605A29F52'));
     const unchanged = cached('Smoke', 'smarthome-smoke');
     const smokeService = unchanged.addService(Service.SmokeSensor, 'Smoke', 'smarthome-smoke');
 
@@ -564,6 +567,11 @@ test(
       assert.deepStrictEqual(
         keys.map((s) => s.subtype),
         ['smarthome-button-1']
+      );
+      assert.deepStrictEqual(
+        hadPowerMeter.services.slice(1).map((s) => s.UUID),
+        [Service.Switch.UUID],
+        'outlet and its history'
       );
       assert.strictEqual(unchanged.getService(Service.SmokeSensor), smokeService, 'an unchanged accessory is kept');
     });
