@@ -46,6 +46,9 @@ const temperature = (value) => `<temperature><celsius>${value}</celsius><offset>
 const powermeter = '<powermeter><voltage>230000</voltage><power>46000</power><energy>1500</energy></powermeter>';
 const level = (value) =>
   `<levelcontrol><level>${Math.round(value * 2.55)}</level><levelpercentage>${value}</levelpercentage></levelcontrol>`;
+const green =
+  '<colorcontrol supported_modes="5" current_mode="1"><hue>120</hue><saturation>255</saturation>' +
+  '<temperature></temperature></colorcontrol>';
 const key = (id, time) =>
   `<button identifier="b" id="${id}"><lastpressedtimestamp>${time}</lastpressedtimestamp></button>`;
 const members = (...ids) => `<groupinfo><members>${ids.join(',')}</members></groupinfo>`;
@@ -159,14 +162,14 @@ test(
             '10000 3',
             18,
             'Radiator 2',
-            `<battery>90</battery><batterylow>0</batterylow>${temperature(210)}<hkr><tist>42</tist><tsoll>40</tsoll></hkr>`
+            `<battery>90</battery>${temperature(210)}<hkr><tist>42</tist><tsoll>40</tsoll></hkr>`
           ),
           element(
             'device',
             '10000 4',
             19,
             'Lamp',
-            `<simpleonoff><state>${state.lamp}</state></simpleonoff>${level(60)}<colorcontrol supported_modes="5" current_mode="1"><hue>120</hue><saturation>255</saturation><temperature></temperature></colorcontrol>`
+            `<simpleonoff><state>${state.lamp}</state></simpleonoff>${level(60)}${green}`
           ),
           element('device', '10000 5', 20, 'Contact', `${battery}<alert><state>1</state></alert>`),
           element('device', '10000 6', 21, 'Smoke', `${battery}<alert><state>0</state></alert>`),
@@ -182,7 +185,10 @@ test(
             '10000 8',
             23,
             'Dimmer',
-            `${battery}${temperature(205)}<humidity><rel_humidity>51</rel_humidity></humidity>${key(1, state.pressed)}${key(2, 0)}${key(3, 0)}${key(4, 0)}`
+            battery +
+              temperature(205) +
+              '<humidity><rel_humidity>51</rel_humidity></humidity>' +
+              [state.pressed, 0, 0, 0].map((time, i) => key(i + 1, time)).join('')
           ),
           element('device', '10000 9', 24, 'Button', `${battery}${key(1, state.pressed)}${key(2, state.long)}`),
           element('group', 'grp1', 900, 'Outlets', `<switch><state>1</state></switch>${powermeter}${members(16)}`),
@@ -191,7 +197,9 @@ test(
             'grp2',
             901,
             'Mixed',
-            `<simpleonoff><state>1</state></simpleonoff><switch><state>1</state></switch>${powermeter}${members(16, 19)}`
+            '<simpleonoff><state>1</state></simpleonoff><switch><state>1</state></switch>' +
+              powermeter +
+              members(16, 19)
           ),
           element('group', 'grp3', 902, 'Lamps', `<simpleonoff><state>1</state></simpleonoff>${members(19)}`),
           element('group', 'grp4', 903, 'Heating', `<hkr><tist></tist><tsoll>254</tsoll></hkr>${members(17, 18)}`),
@@ -205,8 +213,8 @@ test(
     };
 
     const fake = await startFritzbox(box);
-    box.services['urn:X_AVM-DE_OnTel-com:serviceId:X_AVM-DE_OnTel1'].GetPhonebook.NewPhonebookURL =
-      `http://127.0.0.1:${fake.port}/phonebook.xml`;
+    const { GetPhonebook } = box.services['urn:X_AVM-DE_OnTel-com:serviceId:X_AVM-DE_OnTel1'];
+    GetPhonebook.NewPhonebookURL = `http://127.0.0.1:${fake.port}/phonebook.xml`;
 
     const http = require('node:http');
     const realRequest = http.request;
