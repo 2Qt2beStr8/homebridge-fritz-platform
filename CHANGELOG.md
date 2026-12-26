@@ -1,5 +1,12 @@
 # Changelog
 
+# v6.5.1-beta.1 - 2026-12-26 (test version)
+
+## Bug Fixes
+- Security: the developer output (`DEBUG=fritzbox:*`, not the option "Debug Log" of the plugin) contained the password and the session id of the FRITZ!Box. Both are masked now.
+- Connection: if the switch to HTTPS failed at the start, the plugin used HTTP until the next restart. It now tries again every 10 minutes and writes a warning to the log.
+- An error while creating one new accessory no longer stops the start of all others.
+
 # v6.5.0 - 2026-12-26
 
 The complete code and all guides were checked a second time. Existing configurations keep working. Tested on a FRITZ!Box 7690 with Wi-Fi, outlet, thermostats, presence, temperature, humidity and status sensors. Everything else was only tested automatically with a simulated FRITZ!Box.

@@ -7,8 +7,26 @@ const { parseStringPromise } = require('xml2js');
 const { httpRequest } = require('./http');
 const connection = require('../../utils/connection');
 
-// the session id must not end up in error logs
+// the session id must not end up in logs
 const maskSid = (url) => String(url).replace(/([?&]sid=)[0-9a-f]+/gi, '$1***');
+
+// Copy of an object for debug output, without password and session id
+exports.hideSecrets = (value) => {
+  if (!value || typeof value !== 'object') {
+    return typeof value === 'string' ? maskSid(value) : value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(exports.hideSecrets);
+  }
+
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [
+      key,
+      /^(password|sid)$/i.test(key) && entry ? '***' : exports.hideSecrets(entry),
+    ])
+  );
+};
 
 const decodeEntities = (value) =>
   value
@@ -131,10 +149,7 @@ exports.request = async (uri, options = {}) => {
 exports.requestAHA = async (host, cmd) => {
   const uri = `http://${host}/webservices/homeautoswitch.lua`;
 
-  debug('Request AHA', {
-    uri: uri,
-    ...cmd,
-  });
+  debug('Request AHA', exports.hideSecrets({ uri, ...cmd }));
 
   try {
     const response = await httpRequest(uri, {
@@ -152,12 +167,7 @@ exports.requestAHA = async (host, cmd) => {
 exports.requestLUA = async (params, host, path, target, exec, value) => {
   const uri = `http://${host}${path}`;
 
-  debug('Request LUA', {
-    uri: uri,
-    params: params,
-    target: target,
-    exec: exec,
-  });
+  debug('Request LUA', exports.hideSecrets({ uri, params, target, exec }));
 
   try {
     const response = await httpRequest(uri, {
@@ -187,10 +197,7 @@ exports.requestLUA = async (params, host, path, target, exec, value) => {
 };
 
 exports.requestXml = async (uri, options) => {
-  debug('Request XML', {
-    uri: uri,
-    ...options,
-  });
+  debug('Request XML', exports.hideSecrets({ uri, ...options }));
 
   const response = await exports.request(uri, options);
 
