@@ -102,7 +102,7 @@ Any system capable of running [Homebridge](https://github.com/homebridge/homebri
 
 ## Installation
 
-> Compatible with **Homebridge v1.6+** and **Homebridge v2**. Requires **Node.js 20.15+, 22, 24 or 26**.
+> Compatible with **Homebridge v1.6+** and **Homebridge v2**. Requires **Node.js 20.15.1+, 22, 24 or 26** (Homebridge v2 itself needs at least Node.js 22).
 
 ### Switching from another version of this plugin
 
@@ -182,7 +182,7 @@ If the FRITZ!Box cannot be reached, the sensors keep their last value instead of
 | Plugin cannot log in | User name and password in the `devices` entry; the FRITZ!Box user needs the rights from [docs/Installation.md](docs/Installation.md). |
 | No connection to the box | `host` and `port` (the example uses 49000); *Allow access for applications* and UPnP must be enabled in the FRITZ!Box. |
 | Accessories disappear after an update | Only one package may provide `FritzPlatform`. Uninstall the old plugin first (see *Switching from another version* above). |
-| Warning about the Node.js version | Supported: Node.js 20.15+, 22, 24 and 26. |
+| Warning about the Node.js version | Supported: Node.js 20.15.1+, 22, 24 and 26. |
 | Something else | Set `"debug": true` in the platform config, restart, and open an issue with the log (see [DEBUG.md](DEBUG.md)). Remove passwords and tokens from the log first! |
 
 ## Support
