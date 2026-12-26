@@ -137,9 +137,14 @@ FritzPlatform.prototype = {
       if (!cachedAccessory) {
         logger.info('Configuring new accessory...', device.name);
 
-        const accessory = new Accessory(device.name, uuid);
-        this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
-        this.accessories.push(accessory);
+        try {
+          const accessory = new Accessory(device.name, uuid);
+          this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+          this.accessories.push(accessory);
+        } catch (err) {
+          logger.error('An error occurred during creating the accessory!', device.name);
+          logger.error(err, device.name);
+        }
       } else {
         logger.info('Configuring cached accessory...', device.name);
       }

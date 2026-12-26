@@ -377,8 +377,13 @@ test(
     const done = [];
     try {
       await platform.Class.prototype.didFinishLaunching.call({
-        api: { user: { storagePath: () => storage } },
-        devices: new Map(['a', 'b', 'c'].map((name) => [name, { name }])),
+        api: {
+          user: { storagePath: () => storage },
+          registerPlatformAccessories: () => {
+            throw new Error('can not be created');
+          },
+        },
+        devices: new Map(['new', 'a', 'b', 'c'].map((name) => [name, { name }])),
         accessories: ['a', 'b', 'c'].map((UUID) => ({ UUID })),
         setupAccessory: (accessory, device) => {
           if (device.name === 'b') throw new Error('broken');

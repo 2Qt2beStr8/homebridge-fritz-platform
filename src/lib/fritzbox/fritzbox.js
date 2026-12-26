@@ -3,12 +3,16 @@
 const debug = require('debug')('fritzbox:device');
 const { URL } = require('url');
 
-const { requestXml } = require('./request');
+const logger = require('../../utils/logger');
+const { requestXml, hideSecrets } = require('./request');
 const Service = require('./service');
 const { convertTemp } = require('./utils');
 
 const TR064_DESC_URL = '/tr64desc.xml';
 const IGD_DESC_URL = '/igddesc.xml';
+
+// Waiting time after a failed switch to HTTPS
+const SSL_RETRY_MS = 10 * 60 * 1000;
 
 const isServiceList = (service) => Array.isArray(service);
 // xml2js returns nothing for no entry, an object for one entry and an array for more
@@ -35,32 +39,45 @@ class Fritzbox {
       ...options,
     };
 
-    debug('Options set', this.options);
+    debug('Options set', hideSecrets(this.options));
 
     this.url = new URL(`http://${this.options.host}:${this.options.port}`);
-    this.url.password = this.options.password;
-    this.url.username = this.options.username;
 
     debug('Using url', this.url.toString());
 
     this.initialized = false;
+    this.upgradingSsl = false;
+    this.nextSslUpgrade = 0;
   }
 
   async initialize() {
-    if (this.initialized) {
-      return;
-    }
-    if (this.options.tr064) {
-      await this.parseDesc(TR064_DESC_URL);
-    }
-    if (this.options.igd) {
-      await this.parseDesc(IGD_DESC_URL);
+    if (!this.initialized) {
+      if (this.options.tr064) {
+        await this.parseDesc(TR064_DESC_URL);
+      }
+      if (this.options.igd) {
+        await this.parseDesc(IGD_DESC_URL);
+      }
+
+      this.initialized = true;
     }
 
-    this.initialized = true;
+    // "upgradingSsl": the upgrade itself sends a command and gets here again
+    if (this.options.ssl && this.url.protocol !== 'https:' && !this.upgradingSsl && Date.now() >= this.nextSslUpgrade) {
+      this.upgradingSsl = true;
 
-    if (this.options.ssl) {
-      await this.upgradeSsl();
+      try {
+        await this.upgradeSsl();
+      } catch (err) {
+        // go on with HTTP and try again later
+        if (!this.nextSslUpgrade) {
+          logger.warn(`Can not switch to HTTPS, using HTTP for now: ${err.message}`, this.options.name);
+        }
+
+        this.nextSslUpgrade = Date.now() + SSL_RETRY_MS;
+      } finally {
+        this.upgradingSsl = false;
+      }
     }
   }
 
@@ -166,7 +183,12 @@ class Fritzbox {
   async upgradeSsl() {
     debug(`Current protocol is ${this.url.protocol}`);
 
-    const port = await this.getSecurityPort();
+    const port = parseInt(await this.getSecurityPort());
+
+    if (!(port > 0)) {
+      throw new Error('the FRITZ!Box did not return a port');
+    }
+
     this.url.protocol = 'https:';
     this.url.port = port;
 
