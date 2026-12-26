@@ -221,3 +221,71 @@ test(
     }
   }
 );
+
+test(
+  'blacklist: neither sensor nor message, with and without number filters',
+  { skip: !hasDependencies && 'dependencies not installed (run npm ci)' },
+  async (t) => {
+    const fs = require('node:fs');
+    const os = require('node:os');
+    const path = require('node:path');
+    const { constructor: Handler } = require('../src/accessories/callmonitor/callmonitor.handler');
+    const lib = require('../src/lib/callmonitor');
+    const Telegram = require('../src/lib/telegram');
+
+    const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'fritz-blacklist-'));
+    fs.mkdirSync(path.join(storage, 'fritzbox'));
+    fs.writeFileSync(path.join(storage, 'fritzbox', 'blackbook.json'), '[{"name":"Spam","number":["0666"]}]');
+
+    const messages = [];
+    const realSend = Telegram.send;
+    Telegram.send = (target, dest, partner) => messages.push(`${dest} ${partner}`);
+    t.after(() => {
+      Telegram.send = realSend;
+      lib.removeAllListeners('data');
+      lib.removeAllListeners('connected');
+      fs.rmSync(storage, { recursive: true, force: true });
+    });
+
+    const states = [];
+    const config = { type: 'callmonitor', subtype: 'group', incomingFrom: [], incomingTo: [], outgoingFrom: [] };
+    const handler = new Handler();
+    handler.accessories = [];
+    handler.api = {
+      hap: { Service: {}, Characteristic: { ContactSensorState: 'state', Caller: 'number', Called: 'number' } },
+      user: { storagePath: () => storage },
+    };
+    handler.configured = true;
+    await handler.poll();
+
+    const send = async (...lines) => {
+      messages.length = 0;
+      states.length = 0;
+      lines.forEach((line) => lib.emit('data', Buffer.from(`01.01.26 10:00:00;${line};\n`)));
+      await wait(100);
+      return [messages.join(', '), states.join('')];
+    };
+    const spam = ['RING;0;0666;555;SIP0', 'DISCONNECT;0;5'];
+    const toSpam = ['CALL;1;4;555;0666;SIP0', 'DISCONNECT;1;5'];
+    const friend = ['RING;2;0123;555;SIP0', 'DISCONNECT;2;5'];
+
+    assert.deepStrictEqual(await send(...spam), ['', ''], 'no accessory: nothing happens');
+
+    handler.accessories.push({
+      displayName: 'Callmonitor',
+      context: { config },
+      getService: () => ({ getCharacteristic: (type) => ({ updateValue: (v) => type === 'state' && states.push(v) }) }),
+    });
+
+    assert.deepStrictEqual(await send(...friend), ['incoming 0123, disconnected 0123', '10']);
+    assert.deepStrictEqual(await send(...spam), ['', '']);
+    assert.deepStrictEqual(await send(...toSpam), ['', '']);
+
+    Object.assign(config, { incomingTo: ['555'], outgoingFrom: ['555'] });
+    assert.deepStrictEqual(await send(...spam), ['', '']);
+    assert.deepStrictEqual(await send(...toSpam), ['', '']);
+
+    config.incomingFrom = ['0666'];
+    assert.deepStrictEqual(await send(...spam), ['incoming 0666, disconnected 0666', '10'], 'chosen on purpose');
+  }
+);

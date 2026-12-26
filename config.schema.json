@@ -1164,7 +1164,7 @@
                   "type": "string",
                   "description": "Name of the blacklist from FritzBox."
                 },
-                "description": "Phonebooks used as blacklists."
+                "description": "Calls from and to the numbers in these phonebooks do not trigger the call monitor and send no message. Numbers under \"Filter Incoming From number\" are always reported."
               },
               "accType": {
                 "title": "Accessory Type",

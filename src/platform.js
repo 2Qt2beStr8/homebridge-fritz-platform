@@ -85,44 +85,21 @@ function FritzPlatform(log, config, api) {
     Telegram.configure(this.config.telegram);
   }
 
-  if (this.config.devices) {
-    RouterSetup(this.devices, this.config.devices, this.config.extras, this.config.options, this.meshMaster);
-  }
+  RouterSetup(this.devices, this.config.devices, this.config.extras, this.config.options, this.meshMaster);
 
   if (!this.meshMaster.configured) {
     logger.warn('WARNING: There is no master router configured! Please check if "master" is enabled in config.');
     return;
   }
 
-  if (this.config.smarthome) {
-    SHSetup(this.devices, this.config.smarthome);
-  }
-
-  if (this.config.presence || this.config.options.presence.guest) {
-    PresenceSetup(this.devices, this.config.presence, this.config.options.presence);
-  }
-
-  if (this.config.childLock) {
-    ChildLockSetup(this.devices, this.config.childLock);
-  }
-
-  if (this.config.wol) {
-    WolSetup(this.devices, this.config.wol);
-  }
-
+  SHSetup(this.devices, this.config.smarthome);
+  PresenceSetup(this.devices, this.config.presence, this.config.options.presence);
+  ChildLockSetup(this.devices, this.config.childLock);
+  WolSetup(this.devices, this.config.wol);
   StatusSetup(this.devices, this.config.options.status, this.meshMaster);
-
-  if (this.config.network) {
-    NetworkSetup(this.config.network, this.meshMaster);
-  }
-
-  if (this.config.extras) {
-    ExtrasSetup(this.devices, this.config.extras, this.meshMaster);
-  }
-
-  if (this.config.callmonitor) {
-    CallmonitorSetup(this.devices, this.config.callmonitor);
-  }
+  NetworkSetup(this.config.network, this.meshMaster);
+  ExtrasSetup(this.devices, this.config.extras, this.meshMaster);
+  CallmonitorSetup(this.devices, this.config.callmonitor);
 
   this.api.on('shutdown', () => Callmonitor.stop());
   this.api.on('didFinishLaunching', this.didFinishLaunching.bind(this));

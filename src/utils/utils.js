@@ -108,6 +108,12 @@ exports.generateConfig = (config) => {
   };
 };
 
+// The Eve history of a former setting (for example "Power Meter"), if the accessory has no history any more
+exports.removeHistory = (accessory) =>
+  accessory.services
+    .filter((service) => service.UUID === 'E863F007-079E-48FF-8F27-9C2605A29F52')
+    .forEach((service) => accessory.removeService(service));
+
 exports.createPluginStorageDir = async (path) => {
   try {
     await fs.ensureDir(path);

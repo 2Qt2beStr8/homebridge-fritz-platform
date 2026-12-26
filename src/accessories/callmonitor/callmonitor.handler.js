@@ -128,10 +128,18 @@ class Handler {
     call.denied = (await getBlackbook(storagePath)).some(hasNumber);
   }
 
-  // The call passed the number filters: open the sensor and tell it to Telegram
+  // The call passed the number filters: open the sensor and tell it to Telegram, unless the number is on the blacklist
   async open(call) {
     const { Service, Characteristic } = this.api.hap;
     const incoming = call.type === 'inbound';
+
+    if (call.denied) {
+      logger.debug(
+        `Blocking notification for ${partner(call)}`,
+        `${call.accessory.displayName} (${call.accessory.context.config.subtype})`
+      );
+      return;
+    }
 
     call.matched = true;
 
@@ -142,13 +150,16 @@ class Handler {
 
     await this.get(call.accessory);
 
-    if (!call.denied) {
-      Telegram.send('callmonitor', incoming ? 'incoming' : 'outgoing', partner(call), call.home);
-    }
+    Telegram.send('callmonitor', incoming ? 'incoming' : 'outgoing', partner(call), call.home);
   }
 
   async onRing([, , id, caller, called]) {
     const accessory = this.findAccessory('incoming');
+
+    if (!accessory) {
+      return; // it could not be created, see the log at the start
+    }
+
     const call = { accessory, type: 'inbound', number: digits(caller) || 'Unknown', home: digits(called) };
     this.calls.set(id, call);
 
@@ -176,11 +187,6 @@ class Handler {
 
       logger.debug('"incomingTo" nr matched!', name);
       logger.info(text, name);
-
-      if (call.denied) {
-        logger.debug(`Blocking notification for ${partner(call)}`, name);
-        return;
-      }
     } else {
       logger.info(`Receiving new call from ${partner(call)} to ${call.home}`, name);
     }
@@ -190,6 +196,11 @@ class Handler {
 
   async onCall([, , id, , caller, called]) {
     const accessory = this.findAccessory('outgoing');
+
+    if (!accessory) {
+      return;
+    }
+
     const call = { accessory, type: 'outbound', number: digits(called) || 'Unknown', home: digits(caller) };
     this.calls.set(id, call);
 
@@ -206,11 +217,6 @@ class Handler {
 
       logger.debug('"outgoingFrom" nr matched!', name);
       logger.info(`Calling ${partner(call)} from ${call.home}`, name);
-
-      if (call.denied) {
-        logger.debug(`Blocking notification for ${call.home}`, name);
-        return;
-      }
     } else {
       logger.info(`Calling from ${call.home} to ${partner(call)}`, name);
     }
@@ -243,7 +249,7 @@ class Handler {
     // The filters were already checked when the call started. Only a call that opened the sensor may close it,
     // and it always has to close it, no matter which filters are set.
     if (!call.matched) {
-      logger.debug(`Call disconnected with ${partner(call)} (ignored by the number filters)`, name);
+      logger.debug(`Call disconnected with ${partner(call)} (ignored by the number filters or the blacklist)`, name);
       return;
     }
 
@@ -251,9 +257,7 @@ class Handler {
 
     await this.get(call.accessory);
 
-    if (!call.denied) {
-      Telegram.send('callmonitor', 'disconnected', partner(call), call.home);
-    }
+    Telegram.send('callmonitor', 'disconnected', partner(call), call.home);
   }
 
   // After a (new) connection nothing is known about calls that started before. Their end may have been missed,
