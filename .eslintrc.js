@@ -1,12 +1,10 @@
 module.exports = {
-  parser: '@babel/eslint-parser',
   parserOptions: {
     ecmaVersion: 12,
-    sourceType: 'module',
-    requireConfigFile: false,
+    sourceType: 'script',
   },
   ignorePatterns: ['node_modules', 'src/lib/fakegato-history'],
-  plugins: ['@babel', 'prettier'],
+  plugins: ['prettier'],
   extends: ['eslint:recommended', 'plugin:prettier/recommended'],
   root: true,
   env: {

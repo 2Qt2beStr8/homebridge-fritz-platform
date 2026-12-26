@@ -117,9 +117,7 @@ class Handler {
         break;
       case 'ringlock': {
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-
-          let sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
           let phonesFormData = [];
           let actives = [];
 
@@ -155,8 +153,7 @@ class Handler {
         break;
       case 'dnsServer': {
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData = {
             xhr: '1',
@@ -183,8 +180,7 @@ class Handler {
       }
       case 'fallbackInternet': {
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData = {
             xhr: '1',
@@ -388,16 +384,6 @@ class Handler {
           let endhour = (hour + 12) % 24;
           let endminute = '00';
 
-          /*
-          let dayForm;
-          let today = new Date();
-          if(today.getDay() === 6 || today.getDay() === 0){
-            dayForm = 'weekend';
-          } else {
-            dayForm = 'weekday';
-          }
-          */
-
           if (accessory.context.config.extras[subtype].start && accessory.context.config.extras[subtype].end) {
             let s = accessory.context.config.extras[subtype].start.split(':');
             let e = accessory.context.config.extras[subtype].end.split(':');
@@ -420,8 +406,7 @@ class Handler {
             }
           }
 
-          let data = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          let sid = data['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           for (let count = 1; count <= accessory.context.config.extras[subtype].DECTphones; count++) {
             if (state) {
@@ -506,8 +491,7 @@ class Handler {
         logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           const preferredDns = accessory.context.config.extras[subtype].preferredDns.split('.');
           const alternateDns = accessory.context.config.extras[subtype].alternateDns.split('.');
@@ -557,8 +541,7 @@ class Handler {
         logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           const validStates = [1, 2, 3, 4];
 

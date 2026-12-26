@@ -30,9 +30,9 @@ Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) st
 | **Taster** | FRITZ!DECT 400 und 440, Telekom-Wandtaster |
 | **Lampen** | schalten, Helligkeit, Farbe, adaptives Licht |
 | **Rollläden** | Rollotron DECT 1213 und ähnliche |
-| **Fensterkontakte** | HAN-FUN-Sensoren, zum Beispiel von der Telekom |
+| **Fensterkontakte und Rauchmelder** | HAN-FUN-Sensoren, zum Beispiel von der Telekom |
 | **Anrufmonitor** | Sensor für ein- und ausgehende Anrufe, mit Filter für Rufnummern |
-| **Netzwerk** | Geräte per Wake on LAN einschalten und beobachten, ob ein Gerät verbunden ist |
+| **Netzwerk** | Geräte per Wake on LAN einschalten; Nachricht über Telegram, wenn ein Gerät verbunden oder getrennt wird |
 | **Telegram** | Nachrichten bei Anrufen, Anwesenheit und mehr |
 
 Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige (aktuelle Geschwindigkeit, öffentliche IP-Adresse, Online-Zeit) und der Internet-Ersatz über Mobilfunk. Rückmeldungen dazu sind willkommen.
@@ -85,7 +85,7 @@ sudo npm install -g @2qt2bestr8/homebridge-fritz-platform
 sudo hb-service restart
 ```
 
-Als Vorlage für die `config.json` dient die [Beispielkonfiguration für eine FRITZ!Box 7690](../example/example-config-7690.json). Ersetze Benutzer, Passwort, Gerätenamen und AINs durch deine eigenen Werte. Alle möglichen Einstellungen zeigt die [vollständige Beispielkonfiguration](../example/example-config.json).
+Als Vorlage für die `config.json` dient die [Beispielkonfiguration für eine FRITZ!Box 7690](../example/example-config-7690.json). Ersetze Benutzer, Passwort, Gerätenamen und AINs durch deine eigenen Werte. Fast alle Einstellungen zeigt die [große Beispielkonfiguration](../example/example-config.json).
 
 </details>
 

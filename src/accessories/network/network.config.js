@@ -3,7 +3,7 @@
 const { validIP, validMAC } = require('../../utils/utils');
 
 const DEFAULT_POLLING = 30;
-const MIN_POLLING = 15;
+const MIN_POLLING = 10;
 
 const Config = (networkConfig) => {
   const polling = parseInt(networkConfig.polling);

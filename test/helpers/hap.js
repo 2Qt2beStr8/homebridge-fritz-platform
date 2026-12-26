@@ -1,9 +1,65 @@
 'use strict';
 
 // Small stand-in for HAP-NodeJS with only the parts the plugin uses. It behaves strictly:
-// invalid values (undefined, NaN) are collected in `problems`, just like HAP-NodeJS would warn about them.
+// invalid values (undefined, NaN, wrong type, out of range) are collected in `problems`,
+// just like HAP-NodeJS would warn about them.
 
 const { EventEmitter } = require('node:events');
+
+const Formats = { BOOL: 'bool', STRING: 'string', FLOAT: 'float', INT: 'int', DATA: 'data' };
+['UINT8', 'UINT16', 'UINT32', 'UINT64'].forEach((name) => (Formats[name] = name.toLowerCase()));
+
+// The standard characteristics the plugin writes to: format, smallest and largest value
+const STANDARD = {
+  On: [Formats.BOOL],
+  OutletInUse: [Formats.BOOL],
+  MotionDetected: [Formats.BOOL],
+  OccupancyDetected: [Formats.UINT8, 0, 1],
+  ContactSensorState: [Formats.UINT8, 0, 1],
+  SmokeDetected: [Formats.UINT8, 0, 1],
+  BatteryLevel: [Formats.UINT8, 0, 100],
+  StatusLowBattery: [Formats.UINT8, 0, 1],
+  ChargingState: [Formats.UINT8, 0, 2],
+  CurrentTemperature: [Formats.FLOAT, -270, 100],
+  CurrentRelativeHumidity: [Formats.FLOAT, 0, 100],
+  CurrentAmbientLightLevel: [Formats.FLOAT, 0.0001, 100000],
+  Brightness: [Formats.INT, 0, 100],
+  Hue: [Formats.FLOAT, 0, 360],
+  Saturation: [Formats.FLOAT, 0, 100],
+  ColorTemperature: [Formats.INT, 140, 500],
+  CurrentPosition: [Formats.UINT8, 0, 100],
+  TargetPosition: [Formats.UINT8, 0, 100],
+  PositionState: [Formats.UINT8, 0, 2],
+  Active: [Formats.UINT8, 0, 1],
+  CurrentHeaterCoolerState: [Formats.UINT8, 0, 3],
+  TargetHeaterCoolerState: [Formats.UINT8, 0, 2],
+  HeatingThresholdTemperature: [Formats.FLOAT, 0, 25],
+  CoolingThresholdTemperature: [Formats.FLOAT, 10, 35],
+  ServiceLabelIndex: [Formats.UINT8, 1, 255],
+  ProgrammableSwitchEvent: [Formats.UINT8, 0, 2],
+  Manufacturer: [Formats.STRING],
+  Model: [Formats.STRING],
+  SerialNumber: [Formats.STRING],
+  FirmwareRevision: [Formats.STRING],
+};
+
+const complaint = (value, { format, minValue, maxValue, validValues }) => {
+  if (value === undefined || value === null || Number.isNaN(value)) return `invalid value ${value}`;
+  if (format === undefined) return 'the test helper does not know this characteristic';
+  if (format === Formats.BOOL) {
+    return typeof value === 'boolean' || value === 0 || value === 1 ? null : `${JSON.stringify(value)} is no boolean`;
+  }
+  if (format === Formats.STRING || format === Formats.DATA) {
+    if (typeof value !== 'string') return `${JSON.stringify(value)} is no string`;
+    return format === Formats.STRING && value.length > 64 ? 'text is too long' : null;
+  }
+  const number = typeof value === 'boolean' ? Number(value) : value;
+  if (typeof number !== 'number' || !Number.isFinite(number)) return `${JSON.stringify(value)} is no number`;
+  if (format !== Formats.FLOAT && !Number.isInteger(number)) return `${number} is no integer`;
+  if (number < minValue || number > maxValue) return `${number} is out of range (${minValue} - ${maxValue})`;
+  if (validValues && !validValues.includes(number)) return `${number} is not allowed`;
+  return null;
+};
 
 exports.createApi = (storagePath) => {
   const problems = [];
@@ -14,14 +70,19 @@ exports.createApi = (storagePath) => {
       this.displayName = displayName;
       this.UUID = UUID;
       this.props = {};
-      this.value = 0;
+
+      const [format, minValue, maxValue] = STANDARD[displayName] || [];
+      if (format) Object.assign(this.props, { format, minValue, maxValue });
+      this.value = this.getDefaultValue();
     }
     setProps(props) {
       Object.assign(this.props, props);
       return this;
     }
     getDefaultValue() {
-      return 0;
+      if (this.props.format === Formats.BOOL) return false;
+      if (this.props.format === Formats.STRING) return '';
+      return this.props.minValue > 0 ? this.props.minValue : 0;
     }
     onGet(handler) {
       this.getHandler = handler;
@@ -32,10 +93,15 @@ exports.createApi = (storagePath) => {
       return this;
     }
     updateValue(value) {
-      if (value === undefined || value === null || Number.isNaN(value)) {
-        problems.push(`${this.displayName}: invalid value ${value}`);
+      const problem = complaint(value, this.props);
+      if (problem) {
+        problems.push(`${this.displayName}: ${problem}`);
         return this;
       }
+      const { format } = this.props;
+      if (format === Formats.BOOL) value = Boolean(value);
+      else if (typeof value === 'boolean') value = Number(value);
+
       const oldValue = this.value;
       this.value = value;
       if (oldValue !== value) this.emit('change', { oldValue, newValue: value });
@@ -113,7 +179,7 @@ exports.createApi = (storagePath) => {
       type.UUID = `std-${name}`;
       return type;
     }),
-    Formats: {},
+    Formats,
     Perms: {},
     Units: {},
     AdaptiveLightingControllerMode: { AUTOMATIC: 1 },

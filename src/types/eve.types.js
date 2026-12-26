@@ -18,58 +18,6 @@ exports.registerWith = (hap) => {
   };
   Characteristic.ResetTotal.UUID = 'E863F112-079E-48FF-8F27-9C2605A29F52';
 
-  // HistoryStatus
-  Characteristic.HistoryStatus = class extends Characteristic {
-    constructor() {
-      super('History Status', 'E863F116-079E-48FF-8F27-9C2605A29F52');
-      this.setProps({
-        format: hap.Formats.DATA,
-        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY, hap.Perms.PAIRED_WRITE],
-      });
-      this.value = this.getDefaultValue();
-    }
-  };
-  Characteristic.HistoryStatus.UUID = 'E863F116-079E-48FF-8F27-9C2605A29F52';
-
-  // HistoryEntries
-  Characteristic.HistoryEntries = class extends Characteristic {
-    constructor() {
-      super('History Entries', 'E863F117-079E-48FF-8F27-9C2605A29F52');
-      this.setProps({
-        format: hap.Formats.DATA,
-        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY, hap.Perms.PAIRED_WRITE],
-      });
-      this.value = this.getDefaultValue();
-    }
-  };
-  Characteristic.HistoryEntries.UUID = 'E863F117-079E-48FF-8F27-9C2605A29F52';
-
-  // HistoryRequest
-  Characteristic.HistoryRequest = class extends Characteristic {
-    constructor() {
-      super('History Request', 'E863F11C-079E-48FF-8F27-9C2605A29F52');
-      this.setProps({
-        format: hap.Formats.DATA,
-        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY, hap.Perms.PAIRED_WRITE],
-      });
-      this.value = this.getDefaultValue();
-    }
-  };
-  Characteristic.HistoryRequest.UUID = 'E863F11C-079E-48FF-8F27-9C2605A29F52';
-
-  // SetTime
-  Characteristic.SetTime = class extends Characteristic {
-    constructor() {
-      super('Set Time', 'E863F121-079E-48FF-8F27-9C2605A29F52');
-      this.setProps({
-        format: hap.Formats.DATA,
-        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY, hap.Perms.PAIRED_WRITE],
-      });
-      this.value = this.getDefaultValue();
-    }
-  };
-  Characteristic.SetTime.UUID = 'E863F121-079E-48FF-8F27-9C2605A29F52';
-
   // LastActivation
   Characteristic.LastActivation = class extends Characteristic {
     constructor() {
@@ -195,32 +143,6 @@ exports.registerWith = (hap) => {
   };
   Characteristic.ValvePosition.UUID = 'E863F12E-079E-48FF-8F27-9C2605A29F52';
 
-  // ProgramCommand
-  Characteristic.ProgramCommand = class extends Characteristic {
-    constructor() {
-      super('Program Command', 'E863F12C-079E-48FF-8F27-9C2605A29F52');
-      this.setProps({
-        format: hap.Formats.DATA,
-        perms: [hap.Perms.PAIRED_WRITE],
-      });
-      this.value = this.getDefaultValue();
-    }
-  };
-  Characteristic.ProgramCommand.UUID = 'E863F12C-079E-48FF-8F27-9C2605A29F52';
-
-  // ProgramData
-  Characteristic.ProgramData = class extends Characteristic {
-    constructor() {
-      super('Program Data', 'E863F12F-079E-48FF-8F27-9C2605A29F52');
-      this.setProps({
-        format: hap.Formats.DATA,
-        perms: [hap.Perms.PAIRED_READ, hap.Perms.NOTIFY],
-      });
-      this.value = this.getDefaultValue();
-    }
-  };
-  Characteristic.ProgramData.UUID = 'E863F12F-079E-48FF-8F27-9C2605A29F52';
-
   /*
    * Service.PowerMeter (not part of HomeKit, shown by apps like Eve)
    */
@@ -256,35 +178,6 @@ exports.registerWith = (hap) => {
     }
   };
   Service.Outlet.UUID = '00000047-0000-1000-8000-0026BB765291';
-
-  /*
-   * Service.Thermostat (extended)
-   */
-  Service.Thermostat = class extends Service {
-    constructor(displayName, subtype) {
-      super(displayName, '0000004A-0000-1000-8000-0026BB765291', subtype);
-
-      // Required Characteristics
-      this.addCharacteristic(Characteristic.CurrentHeatingCoolingState);
-      this.addCharacteristic(Characteristic.TargetHeatingCoolingState);
-      this.addCharacteristic(Characteristic.CurrentTemperature);
-      this.addCharacteristic(Characteristic.TargetTemperature);
-      this.addCharacteristic(Characteristic.TemperatureDisplayUnits);
-
-      // Optional Characteristics EVE
-      this.addOptionalCharacteristic(Characteristic.ValvePosition);
-      this.addOptionalCharacteristic(Characteristic.ProgramCommand);
-      this.addOptionalCharacteristic(Characteristic.ProgramData);
-
-      // Optional Characteristics
-      this.addOptionalCharacteristic(Characteristic.CurrentRelativeHumidity);
-      this.addOptionalCharacteristic(Characteristic.TargetRelativeHumidity);
-      this.addOptionalCharacteristic(Characteristic.CoolingThresholdTemperature);
-      this.addOptionalCharacteristic(Characteristic.HeatingThresholdTemperature);
-      this.addOptionalCharacteristic(Characteristic.Name);
-    }
-  };
-  Service.Thermostat.UUID = '0000004A-0000-1000-8000-0026BB765291';
 
   /*
    * Service.ContactSensor (extended)

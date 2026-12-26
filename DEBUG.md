@@ -24,24 +24,3 @@ Enable **Debug Log** in the plugin settings, or set it in `config.json`:
 Restart Homebridge, repeat the problem and add the log to your [bug report](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml).
 
 **Remove passwords, tokens and other private data from the log before you post it.**
-
-## For developers: Visual Studio Code
-
-Create the file `.vscode/launch.json` with this content:
-
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Launch Homebridge Debugging",
-      "program": "<PATH_TO_YOUR_NODE_MODULES>/homebridge/bin/homebridge",
-      "request": "launch",
-      "skipFiles": ["<node_internals>/**"],
-      "type": "node"
-    }
-  ]
-}
-```
-
-Run `npm link` and then **Run > Start Debugging**.

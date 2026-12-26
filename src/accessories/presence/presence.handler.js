@@ -217,7 +217,6 @@ class Handler {
   async poll() {
     try {
       this.hosts = await this.fritzbox.getAllHostsV2();
-      //logger.debug(this.hosts, 'Hosts');
 
       if (this.hosts.length) {
         const userAccessories = this.accessories.filter(

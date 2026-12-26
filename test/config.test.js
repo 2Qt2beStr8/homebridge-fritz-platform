@@ -48,7 +48,7 @@ test('an exact device or group match wins over a partial one', () => {
 test('watch network: a missing polling value must not flood the FRITZ!Box', { skip }, () => {
   const Config = require('../src/accessories/network/network.config');
   assert.strictEqual(Config({}).polling, 30);
-  assert.strictEqual(Config({ polling: 5 }).polling, 15);
+  assert.strictEqual(Config({ polling: 5 }).polling, 10);
   assert.strictEqual(Config({ polling: 60 }).polling, 60);
 });
 

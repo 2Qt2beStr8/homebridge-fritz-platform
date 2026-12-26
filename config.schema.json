@@ -84,35 +84,29 @@
             "ssl": {
               "title": "SSL",
               "type": "boolean",
-              "description": "Required for extended requests.",
+              "description": "Encrypted connection (HTTPS) to the FRITZ!Box.",
               "default": true
             },
             "tr064": {
               "title": "TR064",
               "type": "boolean",
-              "description": "Enables TR064 endpoint on requests.",
+              "description": "The interface the plugin uses to talk to the FRITZ!Box. Leave it switched on.",
               "default": true
             },
-            "igd": {
-              "title": "IGD",
-              "type": "boolean",
-              "description": "No longer used, this setting has no effect.",
-              "default": false
-            },
             "manufacturer": {
-              "name": "Manufacturer",
+              "title": "Manufacturer",
               "type": "string",
               "placeholder": "Fritz Box",
               "description": "Set the manufacturer name for display in the Home app."
             },
             "model": {
-              "name": "Model",
+              "title": "Model",
               "type": "string",
               "placeholder": "Fritz Box",
               "description": "Set the model for display in the Home app."
             },
             "serialNumber": {
-              "name": "Serial Number",
+              "title": "Serial Number",
               "type": "string",
               "placeholder": "SerialNumber",
               "description": "Set the serial number for display in the Home app."
@@ -145,7 +139,7 @@
             "hide": {
               "title": "Hide Switch",
               "type": "boolean",
-              "description": "If enabled, the switch and all his characteristics will not be exposed to Apple Home. (Options like Wifi etc. must be set to Switch to be visible in Apple Home)"
+              "description": "If enabled, the switch and all its characteristics will not be exposed to Apple Home. (Options like Wifi etc. must be set to Switch to be visible in Apple Home)"
             },
             "connection": {
               "title": "Connection",
@@ -810,7 +804,7 @@
             "active": {
               "title": "Active",
               "type": "boolean",
-              "description": "Enabled the device for network monitoring."
+              "description": "If enabled, the device is watched."
             },
             "name": {
               "title": "Name",
@@ -828,7 +822,7 @@
             "polling": {
               "title": "Polling",
               "type": "integer",
-              "description": "How often the device is checked, in seconds. At least 15. Empty = 30.",
+              "description": "How often the device is checked, in seconds. At least 10. Empty = 30.",
               "placeholder": 30,
               "minimum": 10,
               "condition": {
@@ -884,7 +878,7 @@
               "items": {
                 "title": "IP Address",
                 "type": "string",
-                "description": "An array of ip adresses of the target."
+                "description": "The IP address of one device."
               },
               "description": "IP addresses of the devices this switch controls."
             }
@@ -971,7 +965,7 @@
               "type": "string",
               "description": "Number to filter for incoming calls only to the defined (home) number specified in the array. (If a number is given, the accessory will only trigger if the number matches)"
             },
-            "description": "Only react to incoming calls to these own numbers. Leave empty for all."
+            "description": "Only react to incoming calls to these own numbers. Leave empty for all. Ignored if \"Filter Incoming From number\" is filled in."
           },
           "outgoingFrom": {
             "title": "Filter Outgoing From number",
@@ -1060,12 +1054,12 @@
                 "description": "Hang up after this many seconds. Empty = the call lasts until you turn the switch off."
               },
               "internNr": {
-                "title": "Intern Phone Number",
+                "title": "Internal Phone Number",
                 "type": "string",
                 "condition": {
                   "functionBody": "try { return model.extras.wakeup.active } catch(e){ return false }"
                 },
-                "description": "The intern phone number to call on WakeUp. (e.g **620)"
+                "description": "The internal phone number to call on WakeUp. (e.g. **620)"
               },
               "accType": {
                 "title": "Accessory Type",
@@ -1427,23 +1421,23 @@
                 "type": "integer",
                 "placeholder": 15,
                 "default": 15,
-                "description": "Timer to refresh data on background."
+                "description": "How often the values are refreshed, in seconds."
               },
               "timerSmarthomeButtons": {
                 "title": "Polling Timer for Smarthome Buttons",
                 "type": "integer",
                 "placeholder": 5,
-                "description": "Timer to refresh data on background."
+                "description": "How often buttons are checked, in seconds. Empty = 5. A press is noticed this many seconds later at most."
               },
               "exclude": {
                 "title": "Exclude",
                 "type": "array",
                 "items": {
-                  "title": "Name/Type/Catagory",
+                  "title": "Function or name",
                   "type": "string",
-                  "description": "Name/Type/Catagory of the device to exclude from polling."
+                  "description": "For example wifi_2ghz, wps, led, lock, dect, aw, deflection, ringlock or the name of the FRITZ!Box."
                 },
-                "description": "Names, types or categories of devices that should not be polled."
+                "description": "Functions of the FRITZ!Box that are not refreshed in the background. Their state is only read when you open the Home app."
               }
             },
             "required": [
@@ -1694,8 +1688,7 @@
                 "devices[].readOnly",
                 "devices[].hide",
                 "devices[].ssl",
-                "devices[].tr064",
-                "devices[].igd"
+                "devices[].tr064"
               ]
             },
             {

@@ -219,11 +219,7 @@ class Handler {
           let wifiUnit5ghz = accessory.context.config.wifiUnits - 1;
 
           if (wifiUnit5ghz === 0) {
-            logger.warn(
-              'Can not handle GET event, specified wifiUnits too low!',
-              `${accessory.displayName} (${subtype})`
-            );
-            return false;
+            return false; // reported once at the start, see router.setup.js
           }
 
           for (let i = 0; i < wifiUnit5ghz; i++) {
@@ -290,8 +286,7 @@ class Handler {
       }
       case 'dect': {
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData = {
             xhr: '1',
@@ -340,16 +335,17 @@ class Handler {
             'GetNumberOfDeflections'
           );
           logger.debug(response, `${accessory.displayName} (${subtype})`);
-          const enabled = parseInt(response.NewNumberOfDeflections);
+          const amount = parseInt(response.NewNumberOfDeflections) || 0;
 
-          if (enabled) {
+          // the switch changes all deflections, so it is on as long as one of them is active
+          state = false;
+
+          for (let id = 0; id < amount && !state; id++) {
             response = await fritzbox.exec('urn:X_AVM-DE_OnTel-com:serviceId:X_AVM-DE_OnTel1', 'GetDeflection', {
-              NewDeflectionId: '0',
+              NewDeflectionId: String(id),
             });
             logger.debug(response, `${accessory.displayName} (${subtype})`);
             state = response.NewEnable === '1';
-          } else {
-            state = false;
           }
         } catch (err) {
           logger.warn('An error occured during getting state!', `${accessory.displayName} (${subtype})`);
@@ -362,8 +358,7 @@ class Handler {
       }
       case 'led': {
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData = {
             xhr: '1',
@@ -395,8 +390,7 @@ class Handler {
       }
       case 'lock': {
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData = {
             xhr: '1',
@@ -423,13 +417,8 @@ class Handler {
         return state;
       }
       case 'broadband': {
-        let maxDl = accessory
-          .getService(this.api.hap.Service.Switch)
-          .getCharacteristic(this.api.hap.Characteristic.Download).value;
-
-        let maxUl = accessory
-          .getService(this.api.hap.Service.Switch)
-          .getCharacteristic(this.api.hap.Characteristic.Upload).value;
+        const service = accessory.getService(this.api.hap.Service.Switch);
+        const Characteristic = this.api.hap.Characteristic;
 
         try {
           const response = await fritzbox.exec(
@@ -439,26 +428,25 @@ class Handler {
           );
           logger.debug(response, `${accessory.displayName} (${subtype})`);
 
-          maxDl = `${(parseInt(response.Newmax_ds) / 125000).toFixed(2)} Mbit/s`;
-          maxUl = `${(parseInt(response.Newmax_us) / 125000).toFixed(2)} Mbit/s`;
+          service.getCharacteristic(Characteristic.Download).updateValue(formatRate(response.Newmax_ds));
+          service.getCharacteristic(Characteristic.Upload).updateValue(formatRate(response.Newmax_us));
+
+          Object.entries({
+            CurrentDownload: response.Newds_current_bps,
+            CurrentUpload: response.Newus_current_bps,
+          }).forEach(([name, rate]) => {
+            if (service.testCharacteristic(Characteristic[name])) {
+              service.getCharacteristic(Characteristic[name]).updateValue(formatRate(rate));
+            }
+          });
         } catch (err) {
           logger.warn('An error occured during getting state!', `${accessory.displayName} (${subtype})`);
           logger.error(err, `${accessory.displayName} (${subtype})`);
         }
 
-        accessory
-          .getService(this.api.hap.Service.Switch)
-          .getCharacteristic(this.api.hap.Characteristic.Download)
-          .updateValue(maxDl);
+        await this.updateConnection(accessory, fritzbox, subtype);
 
-        accessory
-          .getService(this.api.hap.Service.Switch)
-          .getCharacteristic(this.api.hap.Characteristic.Upload)
-          .updateValue(maxUl);
-
-        await this.updateLiveValues(accessory, fritzbox, subtype);
-
-        return maxDl;
+        return service.getCharacteristic(Characteristic.Download).value;
       }
       default:
         logger.warn(
@@ -471,8 +459,8 @@ class Handler {
     return state;
   }
 
-  // Current speed, public IP address and online time (all optional, never throws)
-  async updateLiveValues(accessory, fritzbox, subtype) {
+  // Public IP address and online time (both optional, never throws)
+  async updateConnection(accessory, fritzbox, subtype) {
     const service = accessory.getService(this.api.hap.Service.Switch);
     const Characteristic = this.api.hap.Characteristic;
     const name = `${accessory.displayName} (${subtype})`;
@@ -482,18 +470,6 @@ class Handler {
         service.getCharacteristic(characteristic).updateValue(value);
       }
     };
-
-    try {
-      const monitor = await fritzbox.exec(
-        'urn:WANCIfConfig-com:serviceId:WANCommonInterfaceConfig1',
-        'X_AVM-DE_GetOnlineMonitor',
-        { NewSyncGroupIndex: 0 }
-      );
-      update(Characteristic.CurrentDownload, formatRate(monitor.Newds_current_bps));
-      update(Characteristic.CurrentUpload, formatRate(monitor.Newus_current_bps));
-    } catch (err) {
-      logger.debug(err, name);
-    }
 
     const services = [
       'urn:WANIPConnection-com:serviceId:WANIPConnection1',
@@ -759,8 +735,7 @@ class Handler {
         logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData;
 
@@ -910,8 +885,7 @@ class Handler {
         logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData = {
             xhr: '1',
@@ -954,8 +928,7 @@ class Handler {
         logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
         try {
-          const response = await fritzbox.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-          const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+          const sid = await fritzbox.getSid();
 
           let formData = {
             xhr: '1',
@@ -1037,14 +1010,24 @@ class Handler {
         'cab7d43e-422c-4452-bc9a-11c89454332b': {
           name: 'RingLock',
           subtype: 'ringlock',
+          extra: true,
         },
         '37574b8e-2d7c-47ee-8b5e-6bfc42f195d9': {
           name: 'Download',
           subtype: 'broadband',
         },
+        'c34f1eb0-92bb-44a8-b399-17f2599639f1': {
+          name: 'DNSServer',
+          subtype: 'dnsServer',
+          extra: true,
+        },
+        'ef088934-4ec8-4174-b550-e8a8faaed88c': {
+          name: 'FallbackInternet',
+          subtype: 'fallbackInternet',
+          extra: true,
+        },
       };
 
-      const validUUIDs = Object.keys(characteristics).map((uuid) => uuid);
       const accessories = this.accessories.filter(
         (accessory) =>
           accessory && accessory.context && accessory.context.config && accessory.context.config.type === 'router'
@@ -1058,27 +1041,14 @@ class Handler {
         for (const service of accessory.services) {
           if (service.subtype === 'dsl' || service.subtype === 'cable' || service.subtype === 'repeater') {
             for (const characteristic of service.characteristics) {
-              const subtype = characteristics[characteristic.UUID]
-                ? characteristics[characteristic.UUID].subtype
-                : false;
+              const entry = characteristics[characteristic.UUID];
 
-              if (subtype && !this.polling.exclude.includes(subtype)) {
-                if (
-                  validUUIDs.includes(characteristic.UUID) &&
-                  characteristics[characteristic.UUID].name === 'RingLock'
-                ) {
-                  await ExtrasHandler.get(
-                    accessory,
-                    characteristics[characteristic.UUID].subtype,
-                    this.api.hap.Characteristic[characteristics[characteristic.UUID].name]
-                  );
-                } else if (validUUIDs.includes(characteristic.UUID)) {
-                  await this.get(
-                    accessory,
-                    characteristics[characteristic.UUID].subtype,
-                    this.api.hap.Characteristic[characteristics[characteristic.UUID].name]
-                  );
-                }
+              if (entry && !this.polling.exclude.includes(entry.subtype)) {
+                await (entry.extra ? ExtrasHandler : this).get(
+                  accessory,
+                  entry.subtype,
+                  this.api.hap.Characteristic[entry.name]
+                );
               }
             }
           }

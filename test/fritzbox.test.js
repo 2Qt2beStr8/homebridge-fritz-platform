@@ -96,3 +96,58 @@ test('a failed switch to HTTPS is tried again later', { skip }, async () => {
     Date.now = realNow;
   }
 });
+
+test('unknown values stay unknown and one strange device does not stop the others', { skip }, async (t) => {
+  const { startFritzbox } = require('./helpers/fritzbox');
+  const Fritzbox = require('../src/lib/fritzbox/fritzbox');
+  const id = (name) => `identifier="${name}" id="${name}" functionbitmask="320"`;
+  let answer = '';
+
+  const fake = await startFritzbox({
+    smarthome: () => answer,
+    services: {
+      'urn:DeviceConfig-com:serviceId:DeviceConfig1': {
+        'X_AVM-DE_CreateUrlSID': { 'NewX_AVM-DE_UrlSID': 'sid=0123456789abcdef' },
+      },
+    },
+  });
+  const http = require('node:http');
+  const realRequest = http.request;
+  http.request = (target, ...args) => {
+    if (target instanceof URL && target.port === '') target.port = fake.port;
+    return realRequest(target, ...args);
+  };
+  t.after(() => {
+    http.request = realRequest;
+    fake.server.closeAllConnections();
+    fake.server.close();
+  });
+
+  const box = new Fritzbox({ host: '127.0.0.1', port: fake.port, ssl: false });
+
+  answer =
+    '<devicelist><device><name>without an address</name></device>' +
+    `<device ${id('empty')}><present>1</present><name>Empty</name><temperature><celsius></celsius></temperature>` +
+    '<humidity><rel_humidity></rel_humidity></humidity><hkr><tist></tist><tsoll></tsoll></hkr>' +
+    '<alert><state></state></alert><simpleonoff><state></state></simpleonoff><colorcontrol></colorcontrol></device>' +
+    `<device ${id('zero')}><present>1</present><name>Zero</name><temperature><celsius>0</celsius></temperature>` +
+    '<hkr><tist>16</tist><tsoll>253</tsoll></hkr></device>' +
+    `<group ${id('both')}><present>1</present><name>Both</name><hkr><tist></tist><tsoll>42</tsoll></hkr>` +
+    '<groupinfo><members>empty,zero</members></groupinfo></group></devicelist>';
+
+  const { devices, groups } = await box.getSmarthomeDevices();
+  assert.deepStrictEqual(
+    devices.map((device) => device.name),
+    ['Empty', 'Zero']
+  );
+  assert.strictEqual(devices[0].temperature.value, null);
+  assert.strictEqual(devices[0].humidity.value, null);
+  assert.deepStrictEqual(devices[0].thermostat, { current: null, target: null, windowOpen: 0 });
+  assert.strictEqual(devices[1].temperature.value, 0, '0 °C is a real value');
+  assert.deepStrictEqual(devices[1].thermostat, { current: 8, target: 'off', windowOpen: 0 });
+  assert.strictEqual(groups[0].temperature.value, 0, 'an unknown value is not part of the average');
+  assert.strictEqual(groups[0].thermostat.current, 8);
+
+  answer = '<html><body>Login</body></html>';
+  await assert.rejects(box.getSmarthomeDevices(), /did not return a list of smart home devices/);
+});

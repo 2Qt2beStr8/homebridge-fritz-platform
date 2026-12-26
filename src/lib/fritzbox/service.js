@@ -156,18 +156,6 @@ class Service {
       throw new Error(`Device responded with fault ${JSON.stringify(resultBody['s:Fault'])}`);
     }
   }
-
-  async describe() {
-    await this.initialize();
-
-    return {
-      serviceType: this.serviceType,
-      serviceId: this.serviceId,
-      controlURL: this.controlURL,
-      SCPDURL: this.SCPDURL,
-      actions: Array.from(this.actions.values()),
-    };
-  }
 }
 
 module.exports = Service;

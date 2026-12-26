@@ -3,7 +3,7 @@
         {
             "platform": "FritzPlatform",
             "name": "FritzPlatform",
-            "debug": true,
+            "debug": false,
             "devices": [
                 {
                     "active": true,
@@ -169,6 +169,42 @@
                     "accType": "button",
                     "buttons": 4,
                     "longPress": false
+                },
+                {
+                    "active": true,
+                    "name": "Living room climate",
+                    "ain": "00007 0000000",
+                    "accType": "temperature",
+                    "humidity": true,
+                    "battery": true
+                },
+                {
+                    "active": true,
+                    "name": "Smoke detector",
+                    "ain": "00008 0000000",
+                    "accType": "smoke",
+                    "battery": true
+                },
+                {
+                    "active": true,
+                    "name": "Blind",
+                    "ain": "00009 0000000",
+                    "accType": "blind"
+                },
+                {
+                    "active": true,
+                    "name": "Electricity consumption",
+                    "ain": "00010 0000000-1",
+                    "accType": "meter",
+                    "battery": true
+                },
+                {
+                    "active": true,
+                    "name": "Name of the group in the FRITZ!Box",
+                    "group": true,
+                    "accTypeGroup": "switch-lightbulb",
+                    "energy": true,
+                    "brightness": true
                 }
             ],
             "network": [

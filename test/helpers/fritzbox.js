@@ -58,7 +58,7 @@ exports.startFritzbox = (box) =>
         if (area === 'control') {
           const action = req.headers.soapaction.split('#')[1];
           calls.push({ action, body });
-          const out = box.services[ids[index]][action];
+          const out = (box.reply && box.reply(action, body)) || box.services[ids[index]][action];
           return reply(
             `<s:Envelope><s:Body><u:${action}Response xmlns:u="urn:type:${index}">${Object.entries(out)
               .map(([k, v]) => xml(k, v))
@@ -75,7 +75,7 @@ exports.startFritzbox = (box) =>
 
         if (url.pathname === '/data.lua') {
           const page = new URLSearchParams(body);
-          calls.push({ action: 'data.lua', page });
+          calls.push({ action: 'data.lua', page: page.toString() });
           return reply(box.lua(page));
         }
 

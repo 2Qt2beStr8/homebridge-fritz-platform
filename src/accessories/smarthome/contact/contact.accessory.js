@@ -91,7 +91,6 @@ class Accessory {
     this.historyService = new this.HistoryService('door', this.accessory, {
       storage: 'fs',
       path: this.api.user.storagePath() + '/fritzbox/',
-      disableTimer: true,
     });
 
     await timeout(250); //wait for historyService to load

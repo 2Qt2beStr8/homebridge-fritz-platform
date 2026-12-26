@@ -9,7 +9,6 @@ const Service = require('./service');
 const { convertTemp } = require('./utils');
 
 const TR064_DESC_URL = '/tr64desc.xml';
-const IGD_DESC_URL = '/igddesc.xml';
 
 // Waiting time after a failed switch to HTTPS
 const SSL_RETRY_MS = 10 * 60 * 1000;
@@ -17,6 +16,10 @@ const SSL_RETRY_MS = 10 * 60 * 1000;
 const isServiceList = (service) => Array.isArray(service);
 // xml2js returns nothing for no entry, an object for one entry and an array for more
 const toArray = (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
+// "1" -> 1, everything else (also empty = unknown) -> 0
+const flag = (value) => (parseInt(value) > 0 ? 1 : 0);
+// "215" -> 21.5 (divided by 10). An empty value means "unknown" and must not become 0 (0 °C could start an automation)
+const number = (value, divisor = 1) => (isNaN(parseInt(value)) ? null : parseInt(value) / divisor);
 const isDeviceList = (device) => Array.isArray(device);
 
 const DEFAULTS = {
@@ -25,14 +28,12 @@ const DEFAULTS = {
   username: undefined,
   password: undefined,
   tr064: true,
-  igd: false,
   ssl: true,
 };
 
 class Fritzbox {
   constructor(options) {
     this.services = new Map();
-    this.devices = new Map();
 
     this.options = {
       ...DEFAULTS,
@@ -50,13 +51,15 @@ class Fritzbox {
     this.nextSslUpgrade = 0;
   }
 
+  // Homebridge writes the context of an accessory to its cache. The connection (with the login) must not end up there.
+  toJSON() {
+    return undefined;
+  }
+
   async initialize() {
     if (!this.initialized) {
       if (this.options.tr064) {
         await this.parseDesc(TR064_DESC_URL);
-      }
-      if (this.options.igd) {
-        await this.parseDesc(IGD_DESC_URL);
       }
 
       this.initialized = true;
@@ -103,7 +106,6 @@ class Fritzbox {
 
       deviceList.device.forEach((dev) => {
         this.getServices(dev);
-        this.devices.set(dev.deviceType, dev);
       });
     }
   }
@@ -116,7 +118,6 @@ class Fritzbox {
       },
     });
 
-    this.devices.set(result.root.device.deviceType, result.root.device);
     this.getServices(result.root.device);
 
     return;
@@ -156,23 +157,6 @@ class Fritzbox {
     return service.execAction(actionName, pars);
   }
 
-  async describe() {
-    await this.initialize();
-
-    const services = Array.from(this.services.values());
-    const result = await Promise.all(
-      services.map(async (service) => {
-        const desc = await service.describe();
-        return {
-          id: desc.serviceId,
-          actions: desc.actions.map((action) => action.name),
-        };
-      })
-    );
-
-    return result;
-  }
-
   async getSecurityPort() {
     const result = await this.exec('urn:DeviceInfo-com:serviceId:DeviceInfo1', 'GetSecurityPort');
     debug('Response', result);
@@ -195,12 +179,28 @@ class Fritzbox {
     return;
   }
 
+  // Session id for the smart home interface and the web interface of the FRITZ!Box
+  async getSid() {
+    const response = await this.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
+    const sid = String(response['NewX_AVM-DE_UrlSID']).split('sid=')[1];
+
+    if (!sid) {
+      throw new Error('The FRITZ!Box did not return a session id. Check the rights of the FRITZ!Box user.');
+    }
+
+    return sid;
+  }
+
   async getAllHostsV2() {
     await this.initialize();
 
     const response = await this.exec('urn:LanDeviceHosts-com:serviceId:Hosts1', 'X_AVM-DE_GetHostListPath');
     const uri = `${this.url.protocol}//${this.url.hostname}:${this.url.port}${response['NewX_AVM-DE_HostListPath']}`;
     const hosts = await requestXml(uri, { https: { rejectUnauthorized: false } });
+
+    if (!hosts || hosts.List === undefined) {
+      throw new Error('The FRITZ!Box did not return a list of network devices.');
+    }
 
     return toArray(hosts.List.Item).map((entry) => ({
       mac: entry.MACAddress,
@@ -214,17 +214,21 @@ class Fritzbox {
   async getSmarthomeDevices() {
     await this.initialize();
 
-    const response = await this.exec('urn:DeviceConfig-com:serviceId:DeviceConfig1', 'X_AVM-DE_CreateUrlSID');
-    const sid = response['NewX_AVM-DE_UrlSID'].split('sid=')[1];
+    const sid = await this.getSid();
     const uri = `http://${this.url.hostname}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`;
     const devices = await requestXml(uri, { https: { rejectUnauthorized: false } });
 
-    const deviceList = toArray(devices.devicelist.device).filter((device) => device['$'].functionbitmask !== '1');
-    const groupList = toArray(devices.devicelist.group).filter((device) => device['$'].functionbitmask !== '1');
+    if (!devices || devices.devicelist === undefined) {
+      throw new Error('The FRITZ!Box did not return a list of smart home devices.');
+    }
+
+    const isUsable = (device) => device['$'] && device['$'].identifier && device['$'].functionbitmask !== '1';
+    const deviceList = toArray(devices.devicelist.device).filter(isUsable);
+    const groupList = toArray(devices.devicelist.group).filter(isUsable);
 
     const formattedDeviceList = deviceList.map((device) => {
       const formattedDevice = {
-        name: device.name,
+        name: String(device.name || ''),
         id: device['$'].id,
         ain: device['$'].identifier.replace(/\s/g, ''),
         online: parseInt(device.present),
@@ -245,26 +249,26 @@ class Fritzbox {
       if (device.battery) {
         formattedDevice.battery = {
           value: parseInt(device.battery) || 0,
-          low: parseInt(device.batterylow) || 0,
+          low: flag(device.batterylow),
         };
       }
 
       if (device.alert) {
         formattedDevice.alert = {
-          state: parseInt(device.alert.state) || 0,
+          state: flag(device.alert.state),
         };
       }
 
       if (device.temperature) {
         formattedDevice.temperature = {
-          value: parseInt(device.temperature.celsius) / 10 || 0,
+          value: number(device.temperature.celsius, 10),
           offset: parseInt(device.temperature.offset) || 0,
         };
       }
 
       if (device.humidity) {
         formattedDevice.humidity = {
-          value: parseInt(device.humidity.rel_humidity) || 0,
+          value: number(device.humidity.rel_humidity),
         };
       }
 
@@ -278,7 +282,7 @@ class Fritzbox {
 
       if (device.switch) {
         formattedDevice.switch = {
-          state: parseInt(device.switch.state) || 0,
+          state: flag(device.switch.state),
         };
       }
 
@@ -293,13 +297,6 @@ class Fritzbox {
               bottom_left: device.button[2],
               top_left: device.button[3],
             };
-
-            /*formattedDevice.button = {
-              top_left: device.button.find((button) => button['$'] && button['$'].id === '5003') || false,
-              top_right: device.button.find((button) => button['$'] && button['$'].id === '5000') || false,
-              bottom_left: device.button.find((button) => button['$'] && button['$'].id === '5002') || false,
-              bottom_right: device.button.find((button) => button['$'] && button['$'].id === '5001') || false,
-            };*/
           } else {
             // 1 button with short/long support
 
@@ -307,11 +304,6 @@ class Fritzbox {
               short: device.button[0],
               long: device.button[1],
             };
-
-            /*formattedDevice.button = {
-              short: device.button.find((button) => button['$'] && button['$'].id === '5000') || false,
-              long: device.button.find((button) => button['$'] && button['$'].id === '5001') || false,
-            };*/
           }
         } else {
           // 1 button, only with short support
@@ -339,15 +331,15 @@ class Fritzbox {
 
       if (device.hkr) {
         formattedDevice.thermostat = {
-          current: convertTemp(device.hkr.tist) || 0,
-          target: convertTemp(device.hkr.tsoll) || 0,
-          windowOpen: parseInt(device.hkr.windowopenactiv) || 0,
+          current: convertTemp(device.hkr.tist),
+          target: convertTemp(device.hkr.tsoll),
+          windowOpen: flag(device.hkr.windowopenactiv),
         };
       }
 
       if (device.simpleonoff && !device.switch) {
         formattedDevice.light = {
-          state: parseInt(device.simpleonoff.state) || 0,
+          state: flag(device.simpleonoff.state),
           brightness: false,
           color: false,
         };
@@ -361,8 +353,8 @@ class Fritzbox {
 
         if (device.colorcontrol) {
           formattedDevice.light.color = {
-            supported_modes: parseInt(device.colorcontrol['$'].supported_modes),
-            current_mode: parseInt(device.colorcontrol['$'].current_mode),
+            supported_modes: parseInt((device.colorcontrol['$'] || {}).supported_modes),
+            current_mode: parseInt((device.colorcontrol['$'] || {}).current_mode),
             hue: parseInt(device.colorcontrol.hue), // 0 - 359
             saturation: parseInt(device.colorcontrol.saturation), // 0 - 100 (if current_mode === 1)
             temperature: parseInt(device.colorcontrol.temperature), // 2700 - 6500 Kelvin
@@ -375,7 +367,7 @@ class Fritzbox {
 
     const formattedGroupList = groupList.map((device) => {
       const formattedGroup = {
-        name: device.name,
+        name: String(device.name || ''),
         id: device['$'].id,
         ain: device['$'].identifier.replace(/\s/g, ''),
         online: parseInt(device.present),
@@ -462,7 +454,7 @@ class Fritzbox {
                   return device.temperature.value;
                 }
               })
-              .filter((device) => !isNaN(device));
+              .filter((value) => typeof value === 'number');
 
             let offs = formattedGroup.associated
               .map((device) => {
@@ -478,7 +470,7 @@ class Fritzbox {
                   return device.humidity.value;
                 }
               })
-              .filter((device) => !isNaN(device));
+              .filter((value) => typeof value === 'number');
 
             if (temps.length && offs.length) {
               formattedGroup.temperature = {
@@ -492,6 +484,16 @@ class Fritzbox {
                 value: Math.round(humids.reduce((p, c) => p + c, 0) / humids.length),
               };
             }
+          }
+
+          //light: on as long as one lamp of the group is on
+
+          if (types.includes('light')) {
+            formattedGroup.light = {
+              state: formattedGroup.associated.some((device) => device.light && device.light.state) ? 1 : 0,
+              brightness: false,
+              color: false,
+            };
           }
 
           //brightness
@@ -513,10 +515,6 @@ class Fritzbox {
             .filter((device) => !isNaN(device));
 
           if (levels.length && levelpercentages.length) {
-            if (!formattedGroup.light) {
-              formattedGroup.light = {};
-            }
-
             formattedGroup.light.brightness = {
               level: Math.round(levels.reduce((p, c) => p + c, 0) / levels.length),
               levelpercentage: Math.round(levelpercentages.reduce((p, c) => p + c, 0) / levelpercentages.length),
@@ -550,20 +548,12 @@ class Fritzbox {
             .filter((device) => !isNaN(device));
 
           if (hues.length && sats.length) {
-            if (!formattedGroup.light) {
-              formattedGroup.light = {};
-            }
-
             formattedGroup.light.color = {
               hue: hues.reduce((p, c) => p + c, 0) / hues.length,
               saturation: sats.reduce((p, c) => p + c, 0) / sats.length,
               temperature: null,
             };
           } else if (cTemps.length) {
-            if (!formattedGroup.light) {
-              formattedGroup.light = {};
-            }
-
             formattedGroup.light.color = {
               hue: null,
               saturation: null,
@@ -576,26 +566,26 @@ class Fritzbox {
       if (device.battery) {
         formattedGroup.battery = {
           value: parseInt(device.battery) || 0,
-          low: parseInt(device.batterylow) || 0,
+          low: flag(device.batterylow),
         };
       }
 
       if (device.alert) {
         formattedGroup.alert = {
-          state: parseInt(device.alert.state) || 0,
+          state: flag(device.alert.state),
         };
       }
 
       if (device.temperature) {
         formattedGroup.temperature = {
-          value: parseInt(device.temperature.celsius) / 10 || 0,
+          value: number(device.temperature.celsius, 10),
           offset: parseInt(device.temperature.offset) || 0,
         };
       }
 
       if (device.humidity) {
         formattedGroup.humidity = {
-          value: parseInt(device.humidity.rel_humidity) || 0,
+          value: number(device.humidity.rel_humidity),
         };
       }
 
@@ -609,7 +599,7 @@ class Fritzbox {
 
       if (device.switch) {
         formattedGroup.switch = {
-          state: parseInt(device.switch.state) || 0,
+          state: flag(device.switch.state),
         };
       }
 
@@ -624,13 +614,6 @@ class Fritzbox {
               bottom_left: device.button[2],
               top_left: device.button[3],
             };
-
-            /*formattedDevice.button = {
-              top_left: device.button.find((button) => button['$'] && button['$'].id === '5003') || false,
-              top_right: device.button.find((button) => button['$'] && button['$'].id === '5000') || false,
-              bottom_left: device.button.find((button) => button['$'] && button['$'].id === '5002') || false,
-              bottom_right: device.button.find((button) => button['$'] && button['$'].id === '5001') || false,
-            };*/
           } else {
             // 1 button with short/long support
 
@@ -638,11 +621,6 @@ class Fritzbox {
               short: device.button[0],
               long: device.button[1],
             };
-
-            /*formattedDevice.button = {
-              short: device.button.find((button) => button['$'] && button['$'].id === '5000') || false,
-              long: device.button.find((button) => button['$'] && button['$'].id === '5001') || false,
-            };*/
           }
         } else {
           // 1 button, only with short support
@@ -670,9 +648,9 @@ class Fritzbox {
 
       if (device.hkr) {
         formattedGroup.thermostat = {
-          current: convertTemp(device.hkr.tist) || 0,
-          target: convertTemp(device.hkr.tsoll) || 0,
-          windowOpen: parseInt(device.hkr.windowopenactiv) || 0,
+          current: convertTemp(device.hkr.tist),
+          target: convertTemp(device.hkr.tsoll),
+          windowOpen: flag(device.hkr.windowopenactiv),
         };
 
         if (formattedGroup.associated) {
@@ -687,17 +665,19 @@ class Fritzbox {
             .filter((temp) => !isNaN(temp));
 
           const sum = currentTemps.reduce((a, b) => a + b, 0);
-          const avg = sum / currentTemps.length || 0;
+          const avg = currentTemps.length ? sum / currentTemps.length : null;
 
           formattedGroup.thermostat.current = avg;
         }
       }
 
       if (device.simpleonoff && !device.switch) {
+        // without own values the ones of the members are kept
         formattedGroup.light = {
-          state: parseInt(device.simpleonoff.state) || 0,
           brightness: false,
           color: false,
+          ...formattedGroup.light,
+          state: flag(device.simpleonoff.state),
         };
 
         if (device.levelcontrol) {
@@ -709,8 +689,8 @@ class Fritzbox {
 
         if (device.colorcontrol) {
           formattedGroup.light.color = {
-            supported_modes: parseInt(device.colorcontrol['$'].supported_modes),
-            current_mode: parseInt(device.colorcontrol['$'].current_mode),
+            supported_modes: parseInt((device.colorcontrol['$'] || {}).supported_modes),
+            current_mode: parseInt((device.colorcontrol['$'] || {}).current_mode),
             hue: parseInt(device.colorcontrol.hue), // 0 - 359
             saturation: parseInt(device.colorcontrol.saturation), // 0 - 100 (if current_mode === 1)
             temperature: parseInt(device.colorcontrol.temperature), // 2700 - 6500 Kelvin
