@@ -160,4 +160,8 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 
 ## Rechtliches
 
-Lizenz: [MIT](../LICENSE). Alle Produkt- und Firmennamen sind Marken ihrer jeweiligen Inhaber. Das Plugin steht in keiner Verbindung zu FRITZ! (früher AVM) oder Apple.
+Dieses Plugin ist ein unabhängiges Hobbyprojekt und **kein offizielles Produkt von FRITZ! (früher AVM) oder Apple**. Beide Firmen sind nicht daran beteiligt und nicht dafür verantwortlich.
+
+FRITZ!, FRITZ!Box, AVM, Apple, HomeKit und alle anderen Produkt- und Firmennamen gehören ihren jeweiligen Inhabern. Sie werden hier nur verwendet, um zu beschreiben, womit das Plugin funktioniert.
+
+Du nutzt das Plugin auf eigene Gefahr und ohne Gewährleistung, siehe [Lizenz (MIT)](../LICENSE).

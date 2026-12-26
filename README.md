@@ -197,4 +197,8 @@ This is a community-maintained fork, offered **as is**. Bug reports are welcome 
 
 ## Disclaimer
 
-All product and company names are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.
+This plugin is an independent hobby project. It is **not an official product of FRITZ! (formerly AVM) or Apple**. Neither company is involved in it or responsible for it.
+
+FRITZ!, FRITZ!Box, AVM, Apple, HomeKit and all other product and company names belong to their respective owners. They are only used to describe what the plugin works with.
+
+You use the plugin at your own risk and without any warranty, see the [license](LICENSE).
