@@ -1036,10 +1036,11 @@ class Handler {
                 } else if (target !== null) {
                   const targetTemp = target === 'on' ? 28 : target;
                   active = this.api.hap.Characteristic.Active.ACTIVE;
+                  // a radiator control can not cool, it only waits until it has to heat again
                   currentState =
                     currentTemp < targetTemp
                       ? this.api.hap.Characteristic.CurrentHeaterCoolerState.HEATING
-                      : this.api.hap.Characteristic.CurrentHeaterCoolerState.COOLING;
+                      : this.api.hap.Characteristic.CurrentHeaterCoolerState.IDLE;
 
                   update('ValvePosition', Math.round(Math.min(Math.max((targetTemp - currentTemp) * 20, 0), 100)));
                   update('HeatingThresholdTemperature', targetTemp);
