@@ -137,7 +137,7 @@ exports.search = async (configured = [], find = findAddresses) => {
       const host = cleanHost(device.host);
       const box = await describe(host, device.port).catch(() => null);
       const entry = box || { host, port: device.port, name: device.name, model: '', version: '', offline: true };
-      return { ...entry, configured: { index: device.index, name: device.name } };
+      return { ...entry, configured: { index: device.index, name: device.name, master: device.master } };
     })
   );
 

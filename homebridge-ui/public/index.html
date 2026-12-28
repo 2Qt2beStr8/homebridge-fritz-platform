@@ -10,6 +10,9 @@
   #assistant .result { margin: 0 0 1rem; padding: 0; list-style: none; }
   #assistant .result li { margin-bottom: 0.35rem; }
   #assistant h6 { margin: 1.25rem 0 0.5rem; font-weight: 700; }
+  #assistant fieldset { margin: 0 0 1rem; }
+  #assistant .row-list { display: grid; gap: 0.6rem; margin: 0.5rem 0 1rem; }
+  #assistant .row-list small { display: block; }
   #assistant [hidden] { display: none !important; }
   body.dark-mode #assistant :is(.form-control, .form-select) { color: #eeeeee; background-color: #333333; border-color: #666666; }
   body.dark-mode #assistant .form-control::placeholder { color: #aaaaaa !important; }
@@ -25,15 +28,15 @@
   <p id="search-status" class="mt-3" role="status" aria-live="polite"></p>
   <div id="boxes" class="box-list" hidden></div>
 
-  <div id="manual" hidden>
-    <p class="mb-2" data-text="manualIntro"></p>
+  <details id="manual" class="mb-3" hidden>
+    <summary class="mb-2" data-text="manualIntro"></summary>
     <div class="fields">
       <label><span data-text="address"></span>
         <input id="address" class="form-control" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="192.168.178.1">
       </label>
     </div>
     <button type="button" id="use-address" class="btn btn-secondary mb-3" data-text="useAddress"></button>
-  </div>
+  </details>
 
   <div id="login" hidden>
     <h6 data-text="loginTitle"></h6>
@@ -67,6 +70,24 @@
     <button type="button" id="add" class="btn btn-primary" data-text="add"></button>
   </div>
   <p id="add-status" class="mt-3" role="status" aria-live="polite"></p>
+
+  <div id="devices" hidden>
+    <h6 data-text="devicesTitle"></h6>
+    <p class="mb-2" data-text="devicesIntro"></p>
+    <button type="button" id="load-devices" class="btn btn-primary" data-text="loadDevices"></button>
+    <p id="devices-status" class="mt-3" role="status" aria-live="polite"></p>
+    <div id="device-lists" hidden>
+      <strong data-text="smarthomeTitle"></strong>
+      <div id="smarthome-list" class="row-list"></div>
+      <details id="presence" class="mb-3">
+        <summary><strong data-text="presenceTitle"></strong></summary>
+        <p class="mt-2 mb-2" data-text="presenceIntro"></p>
+        <div id="presence-list" class="row-list"></div>
+      </details>
+      <button type="button" id="add-devices" class="btn btn-primary" data-text="addDevices"></button>
+    </div>
+    <p id="add-devices-status" class="mt-3" role="status" aria-live="polite"></p>
+  </div>
 </details>
 
 <script>
@@ -81,7 +102,7 @@
       foundOne: '1 device found. Tap it to continue.',
       foundMany: (n) => `${n} devices found. Tap one to continue.`,
       foundNone: 'No FRITZ!Box found. Enter its address below, you find it in the FRITZ!Box or in the network settings of your phone under "Router".',
-      manualIntro: 'Not in the list? Enter the address yourself:',
+      manualIntro: 'Not in the list? Enter the address yourself',
       address: 'Address',
       useAddress: 'Use this address',
       asking: 'Asking the FRITZ!Box…',
@@ -115,6 +136,25 @@
       showBox: 'Show the FRITZ!Box itself as a switch in Apple Home (switching it off restarts the FRITZ!Box)',
       add: 'Add',
       added: (name) => `"${name}" was added to the settings below. Now tap "Save" at the bottom and restart Homebridge.`,
+      devicesTitle: 'Add devices',
+      devicesIntro: 'Read the devices from the FRITZ!Box and choose which ones Apple Home should show. AINs and MAC addresses are filled in for you.',
+      loadDevices: 'Read devices',
+      loadingDevices: 'Reading the devices from the FRITZ!Box…',
+      devicesNew: (n) => (n === 0 ? 'All smart home devices are already in the settings.' : `Smart home devices that are not in the settings yet: ${n}`),
+      smarthomeTitle: 'Smart home',
+      smarthomeNone: 'No smart home devices found.',
+      smarthomeNoRight: 'The user is missing the right "Smart Home", so the devices can not be read.',
+      presenceTitle: 'Presence (phones and other network devices)',
+      presenceIntro: 'Choose phones here. Apple Home then shows if somebody is at home.',
+      presenceNone: 'No network devices found.',
+      presenceNoRight: 'The network devices can not be read. The user needs the right "FRITZ!Box Settings".',
+      deviceConfigured: 'Already in the settings',
+      online: 'connected',
+      offline: 'not connected',
+      types: { thermostat: 'Thermostat', outlet: 'Outlet with power meter', switch: 'Switch', lightbulb: 'Lamp', blind: 'Blind', button: 'Button', meter: 'Electricity meter', contact: 'Contact sensor', temperature: 'Temperature sensor' },
+      addDevices: 'Add selected devices',
+      chooseDevices: 'Choose at least one device first.',
+      devicesAdded: (n) => `${n === 1 ? '1 device was' : `${n} devices were`} added to the settings below. Now tap "Save" at the bottom and restart Homebridge.`,
       error: 'Error',
       address_: 'This address is not valid or not known in your network.',
       unreachable: 'Nothing answers at this address. Check the address and that Homebridge is in the same network.',
@@ -137,7 +177,7 @@
       foundOne: '1 Gerät gefunden. Tippe es an, um weiterzumachen.',
       foundMany: (n) => `${n} Geräte gefunden. Tippe eines an, um weiterzumachen.`,
       foundNone: 'Keine FRITZ!Box gefunden. Trage ihre Adresse unten ein. Du findest sie in der FRITZ!Box oder in den WLAN-Einstellungen deines Handys unter „Router“.',
-      manualIntro: 'Nicht dabei? Trage die Adresse selbst ein:',
+      manualIntro: 'Nicht dabei? Adresse selbst eintragen',
       address: 'Adresse',
       useAddress: 'Diese Adresse nehmen',
       asking: 'Die FRITZ!Box wird gefragt…',
@@ -171,6 +211,25 @@
       showBox: 'Die FRITZ!Box selbst als Schalter in Apple Home anzeigen (Ausschalten startet die FRITZ!Box neu)',
       add: 'Übernehmen',
       added: (name) => `„${name}“ steht jetzt unten in den Einstellungen. Tippe ganz unten auf „Speichern“ und starte Homebridge neu.`,
+      devicesTitle: 'Geräte hinzufügen',
+      devicesIntro: 'Lies die Geräte aus der FRITZ!Box aus und wähle, welche Apple Home zeigen soll. AINs und MAC-Adressen werden automatisch eingetragen.',
+      loadDevices: 'Geräte auslesen',
+      loadingDevices: 'Die Geräte werden aus der FRITZ!Box gelesen…',
+      devicesNew: (n) => (n === 0 ? 'Alle Smart-Home-Geräte sind schon eingetragen.' : `Noch nicht eingetragene Smart-Home-Geräte: ${n}`),
+      smarthomeTitle: 'Smart Home',
+      smarthomeNone: 'Keine Smart-Home-Geräte gefunden.',
+      smarthomeNoRight: 'Dem Benutzer fehlt das Recht „Smart Home“, deshalb können die Geräte nicht gelesen werden.',
+      presenceTitle: 'Anwesenheit (Handys und andere Netzwerkgeräte)',
+      presenceIntro: 'Wähle hier Handys aus. Apple Home zeigt dann, ob jemand zu Hause ist.',
+      presenceNone: 'Keine Netzwerkgeräte gefunden.',
+      presenceNoRight: 'Die Netzwerkgeräte können nicht gelesen werden. Der Benutzer braucht das Recht „FRITZ!Box Einstellungen“.',
+      deviceConfigured: 'Schon eingetragen',
+      online: 'verbunden',
+      offline: 'nicht verbunden',
+      types: { thermostat: 'Heizkörperregler', outlet: 'Steckdose mit Strommessung', switch: 'Schalter', lightbulb: 'Lampe', blind: 'Rollladen', button: 'Taster', meter: 'Stromzähler', contact: 'Kontaktsensor', temperature: 'Temperatursensor' },
+      addDevices: 'Ausgewählte übernehmen',
+      chooseDevices: 'Wähle zuerst mindestens ein Gerät aus.',
+      devicesAdded: (n) => `${n === 1 ? '1 Gerät steht' : `${n} Geräte stehen`} jetzt unten in den Einstellungen. Tippe ganz unten auf „Speichern“ und starte Homebridge neu.`,
       error: 'Fehler',
       address_: 'Diese Adresse ist ungültig oder in deinem Netzwerk nicht bekannt.',
       unreachable: 'Unter dieser Adresse antwortet nichts. Prüfe die Adresse und ob Homebridge im selben Netzwerk ist.',
@@ -232,7 +291,7 @@
     if (box === selected) states.unshift(text.stateSelected);
     if (box.offline) states.push(text.stateOffline);
     if (box.locked) states.push(text.stateLocked);
-    return states.join(', ');
+    return states.join(' · ');
   };
 
   const showBoxes = () => {
@@ -275,6 +334,49 @@
     showUserName();
   };
 
+  // Smart home devices and presence always belong to the main FRITZ!Box
+  const showDevices = () => {
+    $('devices').hidden = !(selected && selected.configured && selected.configured.master);
+    $('device-lists').hidden = true;
+    setStatus('devices-status');
+    setStatus('add-devices-status');
+  };
+
+  const showRows = (id, items, none, describe) => {
+    const rows = (items || []).map((item) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      const content = document.createElement('span');
+      const details = document.createElement('small');
+      label.className = 'option';
+      input.type = 'checkbox';
+      input.disabled = item.configured;
+      input.item = item;
+      details.textContent = [describe(item), item.configured && text.deviceConfigured].filter(Boolean).join(' · ');
+      content.append(item.name, details);
+      label.append(input, content);
+      return label;
+    });
+    $(id).replaceChildren(...(rows.length ? rows : [none]));
+  };
+
+  const chosen = (id) => [...$(id).querySelectorAll('input:checked')].map((input) => input.item);
+
+  const loadDevices = async () => {
+    const box = selected;
+    const { smarthome, presence } = await homebridge.request('/devices', {
+      settings: await homebridge.getPluginConfig(),
+      index: box.configured.index,
+    });
+    if (box !== selected) return;
+    showRows('smarthome-list', smarthome, smarthome ? text.smarthomeNone : text.smarthomeNoRight, (item) => text.types[item.type]);
+    showRows('presence-list', presence, presence ? text.presenceNone : text.presenceNoRight, (item) =>
+      [item.ip, item.online ? text.online : text.offline].filter(Boolean).join(' · ')
+    );
+    $('device-lists').hidden = false;
+    setStatus('devices-status', smarthome && smarthome.length ? text.devicesNew(smarthome.filter((item) => !item.configured).length) : '');
+  };
+
   const clearResult = () => {
     setStatus('check-status');
     setStatus('add-status');
@@ -287,6 +389,7 @@
     selected = box;
     clearResult();
     showBoxes();
+    showDevices();
     $('password').value = '';
     $('username').value = '';
     $('login').hidden = true;
@@ -338,6 +441,7 @@
       boxes = [];
       clearResult();
       showBoxes();
+      showDevices();
       ['login', 'check', 'manual'].forEach((id) => { $(id).hidden = true; });
       try {
         const settings = await homebridge.getPluginConfig();
@@ -347,6 +451,7 @@
         setStatus('search-status', count === 0 ? text.foundNone : count === 1 ? text.foundOne : text.foundMany(count));
       } finally {
         $('manual').hidden = false;
+        $('manual').open = boxes.length === 0;
         $('search').textContent = text.searchAgain;
       }
     })
@@ -407,12 +512,45 @@
         ...readLogin(),
       });
       await homebridge.updatePluginConfig(settings);
-      box.configured = { index: settings[0].devices.findIndex((device) => device.name === name), name };
+      const index = settings[0].devices.findIndex((device) => device && device.name === name);
+      box.configured = { index, name, master: settings[0].devices[index].master };
       showBoxes();
+      showDevices();
       ['login', 'check', 'add-box'].forEach((id) => { $(id).hidden = true; });
       setStatus('add-status', text.added(name));
     })
   );
+
+  $('load-devices').addEventListener('click', () => {
+    setStatus('add-devices-status');
+    run($('load-devices'), 'devices-status', text.loadingDevices, loadDevices);
+  });
+
+  $('add-devices').addEventListener('click', () => {
+    const smarthome = chosen('smarthome-list');
+    const presence = chosen('presence-list');
+    const count = smarthome.length + presence.length;
+    if (count === 0) {
+      setStatus('add-devices-status', text.chooseDevices, true);
+      return;
+    }
+    run($('add-devices'), 'add-devices-status', '', async () => {
+      const { settings } = await homebridge.request('/add-devices', {
+        settings: await homebridge.getPluginConfig(),
+        smarthome,
+        presence,
+      });
+      await homebridge.updatePluginConfig(settings);
+      // they can not be added twice
+      document.querySelectorAll('#device-lists input:checked').forEach((input) => {
+        input.checked = false;
+        input.disabled = true;
+        input.parentElement.querySelector('small').append(` · ${text.deviceConfigured}`);
+      });
+      setStatus('devices-status');
+      setStatus('add-devices-status', text.devicesAdded(count));
+    });
+  });
 
   homebridge.addEventListener('ready', async () => {
     try {

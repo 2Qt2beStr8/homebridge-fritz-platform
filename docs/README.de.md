@@ -61,7 +61,7 @@ Schalte unter **Heimnetz > Netzwerk > Netzwerkeinstellungen** *Zugriff für Anwe
 
 **3. FRITZ!Box eintragen**
 
-Öffne die Einstellungen des Plugins. Ab Version 6.6.0 steht oben der Assistent **FRITZ!Box einrichten**: Er sucht deine FRITZ!Box, prüft die Anmeldung und trägt sie ein. Findet er sie nicht, gib dort ihre Adresse ein.
+Öffne die Einstellungen des Plugins. Ab Version 6.6.0 steht oben der Assistent **FRITZ!Box einrichten**: Er sucht deine FRITZ!Box, prüft die Anmeldung und trägt sie ein. Danach kannst du dort auch Smart-Home-Geräte und Handys auswählen. Findet er sie nicht, gib dort ihre Adresse ein.
 
 Von Hand geht es auch. Lege dafür unter **Devices** deine FRITZ!Box an:
 
