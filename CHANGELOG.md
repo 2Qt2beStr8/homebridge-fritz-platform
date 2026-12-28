@@ -1,5 +1,14 @@
 # Changelog
 
+# v6.6.0-beta.1 - 2026-12-28 (test version)
+
+## New
+- Setup assistant at the top of the plugin settings, in English and German. It searches FRITZ!Boxes and FRITZ!Repeaters in the network, offers the FRITZ!Box users to choose from, tests the login and adds the device to the settings.
+- Connection test, also for devices that are already in the settings. It shows if the login works and which rights the FRITZ!Box user is missing.
+- If "Allow access for applications" is switched off in the FRITZ!Box, the assistant says so and tells where to switch it on.
+
+Existing settings are not changed. The normal form is still there below the assistant.
+
 # v6.5.1 - 2026-12-26
 
 The complete code and all guides were checked a third time. The plugin was started with every kind of accessory and every option, with more than 3000 configurations with wrong values and with more than 400 unusual answers of a simulated FRITZ!Box. Existing configurations keep working. Tested on a FRITZ!Box 7690 with Wi-Fi, outlet, thermostats, presence, temperature, humidity and status sensors. Everything else was only tested automatically.

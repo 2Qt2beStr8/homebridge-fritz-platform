@@ -1,0 +1,433 @@
+<style>
+  #assistant .box-list { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; }
+  #assistant .box { display: block; width: 100%; padding: 0.75rem 1rem; text-align: left; color: inherit; background: transparent; border: 1px solid rgba(128, 128, 128, 0.55); border-radius: 0.5rem; }
+  #assistant .box[aria-pressed='true'] { border-width: 3px; padding: calc(0.75rem - 2px) calc(1rem - 2px); }
+  #assistant .box small { display: block; }
+  #assistant .fields { display: grid; gap: 0.75rem; max-width: 28rem; margin-bottom: 1rem; }
+  #assistant label { display: block; margin: 0; }
+  #assistant .option { display: flex; gap: 0.5rem; align-items: flex-start; }
+  #assistant .option input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; }
+  #assistant .result { margin: 0 0 1rem; padding: 0; list-style: none; }
+  #assistant .result li { margin-bottom: 0.35rem; }
+  #assistant h6 { margin: 1.25rem 0 0.5rem; font-weight: 700; }
+  #assistant [hidden] { display: none !important; }
+  body.dark-mode #assistant :is(.form-control, .form-select) { color: #eeeeee; background-color: #333333; border-color: #666666; }
+  body.dark-mode #assistant .form-control::placeholder { color: #aaaaaa !important; }
+  body.dark-mode #assistant .form-select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23eeeeee' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+  body.dark-mode #assistant .text-danger { color: #ff9c9c !important; }
+</style>
+
+<details class="mb-3" id="assistant">
+  <summary><strong data-text="title"></strong></summary>
+
+  <p class="mt-3" data-text="intro"></p>
+  <button type="button" id="search" class="btn btn-primary" data-text="search"></button>
+  <p id="search-status" class="mt-3" role="status" aria-live="polite"></p>
+  <div id="boxes" class="box-list" hidden></div>
+
+  <div id="manual" hidden>
+    <p class="mb-2" data-text="manualIntro"></p>
+    <div class="fields">
+      <label><span data-text="address"></span>
+        <input id="address" class="form-control" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="192.168.178.1">
+      </label>
+    </div>
+    <button type="button" id="use-address" class="btn btn-secondary mb-3" data-text="useAddress"></button>
+  </div>
+
+  <div id="login" hidden>
+    <h6 data-text="loginTitle"></h6>
+    <p class="mb-2" data-text="loginIntro"></p>
+    <div class="fields">
+      <label id="user-choice"><span data-text="user"></span>
+        <select id="user-list" class="form-select"></select>
+      </label>
+      <label id="user-text"><span data-text="userName"></span>
+        <input id="username" class="form-control" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </label>
+      <label><span data-text="password"></span>
+        <input id="password" class="form-control" type="password" autocomplete="off">
+      </label>
+    </div>
+  </div>
+
+  <button type="button" id="check" class="btn btn-primary" data-text="check" hidden></button>
+  <p id="check-status" class="mt-3" role="status" aria-live="polite"></p>
+  <ul id="result" class="result" hidden></ul>
+
+  <div id="add-box" hidden>
+    <h6 data-text="addTitle"></h6>
+    <div class="fields">
+      <label><span data-text="name"></span>
+        <input id="name" class="form-control" type="text" autocomplete="off">
+      </label>
+      <label class="option"><input id="guest-wifi" type="checkbox"><span data-text="guestWifi"></span></label>
+      <label class="option"><input id="show-box" type="checkbox"><span data-text="showBox"></span></label>
+    </div>
+    <button type="button" id="add" class="btn btn-primary" data-text="add"></button>
+  </div>
+  <p id="add-status" class="mt-3" role="status" aria-live="polite"></p>
+</details>
+
+<script>
+(() => {
+  const TEXTS = {
+    en: {
+      title: 'Set up a FRITZ!Box',
+      intro: 'The assistant searches your FRITZ!Box, checks the login and adds it to the settings below. Existing entries stay as they are.',
+      search: 'Search FRITZ!Box',
+      searchAgain: 'Search again',
+      searching: 'Searching your network. This takes up to 10 seconds…',
+      foundOne: '1 device found. Tap it to continue.',
+      foundMany: (n) => `${n} devices found. Tap one to continue.`,
+      foundNone: 'No FRITZ!Box found. Enter its address below, you find it in the FRITZ!Box or in the network settings of your phone under "Router".',
+      manualIntro: 'Not in the list? Enter the address yourself:',
+      address: 'Address',
+      useAddress: 'Use this address',
+      asking: 'Asking the FRITZ!Box…',
+      stateSelected: 'Selected',
+      stateNew: 'New',
+      stateConfigured: (name) => `Already in the settings as "${name}"`,
+      stateOffline: 'does not answer at the moment',
+      stateLocked: 'Access for applications is switched off',
+      loginTitle: 'Login',
+      loginIntro: 'Use a FRITZ!Box user with the rights "FRITZ!Box Settings" and "Smart Home".',
+      user: 'FRITZ!Box user',
+      choose: 'Please choose…',
+      otherUser: 'Other user…',
+      userName: 'User name',
+      password: 'Password',
+      check: 'Test connection',
+      checking: 'Testing the connection…',
+      needLogin: 'Enter user and password first.',
+      connected: 'The connection works.',
+      incomplete: 'The login works, but the user has not all rights.',
+      ok: 'OK',
+      missing: 'Missing',
+      loginOk: 'Login',
+      settingsOk: 'Right "FRITZ!Box Settings"',
+      settingsMissing: 'Right "FRITZ!Box Settings". Without it the plugin can not control anything. Switch it on in the FRITZ!Box under System > FRITZ!Box Users.',
+      smarthomeOk: (n) => `Right "Smart Home" (${n === 1 ? '1 smart home device' : `${n} smart home devices`})`,
+      smarthomeMissing: 'Right "Smart Home". It is needed for FRITZ!DECT devices. Switch it on in the FRITZ!Box under System > FRITZ!Box Users.',
+      addTitle: 'Add to the settings',
+      name: 'Name',
+      guestWifi: 'Show the guest Wi-Fi as a switch in Apple Home',
+      showBox: 'Show the FRITZ!Box itself as a switch in Apple Home (switching it off restarts the FRITZ!Box)',
+      add: 'Add',
+      added: (name) => `"${name}" was added to the settings below. Now tap "Save" at the bottom and restart Homebridge.`,
+      error: 'Error',
+      address_: 'This address is not valid or not known in your network.',
+      unreachable: 'Nothing answers at this address. Check the address and that Homebridge is in the same network.',
+      locked: 'The FRITZ!Box was found, but access for applications is switched off. In the FRITZ!Box open Home Network > Network > Network Settings and switch on "Allow access for applications". Then search again.',
+      unknown: 'There is a device at this address, but it is no FRITZ!Box.',
+      login: 'The FRITZ!Box refused the login. Check user name and password.',
+      wait: (s) => `The FRITZ!Box blocks the login after wrong passwords. Try again in ${s} seconds.`,
+      rights: 'The FRITZ!Box user is not allowed to do this. Give the user the right "FRITZ!Box Settings".',
+      timeout: 'The FRITZ!Box did not answer in time. Try again.',
+      exists: 'This FRITZ!Box is already in the settings.',
+      settings: 'The settings contain a mistake, so nothing was changed. Please check them below or in the JSON configuration.',
+      failed: (detail) => `That did not work${detail ? `: ${detail}` : '.'}`,
+    },
+    de: {
+      title: 'FRITZ!Box einrichten',
+      intro: 'Der Assistent sucht deine FRITZ!Box, prüft die Anmeldung und trägt sie unten in die Einstellungen ein. Vorhandene Einträge bleiben, wie sie sind.',
+      search: 'FRITZ!Box suchen',
+      searchAgain: 'Noch einmal suchen',
+      searching: 'Dein Netzwerk wird durchsucht. Das dauert bis zu 10 Sekunden…',
+      foundOne: '1 Gerät gefunden. Tippe es an, um weiterzumachen.',
+      foundMany: (n) => `${n} Geräte gefunden. Tippe eines an, um weiterzumachen.`,
+      foundNone: 'Keine FRITZ!Box gefunden. Trage ihre Adresse unten ein. Du findest sie in der FRITZ!Box oder in den WLAN-Einstellungen deines Handys unter „Router“.',
+      manualIntro: 'Nicht dabei? Trage die Adresse selbst ein:',
+      address: 'Adresse',
+      useAddress: 'Diese Adresse nehmen',
+      asking: 'Die FRITZ!Box wird gefragt…',
+      stateSelected: 'Ausgewählt',
+      stateNew: 'Neu',
+      stateConfigured: (name) => `Schon eingetragen als „${name}“`,
+      stateOffline: 'antwortet gerade nicht',
+      stateLocked: 'Zugriff für Anwendungen ist ausgeschaltet',
+      loginTitle: 'Anmeldung',
+      loginIntro: 'Nimm einen FRITZ!Box-Benutzer mit den Rechten „FRITZ!Box Einstellungen“ und „Smart Home“.',
+      user: 'FRITZ!Box-Benutzer',
+      choose: 'Bitte auswählen…',
+      otherUser: 'Anderer Benutzer…',
+      userName: 'Benutzername',
+      password: 'Kennwort',
+      check: 'Verbindung testen',
+      checking: 'Die Verbindung wird getestet…',
+      needLogin: 'Trage zuerst Benutzer und Kennwort ein.',
+      connected: 'Die Verbindung klappt.',
+      incomplete: 'Die Anmeldung klappt, aber dem Benutzer fehlen Rechte.',
+      ok: 'OK',
+      missing: 'Fehlt',
+      loginOk: 'Anmeldung',
+      settingsOk: 'Recht „FRITZ!Box Einstellungen“',
+      settingsMissing: 'Recht „FRITZ!Box Einstellungen“. Ohne dieses Recht kann das Plugin nichts steuern. Schalte es in der FRITZ!Box unter System > FRITZ!Box-Benutzer ein.',
+      smarthomeOk: (n) => `Recht „Smart Home“ (${n === 1 ? '1 Smart-Home-Gerät' : `${n} Smart-Home-Geräte`})`,
+      smarthomeMissing: 'Recht „Smart Home“. Es wird für FRITZ!DECT-Geräte gebraucht. Schalte es in der FRITZ!Box unter System > FRITZ!Box-Benutzer ein.',
+      addTitle: 'In die Einstellungen übernehmen',
+      name: 'Name',
+      guestWifi: 'Gast-WLAN als Schalter in Apple Home anzeigen',
+      showBox: 'Die FRITZ!Box selbst als Schalter in Apple Home anzeigen (Ausschalten startet die FRITZ!Box neu)',
+      add: 'Übernehmen',
+      added: (name) => `„${name}“ steht jetzt unten in den Einstellungen. Tippe ganz unten auf „Speichern“ und starte Homebridge neu.`,
+      error: 'Fehler',
+      address_: 'Diese Adresse ist ungültig oder in deinem Netzwerk nicht bekannt.',
+      unreachable: 'Unter dieser Adresse antwortet nichts. Prüfe die Adresse und ob Homebridge im selben Netzwerk ist.',
+      locked: 'Die FRITZ!Box wurde gefunden, aber der Zugriff für Anwendungen ist ausgeschaltet. Öffne in der FRITZ!Box Heimnetz > Netzwerk > Netzwerkeinstellungen und schalte „Zugriff für Anwendungen zulassen“ ein. Suche danach noch einmal.',
+      unknown: 'Unter dieser Adresse gibt es ein Gerät, aber es ist keine FRITZ!Box.',
+      login: 'Die FRITZ!Box hat die Anmeldung abgelehnt. Prüfe Benutzername und Kennwort.',
+      wait: (s) => `Nach falschen Kennwörtern sperrt die FRITZ!Box die Anmeldung kurz. Versuche es in ${s} Sekunden noch einmal.`,
+      rights: 'Der FRITZ!Box-Benutzer darf das nicht. Gib ihm das Recht „FRITZ!Box Einstellungen“.',
+      timeout: 'Die FRITZ!Box hat nicht rechtzeitig geantwortet. Versuche es noch einmal.',
+      exists: 'Diese FRITZ!Box steht schon in den Einstellungen.',
+      settings: 'In den Einstellungen steckt ein Fehler, deshalb wurde nichts geändert. Prüfe sie unten oder in der JSON-Konfiguration.',
+      failed: (detail) => `Das hat nicht geklappt${detail ? `: ${detail}` : '.'}`,
+    },
+  };
+
+  const OTHER = '\u0000other';
+  const $ = (id) => document.getElementById(id);
+  let text = TEXTS.en;
+  let boxes = [];
+  let selected = null;
+  let selection = 0; // answers for a box that is not selected any more are ignored
+
+  const setStatus = (id, message = '', isError = false) => {
+    const element = $(id);
+    element.textContent = isError ? `${text.error}: ${message}` : message;
+    element.className = isError ? 'mt-3 text-danger' : 'mt-3';
+    element.style.fontWeight = isError ? '600' : '';
+  };
+
+  const explain = (error) => {
+    const { code, detail } = (error && error.error) || {};
+    const entry = text[code === 'address' ? 'address_' : code];
+    if (code && code !== 'failed' && entry) return typeof entry === 'function' ? entry(detail) : entry;
+    return text.failed(detail || (error && error.message));
+  };
+
+  // runs an action, the button can not be used twice meanwhile
+  const run = async (button, statusId, message, action) => {
+    button.disabled = true;
+    setStatus(statusId, message);
+    try {
+      await action();
+    } catch (error) {
+      setStatus(statusId, explain(error), true);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  const translate = (language) => {
+    text = String(language).startsWith('de') ? TEXTS.de : TEXTS.en;
+    document.querySelectorAll('[data-text]').forEach((element) => {
+      element.textContent = text[element.dataset.text];
+    });
+  };
+
+  const describeState = (box) => {
+    const states = [box.configured ? text.stateConfigured(box.configured.name) : text.stateNew];
+    if (box === selected) states.unshift(text.stateSelected);
+    if (box.offline) states.push(text.stateOffline);
+    if (box.locked) states.push(text.stateLocked);
+    return states.join(', ');
+  };
+
+  const showBoxes = () => {
+    $('boxes').replaceChildren(
+      ...boxes.map((box) => {
+        const button = document.createElement('button');
+        const title = document.createElement('strong');
+        const details = document.createElement('small');
+        const state = document.createElement('small');
+        button.type = 'button';
+        button.className = 'box';
+        button.setAttribute('aria-pressed', String(box === selected));
+        title.textContent = box.name || box.host;
+        details.textContent = [
+          box.model !== box.name && box.model,
+          box.host,
+          box.version && `FRITZ!OS ${box.version}`,
+        ].filter(Boolean).join(' · ');
+        state.textContent = describeState(box);
+        button.append(title, details, state);
+        button.addEventListener('click', () => select(box));
+        return button;
+      })
+    );
+    $('boxes').hidden = boxes.length === 0;
+  };
+
+  const showUserName = () => {
+    $('user-text').hidden = !$('user-choice').hidden && $('user-list').value !== OTHER;
+  };
+
+  const showUsers = ({ users = [], last = '' } = {}) => {
+    $('user-list').replaceChildren(
+      new Option(text.choose, ''),
+      ...users.map((name) => new Option(name, name)),
+      new Option(text.otherUser, OTHER)
+    );
+    $('user-list').value = users.length === 1 ? users[0] : users.includes(last) ? last : '';
+    $('user-choice').hidden = users.length === 0;
+    showUserName();
+  };
+
+  const clearResult = () => {
+    setStatus('check-status');
+    setStatus('add-status');
+    $('result').hidden = true;
+    $('add-box').hidden = true;
+  };
+
+  const select = async (box) => {
+    const current = ++selection;
+    selected = box;
+    clearResult();
+    showBoxes();
+    $('password').value = '';
+    $('username').value = '';
+    $('login').hidden = true;
+    $('check').hidden = Boolean(box.locked);
+
+    if (box.locked) {
+      setStatus('check-status', text.locked, true);
+      return;
+    }
+    if (box.configured) return; // tested with the login from the settings
+
+    const answer = await homebridge.request('/users', { host: box.host }).catch(() => ({}));
+    if (current !== selection) return;
+    showUsers(answer);
+    $('login').hidden = false;
+  };
+
+  const readLogin = () => {
+    const choice = $('user-choice').hidden ? OTHER : $('user-list').value;
+    return { username: choice === OTHER ? $('username').value.trim() : choice, password: $('password').value };
+  };
+
+  const showResult = ({ settings, smarthome, devices }) => {
+    const rows = [[true, text.loginOk], [settings, settings ? text.settingsOk : text.settingsMissing]];
+    if (smarthome !== null) rows.push([smarthome, smarthome ? text.smarthomeOk(devices) : text.smarthomeMissing]);
+    $('result').replaceChildren(
+      ...rows.map(([ok, label]) => {
+        const item = document.createElement('li');
+        const state = document.createElement('strong');
+        state.textContent = `${ok ? `✓ ${text.ok}` : `✗ ${text.missing}`}: `;
+        item.append(state, label);
+        return item;
+      })
+    );
+    $('result').hidden = false;
+    setStatus('check-status', rows.every(([ok]) => ok) ? text.connected : text.incomplete);
+  };
+
+  $('user-list').addEventListener('change', () => {
+    showUserName();
+    clearResult();
+  });
+  ['username', 'password'].forEach((id) => $(id).addEventListener('input', clearResult));
+
+  $('search').addEventListener('click', () =>
+    run($('search'), 'search-status', text.searching, async () => {
+      ++selection;
+      selected = null;
+      boxes = [];
+      clearResult();
+      showBoxes();
+      ['login', 'check', 'manual'].forEach((id) => { $(id).hidden = true; });
+      try {
+        const settings = await homebridge.getPluginConfig();
+        ({ boxes } = await homebridge.request('/search', { settings }));
+        showBoxes();
+        const count = boxes.length;
+        setStatus('search-status', count === 0 ? text.foundNone : count === 1 ? text.foundOne : text.foundMany(count));
+      } finally {
+        $('manual').hidden = false;
+        $('search').textContent = text.searchAgain;
+      }
+    })
+  );
+
+  $('use-address').addEventListener('click', () =>
+    run($('use-address'), 'search-status', text.asking, async () => {
+      const { box } = await homebridge.request('/describe', { host: $('address').value });
+      const known = boxes.find((entry) => entry.host === box.host || (box.id && entry.id === box.id));
+      if (!known) boxes.push(box);
+      setStatus('search-status');
+      select(known || box);
+    })
+  );
+
+  $('check').addEventListener('click', () => {
+    const box = selected;
+    const current = selection;
+    clearResult();
+    const login = readLogin();
+    if (!box.configured && (!login.username || !login.password)) {
+      setStatus('check-status', text.needLogin, true);
+      return;
+    }
+    run($('check'), 'check-status', text.checking, async () => {
+      let result;
+      try {
+        result = box.configured
+          ? await homebridge.request('/check-configured', {
+              settings: await homebridge.getPluginConfig(),
+              index: box.configured.index,
+            })
+          : await homebridge.request('/check', { host: box.host, port: box.port, ...login });
+      } catch (error) {
+        if (current === selection) throw error;
+        return;
+      }
+      if (current !== selection) return;
+      showResult(result);
+      if (!box.configured) {
+        $('name').value = box.name.replace(/FRITZ!\s*/gi, 'Fritz');
+        $('guest-wifi').checked = box.kind === 'box';
+        $('show-box').checked = false;
+        $('add-box').hidden = false;
+      }
+    });
+  });
+
+  $('add').addEventListener('click', () =>
+    run($('add'), 'add-status', '', async () => {
+      const box = selected;
+      const { settings, name } = await homebridge.request('/add', {
+        settings: await homebridge.getPluginConfig(),
+        box,
+        name: $('name').value,
+        guestWifi: $('guest-wifi').checked,
+        showBox: $('show-box').checked,
+        ...readLogin(),
+      });
+      await homebridge.updatePluginConfig(settings);
+      box.configured = { index: settings[0].devices.findIndex((device) => device.name === name), name };
+      showBoxes();
+      ['login', 'check', 'add-box'].forEach((id) => { $(id).hidden = true; });
+      setStatus('add-status', text.added(name));
+    })
+  );
+
+  homebridge.addEventListener('ready', async () => {
+    try {
+      translate(await homebridge.i18nCurrentLang());
+    } catch {
+      translate('en');
+    }
+    const blocks = await homebridge.getPluginConfig();
+    // A new installation has no settings yet. Without them Homebridge would not show the form below.
+    if (blocks.length === 0) {
+      await homebridge.updatePluginConfig([{ platform: 'FritzPlatform', name: 'FritzPlatform' }]);
+    }
+    const [settings = {}] = await homebridge.getPluginConfig();
+    $('assistant').open = !Array.isArray(settings.devices) || !settings.devices.some((device) => device && device.host);
+    homebridge.showSchemaForm();
+  });
+})();
+</script>

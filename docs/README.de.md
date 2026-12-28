@@ -45,7 +45,7 @@ Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige
 
 ## Installation Schritt für Schritt
 
-Die Oberfläche des Plugins ist auf Englisch. Die englischen Begriffe stehen deshalb hier immer dabei.
+Das Formular des Plugins ist auf Englisch. Die englischen Begriffe stehen deshalb hier immer dabei.
 
 **1. FRITZ!Box vorbereiten**
 
@@ -61,7 +61,9 @@ Schalte unter **Heimnetz > Netzwerk > Netzwerkeinstellungen** *Zugriff für Anwe
 
 **3. FRITZ!Box eintragen**
 
-Öffne die Einstellungen des Plugins und lege unter **Devices** deine FRITZ!Box an:
+Öffne die Einstellungen des Plugins. Ab Version 6.6.0 steht oben der Assistent **FRITZ!Box einrichten**: Er sucht deine FRITZ!Box, prüft die Anmeldung und trägt sie ein. Findet er sie nicht, gib dort ihre Adresse ein.
+
+Von Hand geht es auch. Lege dafür unter **Devices** deine FRITZ!Box an:
 
 | Feld | Was eintragen |
 | --- | --- |

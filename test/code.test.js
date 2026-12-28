@@ -18,7 +18,11 @@ function listJsFiles(dir) {
   });
 }
 
-const files = [path.join(root, 'index.js'), ...listJsFiles(path.join(root, 'src'))];
+const files = [
+  path.join(root, 'index.js'),
+  ...listJsFiles(path.join(root, 'src')),
+  ...listJsFiles(path.join(root, 'homebridge-ui')),
+];
 const rel = (file) => path.relative(root, file);
 
 // Name of the npm package behind a require() request, or null for relative paths and Node built-ins.
@@ -33,7 +37,7 @@ function requiredPackages() {
   const used = new Map();
   for (const file of files) {
     const code = fs.readFileSync(file, 'utf8');
-    for (const match of code.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+    for (const match of code.matchAll(/\b(?:require|import)\(\s*['"]([^'"]+)['"]\s*\)/g)) {
       const name = packageName(match[1]);
       if (name) used.set(name, [...(used.get(name) || []), rel(file)]);
     }

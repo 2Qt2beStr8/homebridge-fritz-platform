@@ -1,21 +1,6 @@
 'use strict';
 
-const { validPort } = require('../../utils/utils');
-
-// accepts "http://192.168.178.1/" as well, only the address is needed
-const cleanHost = (host) => {
-  const address = String(host || '')
-    .trim()
-    .replace(/^https?:\/\//i, '')
-    .replace(/\/.*$/, '');
-
-  try {
-    new URL(`http://${address}:80`);
-    return address;
-  } catch {
-    return '';
-  }
-};
+const { cleanHost, validPort } = require('../../utils/utils');
 
 const Config = (routerConfig, extrasConfig, optionsConfig) => {
   const validTypes = ['dsl', 'cable', 'repeater'];
