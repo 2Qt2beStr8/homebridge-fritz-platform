@@ -114,11 +114,12 @@ Any system capable of running [Homebridge](https://github.com/homebridge/homebri
 
 ### Switching from another version of this plugin
 
-Your existing configuration keeps working: the platform is still called `FritzPlatform`, so `config.json` stays as it is, and the accessories and history that Homebridge has stored are picked up again.
+Your existing configuration keeps working, and the accessories and history that Homebridge has stored are picked up again.
 
 1. Make a backup first (Homebridge UI → **Settings** → **Backup**).
 2. **Uninstall** the old package (`homebridge-fritz-platform` or `@minguyen68/homebridge-fritz-platform`). Do not keep two versions installed at the same time: Homebridge could not tell which one owns `FritzPlatform` and would remove the cached accessories.
 3. Install `@2qt2bestr8/homebridge-fritz-platform` (see below) and restart Homebridge.
+4. From version 7 on, the platform in the `config.json` is called `FritzBoxHome` instead of `FritzPlatform`. The old name still works. Open the plugin settings, tap **Switch now** and restart Homebridge completely, not only the child bridge. Your settings, rooms and automations stay.
 
 ### Installing this fork
 

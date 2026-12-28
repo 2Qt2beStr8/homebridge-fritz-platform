@@ -21,6 +21,14 @@
   body.dark-mode #assistant .text-danger { color: #ff9c9c !important; }
 </style>
 
+<div id="rename" class="mb-3" hidden>
+  <h5 data-text="renameTitle"></h5>
+  <p data-text="renameIntro"></p>
+  <p data-text="renameSafe"></p>
+  <button type="button" id="rename-now" class="btn btn-primary" data-text="renameNow"></button>
+  <p id="rename-status" class="mt-3" role="status" aria-live="polite"></p>
+</div>
+
 <details class="mb-3" id="assistant">
   <summary><strong data-text="title"></strong></summary>
 
@@ -95,6 +103,12 @@
 (() => {
   const TEXTS = {
     en: {
+      renameTitle: 'The plugin has a new name in the configuration',
+      renameIntro: 'It is now called "FritzBoxHome" instead of "FritzPlatform". Everything keeps working with the old name, but you can only change the settings here after the switch.',
+      renameSafe: 'Only the name is changed. All your settings and the devices in Apple Home stay. A backup of the configuration is made first.',
+      renameNow: 'Switch now',
+      renaming: 'Changing the name…',
+      renamed: 'Done. Now restart Homebridge completely (the restart button at the top right), not only the child bridge. After that you find all your settings here again.',
       title: 'Set up a FRITZ!Box',
       intro: 'The assistant searches your FRITZ!Box, checks the login and adds it to the settings below. Existing entries stay as they are.',
       search: 'Search FRITZ!Box',
@@ -170,6 +184,12 @@
       failed: (detail) => `That did not work${detail ? `: ${detail}` : '.'}`,
     },
     de: {
+      renameTitle: 'Das Plugin hat einen neuen Namen in der Konfiguration',
+      renameIntro: 'Es heißt jetzt „FritzBoxHome“ statt „FritzPlatform“. Mit dem alten Namen läuft alles weiter, aber die Einstellungen kannst du hier erst nach der Umstellung wieder ändern.',
+      renameSafe: 'Geändert wird nur der Name. Alle Einstellungen und die Geräte in Apple Home bleiben. Vorher wird eine Sicherung der Konfiguration angelegt.',
+      renameNow: 'Jetzt umstellen',
+      renaming: 'Der Name wird geändert…',
+      renamed: 'Fertig. Starte jetzt Homebridge komplett neu (Neustart-Knopf oben rechts), nicht nur die Child Bridge. Danach findest du hier wieder alle Einstellungen.',
       title: 'FRITZ!Box einrichten',
       intro: 'Der Assistent sucht deine FRITZ!Box, prüft die Anmeldung und trägt sie unten in die Einstellungen ein. Vorhandene Einträge bleiben, wie sie sind.',
       search: 'FRITZ!Box suchen',
@@ -606,6 +626,14 @@
     });
   });
 
+  $('rename-now').addEventListener('click', async () => {
+    await run($('rename-now'), 'rename-status', text.renaming, async () => {
+      await homebridge.request('/rename');
+      $('rename-now').hidden = true;
+      setStatus('rename-status', text.renamed);
+    });
+  });
+
   homebridge.addEventListener('ready', async () => {
     try {
       translate(await homebridge.i18nCurrentLang());
@@ -613,9 +641,17 @@
       translate('en');
     }
     const blocks = await homebridge.getPluginConfig();
+    const { oldName } = blocks.length === 0 ? await homebridge.request('/has-old-name').catch(() => ({})) : {};
+    if (oldName) {
+      // saving here would add a second, empty configuration
+      homebridge.disableSaveButton();
+      $('assistant').hidden = true;
+      $('rename').hidden = false;
+      return;
+    }
     // A new installation has no settings yet. Without them Homebridge would not show the form below.
     if (blocks.length === 0) {
-      await homebridge.updatePluginConfig([{ platform: 'FritzPlatform', name: 'FritzPlatform' }]);
+      await homebridge.updatePluginConfig([{ platform: 'FritzBoxHome', name: 'FritzBoxHome' }]);
     }
     const [settings = {}] = await homebridge.getPluginConfig();
     $('assistant').open = !Array.isArray(settings.devices) || !settings.devices.some((device) => device && device.host);

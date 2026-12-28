@@ -81,7 +81,7 @@ exports.generateConfig = (config) => {
   );
 
   return {
-    name: config.name || 'FritzPlatform',
+    name: config.name || 'FritzBoxHome',
     debug: config.debug || false,
     ...lists,
     callmonitor: section(config.callmonitor),

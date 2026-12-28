@@ -1,5 +1,5 @@
 {
-    "platform": "FritzPlatform",
+    "platform": "FritzBoxHome",
     "name": "FritzBox",
     "_bridge": {
         "username": "0E:AA:BB:CC:DD:EE",

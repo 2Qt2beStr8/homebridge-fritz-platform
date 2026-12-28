@@ -1,5 +1,5 @@
 {
-  "pluginAlias": "FritzPlatform",
+  "pluginAlias": "FritzBoxHome",
   "pluginType": "platform",
   "singular": true,
   "customUi": true,
@@ -10,7 +10,7 @@
       "name": {
         "title": "Name",
         "type": "string",
-        "default": "FritzPlatform",
+        "default": "FritzBoxHome",
         "description": "Name für das Log."
       },
       "debug": {
