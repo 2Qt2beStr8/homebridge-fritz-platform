@@ -7,6 +7,7 @@
   #assistant label { display: block; margin: 0; }
   #assistant .option { display: flex; gap: 0.5rem; align-items: flex-start; }
   #assistant .option input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; }
+  #assistant .configured-mark { flex: none; width: 1.15rem; text-align: center; font-weight: 700; }
   #assistant .result { margin: 0 0 1rem; padding: 0; list-style: none; }
   #assistant .result li { margin-bottom: 0.35rem; }
   #assistant h6 { margin: 1.25rem 0 0.5rem; font-weight: 700; }
@@ -342,6 +343,13 @@
     setStatus('add-devices-status');
   };
 
+  const createMark = () => {
+    const mark = document.createElement('span');
+    mark.className = 'configured-mark';
+    mark.textContent = '✓';
+    return mark;
+  };
+
   const showRows = (id, items, none, describe) => {
     const rows = (items || []).map((item) => {
       const label = document.createElement('label');
@@ -350,11 +358,10 @@
       const details = document.createElement('small');
       label.className = 'option';
       input.type = 'checkbox';
-      input.disabled = item.configured;
       input.item = item;
       details.textContent = [describe(item), item.configured && text.deviceConfigured].filter(Boolean).join(' · ');
       content.append(item.name, details);
-      label.append(input, content);
+      label.append(item.configured ? createMark() : input, content);
       return label;
     });
     $(id).replaceChildren(...(rows.length ? rows : [none]));
@@ -543,9 +550,8 @@
       await homebridge.updatePluginConfig(settings);
       // they can not be added twice
       document.querySelectorAll('#device-lists input:checked').forEach((input) => {
-        input.checked = false;
-        input.disabled = true;
         input.parentElement.querySelector('small').append(` · ${text.deviceConfigured}`);
+        input.replaceWith(createMark());
       });
       setStatus('devices-status');
       setStatus('add-devices-status', text.devicesAdded(count));

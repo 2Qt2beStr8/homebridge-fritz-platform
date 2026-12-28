@@ -97,7 +97,7 @@ exports.checkConnection = (options) => inTime(() => check(options));
  */
 exports.readDevices = (options) =>
   inTime(async () => {
-    const { fritzbox } = await connect(options);
+    const { box, fritzbox } = await connect(options);
     const optional = async (request) => {
       try {
         return await request();
@@ -116,5 +116,8 @@ exports.readDevices = (options) =>
     const hosts = await optional(() => fritzbox.getAllHostsV2());
     const smarthome = await optional(async () => (await fritzbox.getSmarthomeDevices()).devices);
 
-    return { smarthome, hosts };
+    // the FRITZ!Box itself is always there
+    const isBox = (host) => host.ip === box.host || /^fritz\.box$/i.test(host.name);
+
+    return { smarthome, hosts: hosts && hosts.filter((host) => !isBox(host)) };
   });

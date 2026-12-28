@@ -39,6 +39,9 @@ exports.startLoginBox = (settings = {}) =>
       hosts: [
         ['AA:BB:CC:00:00:01', '192.168.178.50', 1, 'iPhone-Anna'],
         ['AA:BB:CC:00:00:02', '', 0, 'Tablet'],
+        ['AA:BB:CC:00:00:04', '192.168.178.9', 1, 'Fernseher'],
+        ['AA:BB:CC:00:00:05', '', 0, 'Galaxy-S25'],
+        ['AA:BB:CC:00:00:06', '192.168.178.1', 1, 'fritz.box'],
       ],
       requests: [],
       ...settings,
