@@ -123,7 +123,7 @@ Your existing configuration keeps working: the platform is still called `FritzPl
 2. Go to **Plugins** → **Install Plugin**
 3. Search for `@2qt2bestr8/homebridge-fritz-platform`
 4. Click **Install**
-5. Configure the plugin: the assistant at the top of the settings (version 6.6.0 or newer) searches your FRITZ!Box and tests the login. You can also enter IP, username and password yourself
+5. Open the plugin settings and set up your FRITZ!Box with the [assistant](#setup-assistant)
 6. Restart Homebridge
 
 **Option 2: From npm**
@@ -135,11 +135,29 @@ sudo hb-service restart
 
 Installing from a local clone (for development or testing) is described in [docs/Development.md](docs/Development.md).
 
+## Setup assistant
+
+From version 6.6.0 on, the plugin settings start with **Set up a FRITZ!Box**. The assistant speaks English and German, depending on the language of the Homebridge UI.
+
+1. **Search FRITZ!Box** finds FRITZ!Boxes and FRITZ!Repeaters in your network. Tap your device. If nothing is found, enter the address yourself.
+2. Choose the FRITZ!Box user, enter the password and tap **Test connection**. The assistant shows if the login works and which rights are missing.
+3. **Add** writes the FRITZ!Box to the settings.
+4. **Read devices** lists your smart home devices and the devices in your network. Select radiator controls, outlets, lamps and so on, and phones for presence. AINs and MAC addresses are filled in for you.
+5. Tap **Save** at the bottom and restart Homebridge.
+
+<p align="center">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/assistant.png" alt="Setup assistant with the connection test and the list of devices" width="380">
+</p>
+
+Existing entries are never changed, and devices that are already in the settings are marked. The normal form with all options is still there below the assistant. Groups from the FRITZ!Box have to be added there.
+
+The search needs Homebridge in the same network as the FRITZ!Box. In Docker without host networking it may find nothing, then enter the address yourself.
+
 ## Quick start
 
 1. In the FRITZ!Box open **Home Network → Network** and enable *Allow access for applications* and *Transmit status information via UPnP* ([details](docs/Installation.md)).
 2. Create a FRITZ!Box user for Homebridge (**System → FRITZ!Box Users**) with the rights described in [docs/Installation.md](docs/Installation.md).
-3. Install the plugin and add a platform to your `config.json` (or use the plugin settings in Homebridge UI). A starting point for a FRITZ!Box 7690: [example/example-config-7690.json](example/example-config-7690.json). Replace user name, password, device names and AINs with your own.
+3. Install the plugin and use the [setup assistant](#setup-assistant) in the plugin settings. If you prefer to edit `config.json` yourself, a starting point for a FRITZ!Box 7690 is [example/example-config-7690.json](example/example-config-7690.json). Replace user name, password, device names and AINs with your own.
 4. Restart Homebridge and check the log.
 
 The example file is a template, not a tested configuration for your network.

@@ -29,4 +29,4 @@ Create a separate user under **System > FRITZ!Box Users** and give it these righ
 - Access to NAS contents
 - VPN
 
-Enter the name and password of this user in the plugin settings.
+Enter the name and password of this user in the plugin settings. The [setup assistant](../README.md#setup-assistant) tests the login and shows which rights are missing.
