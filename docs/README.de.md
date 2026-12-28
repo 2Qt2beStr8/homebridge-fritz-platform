@@ -121,7 +121,7 @@ Du nutzt schon `homebridge-fritz-platform` oder `@minguyen68/homebridge-fritz-pl
 1. Mache eine Sicherung (Homebridge-Oberfläche, **Settings > Backup**).
 2. **Deinstalliere** das alte Plugin. Es dürfen nie zwei Versionen gleichzeitig installiert sein, sonst entfernt Homebridge die gespeicherten Geräte.
 3. Installiere `@2qt2bestr8/homebridge-fritz-platform` und starte Homebridge neu.
-4. Ab Version 7 heißt die Plattform in der `config.json` `FritzBoxHome` statt `FritzPlatform`. Der alte Name funktioniert weiter. Öffne die Einstellungen des Plugins, tippe auf **Jetzt umstellen** und starte Homebridge komplett neu, nicht nur die Child Bridge. Einstellungen, Räume und Automationen bleiben erhalten.
+4. Ab Version 7 heißt die Plattform in der `config.json` `FritzBoxHome` statt `FritzPlatform`. Der alte Name funktioniert weiter. Öffne die Einstellungen des Plugins, tippe auf **Jetzt umstellen** und starte Homebridge zusammen mit der Oberfläche neu (in Docker den ganzen Container). Einstellungen, Räume und Automationen bleiben erhalten.
 
 ## Wichtige Einstellungen kurz erklärt
 

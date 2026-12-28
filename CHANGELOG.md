@@ -1,5 +1,11 @@
 # Changelog
 
+# v7.0.0-beta.2 - 2026-12-28 (test version)
+
+## Bug Fixes
+- "Switch now" was not shown after the update, because the user interface of Homebridge remembers the old name for up to a day. It is now shown at once.
+- After the switch, Homebridge has to be restarted together with its user interface (in Docker the whole container). Until then the settings page says so and nothing can be saved, so no second configuration is created by mistake.
+
 # v7.0.0-beta.1 - 2026-12-28 (test version)
 
 ## New Name in the Configuration
