@@ -9,10 +9,10 @@ const logger = require('../src/utils/logger');
 const { describe, listUsers } = require('../src/setup/box');
 const { checkConnection, readDevices } = require('../src/setup/check');
 const { addDevices, compareDevices } = require('../src/setup/devices');
-const { toSetupError } = require('../src/setup/errors');
+const { SetupError, toSetupError } = require('../src/setup/errors');
 const { search } = require('../src/setup/search');
 const { addBox, getLogin, listConfigured } = require('../src/setup/settings');
-const { hasNewName, hasOldName, readJson, renameInConfig } = require('../src/utils/platform-name');
+const { canRename, hasNewName, hasOldName, readJson, renameInConfig } = require('../src/utils/platform-name');
 const germanForm = require('../i18n/config.schema.de.json');
 
 const silent = () => {};
@@ -21,11 +21,17 @@ logger.configure({ info: silent, warn: silent, error: silent }, {});
 const routes = {
   '/names': (payload, server) => {
     const config = readJson(server.homebridgeConfigPath);
-    return { oldName: hasOldName(config), newName: hasNewName(config) };
+    return {
+      oldName: hasOldName(config),
+      newName: hasNewName(config),
+      ready: canRename(config, server.homebridgeStoragePath),
+    };
   },
-  '/rename': (payload, server) => ({
-    renamed: renameInConfig(server.homebridgeConfigPath, server.homebridgeStoragePath),
-  }),
+  '/rename': (payload, server) => {
+    const { homebridgeConfigPath, homebridgeStoragePath } = server;
+    if (!canRename(readJson(homebridgeConfigPath), homebridgeStoragePath)) throw new SetupError('restartFirst');
+    return { renamed: renameInConfig(homebridgeConfigPath, homebridgeStoragePath) };
+  },
   '/search': async ({ settings }) => ({ boxes: await search(listConfigured(settings)) }),
   '/describe': async ({ host }) => ({ box: await describe(host) }),
   '/users': ({ host }) => listUsers(host),

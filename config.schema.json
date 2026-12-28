@@ -1204,7 +1204,7 @@
             "properties": {
               "active": {
                 "title": "Active",
-                "description": "If enabled, a switch/characteristic will be exposed to Apple Home to toggle between dns from internet provider and own dns server.",
+                "description": "If enabled, a switch/characteristic will be exposed to Apple Home to toggle between dns from internet provider and own dns server. Note: every time it is switched, on or off, DNS over TLS (encrypted name resolution) is also turned off on the FRITZ!Box. Do not use it if you need DNS over TLS.",
                 "type": "boolean"
               },
               "preferredDns": {
