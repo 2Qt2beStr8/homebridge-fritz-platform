@@ -16,6 +16,21 @@ exports.validPort = (port, fallback) => {
   return typeof port !== 'boolean' && Number.isInteger(number) && number > 0 && number < 65536 ? number : fallback;
 };
 
+// accepts "http://192.168.178.1/" as well, only the address is needed
+exports.cleanHost = (host) => {
+  const address = String(host || '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '');
+
+  try {
+    new URL(`http://${address}:80`);
+    return address;
+  } catch {
+    return '';
+  }
+};
+
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const section = (value) => (isObject(value) ? value : {});
 const positive = (value, fallback) => (Number(value) > 0 ? Number(value) : fallback);

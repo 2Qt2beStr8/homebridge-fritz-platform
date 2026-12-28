@@ -177,7 +177,7 @@ const sendFollowingRedirects = async (urlString, options) => {
  * Executes an HTTP request.
  *
  * options: method, headers, body, searchParams (object), username/password (digest authentication),
- *          sendImmediately (disables digest handling), https.rejectUnauthorized, timeout (ms)
+ *          sendImmediately (disables digest handling), https.rejectUnauthorized, timeout (ms), retries
  *
  * Resolves with { statusCode, statusMessage, headers, body, url } for 2xx/3xx answers.
  * Rejects for HTTP errors with an error that carries `response` and for network errors with `isNetworkError`.
@@ -204,7 +204,7 @@ exports.httpRequest = async (uri, options = {}) => {
   };
 
   const useDigest = !options.sendImmediately && options.username && options.password;
-  const retryable = method === 'GET';
+  const retries = method === 'GET' ? (options.retries ?? MAX_RETRIES) : 0;
 
   let attempt = 0;
 
@@ -232,7 +232,7 @@ exports.httpRequest = async (uri, options = {}) => {
       }
 
       if (res.statusCode >= 400) {
-        if (retryable && attempt < MAX_RETRIES && RETRY_STATUS_CODES.has(res.statusCode)) {
+        if (attempt < retries && RETRY_STATUS_CODES.has(res.statusCode)) {
           attempt++;
           await sleep(1000 * 2 ** (attempt - 1));
           continue;
@@ -245,7 +245,7 @@ exports.httpRequest = async (uri, options = {}) => {
 
       return res;
     } catch (err) {
-      if (retryable && err.isNetworkError && attempt < MAX_RETRIES && RETRY_ERROR_CODES.has(err.code)) {
+      if (err.isNetworkError && attempt < retries && RETRY_ERROR_CODES.has(err.code)) {
         attempt++;
         await sleep(1000 * 2 ** (attempt - 1));
         continue;

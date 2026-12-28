@@ -123,7 +123,7 @@ Your existing configuration keeps working: the platform is still called `FritzPl
 2. Go to **Plugins** → **Install Plugin**
 3. Search for `@2qt2bestr8/homebridge-fritz-platform`
 4. Click **Install**
-5. Configure the plugin with your FritzBox IP, username, and password
+5. Configure the plugin: the assistant at the top of the settings (version 6.6.0 or newer) searches your FRITZ!Box and tests the login. You can also enter IP, username and password yourself
 6. Restart Homebridge
 
 **Option 2: From npm**

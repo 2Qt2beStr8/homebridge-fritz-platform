@@ -1,0 +1,49 @@
+'use strict';
+
+/*
+ * Server part of the plugin settings. Homebridge starts it as an own process while the settings are open.
+ * It never writes to the log what the page sends, because this contains the password.
+ */
+
+const logger = require('../src/utils/logger');
+const { describe, listUsers } = require('../src/setup/box');
+const { checkConnection } = require('../src/setup/check');
+const { toSetupError } = require('../src/setup/errors');
+const { search } = require('../src/setup/search');
+const { addBox, getLogin, listConfigured } = require('../src/setup/settings');
+
+const silent = () => {};
+logger.configure({ info: silent, warn: silent, error: silent }, {});
+
+const routes = {
+  '/search': async ({ settings }) => ({ boxes: await search(listConfigured(settings)) }),
+  '/describe': async ({ host }) => ({ box: await describe(host) }),
+  '/users': ({ host }) => listUsers(host),
+  '/check': ({ host, port, username, password }) => checkConnection({ host, port, username, password, ssl: true }),
+  '/check-configured': ({ settings, index }) => checkConnection(getLogin(settings, index)),
+  '/add': ({ settings, ...entry }) => addBox(settings, entry),
+};
+
+// This library can only be loaded with import()
+import('@homebridge/plugin-ui-utils').then(({ HomebridgePluginUiServer, RequestError }) => {
+  class SettingsServer extends HomebridgePluginUiServer {
+    constructor() {
+      super();
+
+      Object.entries(routes).forEach(([path, handler]) =>
+        this.onRequest(path, async (payload) => {
+          try {
+            return await handler(payload || {});
+          } catch (err) {
+            const { code, detail } = toSetupError(err);
+            throw new RequestError(detail || code, { code, detail });
+          }
+        })
+      );
+
+      this.ready();
+    }
+  }
+
+  new SettingsServer();
+});
