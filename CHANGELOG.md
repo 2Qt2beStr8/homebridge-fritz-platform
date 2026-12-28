@@ -1,25 +1,16 @@
 # Changelog
 
-# v7.0.0-beta.3 - 2026-12-28 (test version)
+# v7.0.0 - 2026-12-28
 
-## Other Changes
-- Homebridge shows the plugin as "FritzBox Home". The npm package is still called `@2qt2bestr8/homebridge-fritz-platform`.
+## New Name
+- The plugin is now called "FritzBox Home", and the platform in the `config.json` is called `FritzBoxHome` instead of `FritzPlatform`. So it can be told apart from the original plugin. The npm package keeps its name.
 
-# v7.0.0-beta.2 - 2026-12-28 (test version)
+## What You Have to Do
+- Nothing at first: configurations with the old name keep working after the update.
+- To change the settings, open them and tap "Switch now". Only the name is changed, after a backup of the configuration. Then restart Homebridge together with its user interface (in Docker the whole container).
+- Rooms, names and automations in Apple Home stay, because the stored accessories get the new name, too.
 
-## Bug Fixes
-- "Switch now" was not shown after the update, because the user interface of Homebridge remembers the old name for up to a day. It is now shown at once.
-- After the switch, Homebridge has to be restarted together with its user interface (in Docker the whole container). Until then the settings page says so and nothing can be saved, so no second configuration is created by mistake.
-
-# v7.0.0-beta.1 - 2026-12-28 (test version)
-
-## New Name in the Configuration
-- The platform is now called `FritzBoxHome`, so that it does not have the same name as in the original plugin any more. Homebridge asks forks for a name of their own.
-- Existing configurations with `FritzPlatform` keep working after the update.
-- To change the settings again, open them and tap "Switch now". Only the name is changed, a backup of the configuration is made first. Then restart Homebridge completely, not only the child bridge.
-- The accessories that Homebridge has stored get the new name, too. So rooms, names and automations in Apple Home stay.
-
-The npm package is still called `@2qt2bestr8/homebridge-fritz-platform`.
+Please make a backup of Homebridge before the switch.
 
 # v6.7.0 - 2026-12-28
 
