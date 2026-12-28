@@ -1,27 +1,17 @@
 # Changelog
 
-# v6.6.0-beta.3 - 2026-12-28 (test version)
-
-## Other Changes
-- Setup assistant: devices that are already in the settings show a check mark instead of a checkbox.
-- Setup assistant: the list for presence starts with the devices from the settings and with phones. The FRITZ!Box itself is no longer in the list.
-
-# v6.6.0-beta.2 - 2026-12-28 (test version)
-
-## New
-- Setup assistant: reads the smart home devices from the FRITZ!Box and adds the selected ones with AIN, type and options.
-- Setup assistant: phones and other network devices can be selected for presence, the MAC address is filled in.
-- Devices that are already in the settings are marked and can not be added twice.
-
-## Other Changes
-- The field for the address is folded up if a FRITZ!Box was found.
-
-# v6.6.0-beta.1 - 2026-12-28 (test version)
+# v6.6.0 - 2026-12-28
 
 ## New
 - Setup assistant at the top of the plugin settings, in English and German. It searches FRITZ!Boxes and FRITZ!Repeaters in the network, offers the FRITZ!Box users to choose from, tests the login and adds the device to the settings.
+- The assistant reads the smart home devices from the FRITZ!Box and adds the selected ones with AIN, type and options.
+- Phones and other network devices can be selected for presence, the MAC address is filled in.
 - Connection test, also for devices that are already in the settings. It shows if the login works and which rights the FRITZ!Box user is missing.
 - If "Allow access for applications" is switched off in the FRITZ!Box, the assistant says so and tells where to switch it on.
+
+## Other Changes
+- The guides explain the assistant.
+- New icon.
 
 Existing settings are not changed. The normal form is still there below the assistant.
 
