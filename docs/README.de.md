@@ -12,6 +12,11 @@ Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) st
     <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/overview.de.png" alt="Übersicht: Das Plugin verbindet die FRITZ!Box und FRITZ!-Geräte mit Apple Home" width="900">
 </p>
 
+<p align="center">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/apple-home.png" alt="Beispiel aus Apple Home: Thermostate, Steckdose, WLAN-Schalter und Anwesenheit" width="700"><br>
+    <em>Beispiel aus Apple Home, Namen geändert</em>
+</p>
+
 > Das Plugin ist eine gepflegte Weiterentwicklung (Fork) des ursprünglichen Plugins von [@SeydX](https://github.com/SeydX/homebridge-fritz-platform), das nicht mehr weiterentwickelt wird. Es baut außerdem auf dem Fork von [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform) auf. Vielen Dank an beide!
 
 **Inhalt:** [Funktionen](#das-kann-das-plugin) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Umstieg](#umstieg-von-einer-anderen-version) · [Einstellungen](#wichtige-einstellungen-kurz-erklärt) · [Hilfe](#hilfe-bei-problemen)

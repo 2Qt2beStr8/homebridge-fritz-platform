@@ -20,6 +20,11 @@
     <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/overview.png" alt="Overview: the plugin connects the FRITZ!Box and AVM devices with Apple Home" width="900">
 </p>
 
+<p align="center">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/apple-home.png" alt="Example from Apple Home: thermostats, outlet, Wi-Fi switches and presence" width="700"><br>
+    <em>Example from Apple Home (German, names changed)</em>
+</p>
+
 ## What the plugin can do
 
 This plugin allows almost full control of **AVM** hardware like:

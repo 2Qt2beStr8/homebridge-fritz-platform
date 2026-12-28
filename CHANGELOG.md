@@ -1,9 +1,12 @@
 # Changelog
 
-# v6.6.1-beta.1 - 2026-12-28 (test version)
+# v6.6.1 - 2026-12-28
 
 ## Bug Fixes
 - Thermostats: if the room was warm enough, Apple Home showed "cooling". A radiator control can not cool, so it now reports "idle".
+
+## Other Changes
+- The guides show an example from Apple Home.
 
 # v6.6.0 - 2026-12-28
 
