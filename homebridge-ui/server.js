@@ -12,14 +12,17 @@ const { addDevices, compareDevices } = require('../src/setup/devices');
 const { toSetupError } = require('../src/setup/errors');
 const { search } = require('../src/setup/search');
 const { addBox, getLogin, listConfigured } = require('../src/setup/settings');
-const { hasOldName, readJson, renameInConfig } = require('../src/utils/platform-name');
+const { hasNewName, hasOldName, readJson, renameInConfig } = require('../src/utils/platform-name');
 const germanForm = require('../i18n/config.schema.de.json');
 
 const silent = () => {};
 logger.configure({ info: silent, warn: silent, error: silent }, {});
 
 const routes = {
-  '/has-old-name': (payload, server) => ({ oldName: hasOldName(readJson(server.homebridgeConfigPath)) }),
+  '/names': (payload, server) => {
+    const config = readJson(server.homebridgeConfigPath);
+    return { oldName: hasOldName(config), newName: hasNewName(config) };
+  },
   '/rename': (payload, server) => ({
     renamed: renameInConfig(server.homebridgeConfigPath, server.homebridgeStoragePath),
   }),

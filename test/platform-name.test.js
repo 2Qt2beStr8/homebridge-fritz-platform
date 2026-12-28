@@ -6,7 +6,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { hasOldName, moveAccessories, renameInConfig, watchPlatformName } = require('../src/utils/platform-name');
+const {
+  hasNewName,
+  hasOldName,
+  moveAccessories,
+  renameInConfig,
+  watchPlatformName,
+} = require('../src/utils/platform-name');
 
 const setup = (t, platforms, caches) => {
   const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'fritz-name-'));
@@ -57,6 +63,8 @@ test('the old name is only reported without the new one', () => {
   assert.strictEqual(names('FritzBoxHome', 'FritzPlatform'), false);
   assert.strictEqual(names(), false);
   assert.strictEqual(hasOldName({}), false);
+  assert.strictEqual(hasNewName({ platforms: [{ platform: 'FritzPlatform' }] }), false);
+  assert.strictEqual(hasNewName({ platforms: [{ platform: 'FritzBoxHome' }] }), true);
   assert.strictEqual(hasOldName({ platforms: [null, 'x'] }), false);
 });
 

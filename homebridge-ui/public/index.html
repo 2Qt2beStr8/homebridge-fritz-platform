@@ -29,6 +29,11 @@
   <p id="rename-status" class="mt-3" role="status" aria-live="polite"></p>
 </div>
 
+<div id="restart" class="mb-3" hidden>
+  <h5 data-text="restartTitle"></h5>
+  <p data-text="restartIntro"></p>
+</div>
+
 <details class="mb-3" id="assistant">
   <summary><strong data-text="title"></strong></summary>
 
@@ -104,11 +109,13 @@
   const TEXTS = {
     en: {
       renameTitle: 'The plugin has a new name in the configuration',
-      renameIntro: 'It is now called "FritzBoxHome" instead of "FritzPlatform". Everything keeps working with the old name, but you can only change the settings here after the switch.',
+      renameIntro: 'It is now called "FritzBoxHome" instead of "FritzPlatform". Everything keeps working with the old name, but the settings here can only be changed after the switch.',
       renameSafe: 'Only the name is changed. All your settings and the devices in Apple Home stay. A backup of the configuration is made first.',
       renameNow: 'Switch now',
       renaming: 'Changing the name…',
-      renamed: 'Done. Now restart Homebridge completely (the restart button at the top right), not only the child bridge. After that you find all your settings here again.',
+      renamed: 'Done. Now close this window and restart Homebridge together with its user interface: in Docker the whole container, otherwise the whole device or the Homebridge service. The child bridge alone is not enough. After that you find all your settings here again.',
+      restartTitle: 'Please restart Homebridge first',
+      restartIntro: 'The name was already changed, but the user interface of Homebridge still knows the old one. Restart Homebridge together with its user interface: in Docker the whole container, otherwise the whole device or the Homebridge service. Your settings are still there.',
       title: 'Set up a FRITZ!Box',
       intro: 'The assistant searches your FRITZ!Box, checks the login and adds it to the settings below. Existing entries stay as they are.',
       search: 'Search FRITZ!Box',
@@ -189,7 +196,9 @@
       renameSafe: 'Geändert wird nur der Name. Alle Einstellungen und die Geräte in Apple Home bleiben. Vorher wird eine Sicherung der Konfiguration angelegt.',
       renameNow: 'Jetzt umstellen',
       renaming: 'Der Name wird geändert…',
-      renamed: 'Fertig. Starte jetzt Homebridge komplett neu (Neustart-Knopf oben rechts), nicht nur die Child Bridge. Danach findest du hier wieder alle Einstellungen.',
+      renamed: 'Fertig. Schließe jetzt dieses Fenster und starte Homebridge zusammen mit der Oberfläche neu: in Docker den ganzen Container, sonst das ganze Gerät oder den Homebridge-Dienst. Die Child Bridge allein reicht nicht. Danach findest du hier wieder alle Einstellungen.',
+      restartTitle: 'Bitte starte zuerst Homebridge neu',
+      restartIntro: 'Der Name wurde schon geändert, aber die Oberfläche von Homebridge kennt noch den alten. Starte Homebridge zusammen mit der Oberfläche neu: in Docker den ganzen Container, sonst das ganze Gerät oder den Homebridge-Dienst. Deine Einstellungen sind noch da.',
       title: 'FRITZ!Box einrichten',
       intro: 'Der Assistent sucht deine FRITZ!Box, prüft die Anmeldung und trägt sie unten in die Einstellungen ein. Vorhandene Einträge bleiben, wie sie sind.',
       search: 'FRITZ!Box suchen',
@@ -641,12 +650,14 @@
       translate('en');
     }
     const blocks = await homebridge.getPluginConfig();
-    const { oldName } = blocks.length === 0 ? await homebridge.request('/has-old-name').catch(() => ({})) : {};
-    if (oldName) {
-      // saving here would add a second, empty configuration
+    // The user interface of Homebridge remembers the platform name of a plugin for a day. So "blocks" can still belong to
+    // the old name after an update, or be empty although the settings are there.
+    const { oldName, newName } = await homebridge.request('/names').catch(() => ({}));
+    if (oldName || (newName && blocks.length === 0)) {
+      // saving here would add a second configuration
       homebridge.disableSaveButton();
       $('assistant').hidden = true;
-      $('rename').hidden = false;
+      $(oldName ? 'rename' : 'restart').hidden = false;
       return;
     }
     // A new installation has no settings yet. Without them Homebridge would not show the form below.

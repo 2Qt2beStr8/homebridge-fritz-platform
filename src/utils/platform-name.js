@@ -107,15 +107,20 @@ const watchPlatformName = (api) => {
   api.on('shutdown', () => move({ onlyMainBridge: true }));
 };
 
+const namesIn = (config) =>
+  platformsOf(config)
+    .filter(isOurs)
+    .map((block) => toPlatformName(block.platform));
+
 /**
  * Is there a configuration with the old name, and none with the new one?
  */
 const hasOldName = (config) => {
-  const names = platformsOf(config)
-    .filter(isOurs)
-    .map((block) => toPlatformName(block.platform));
+  const names = namesIn(config);
   return names.length === 1 && names[0] === OLD_PLATFORM_NAME;
 };
+
+const hasNewName = (config) => namesIn(config).includes(PLATFORM_NAME);
 
 /**
  * Changes the name in the config.json. The former file is stored with the backups of Homebridge first.
@@ -143,6 +148,7 @@ module.exports = {
   moveAccessories,
   watchPlatformName,
   hasOldName,
+  hasNewName,
   renameInConfig,
   readJson,
 };
