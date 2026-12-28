@@ -45,7 +45,7 @@ Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige
 
 ## Installation Schritt für Schritt
 
-Das Formular des Plugins ist auf Englisch. Die englischen Begriffe stehen deshalb hier immer dabei.
+Der Assistent in den Einstellungen ist auf Deutsch, das Formular darunter auf Englisch. Die englischen Begriffe stehen deshalb hier immer dabei.
 
 **1. FRITZ!Box vorbereiten**
 
@@ -61,9 +61,25 @@ Schalte unter **Heimnetz > Netzwerk > Netzwerkeinstellungen** *Zugriff für Anwe
 
 **3. FRITZ!Box eintragen**
 
-Öffne die Einstellungen des Plugins. Ab Version 6.6.0 steht oben der Assistent **FRITZ!Box einrichten**: Er sucht deine FRITZ!Box, prüft die Anmeldung und trägt sie ein. Danach kannst du dort auch Smart-Home-Geräte und Handys auswählen. Findet er sie nicht, gib dort ihre Adresse ein.
+Öffne die Einstellungen des Plugins. Ab Version 6.6.0 steht oben der Assistent **FRITZ!Box einrichten**:
 
-Von Hand geht es auch. Lege dafür unter **Devices** deine FRITZ!Box an:
+1. **FRITZ!Box suchen** findet FRITZ!Boxen und FRITZ!Repeater in deinem Netzwerk. Tippe dein Gerät an. Wird nichts gefunden, trage die Adresse selbst ein.
+2. Wähle den Benutzer aus Schritt 1, gib das Kennwort ein und tippe auf **Verbindung testen**. Der Assistent zeigt, ob die Anmeldung klappt und welche Rechte fehlen.
+3. **Übernehmen** trägt die FRITZ!Box in die Einstellungen ein.
+4. **Geräte auslesen** zeigt deine Smart-Home-Geräte und die Geräte im Netzwerk. Wähle Heizkörperregler, Steckdosen, Lampen und so weiter aus, für die Anwesenheit die Handys. AINs und MAC-Adressen werden automatisch eingetragen.
+
+<p align="center">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/assistant.de.png" alt="Der Assistent mit Verbindungstest und Geräteliste" width="380">
+</p>
+
+Vorhandene Einträge werden nie geändert, und schon eingetragene Geräte sind markiert. Gruppen aus der FRITZ!Box legst du unten im Formular an.
+
+Die Suche klappt nur, wenn Homebridge im selben Netzwerk ist. In Docker ohne Host-Netzwerk findet sie eventuell nichts, dann trägst du die Adresse selbst ein.
+
+<details>
+<summary>FRITZ!Box ohne Assistent eintragen</summary>
+
+Lege unter **Devices** deine FRITZ!Box an:
 
 | Feld | Was eintragen |
 | --- | --- |
@@ -75,9 +91,11 @@ Von Hand geht es auch. Lege dafür unter **Devices** deine FRITZ!Box an:
 | Master Device | einschalten, wenn es deine Haupt-FRITZ!Box ist |
 | Connection | Art des Anschlusses: DSL, Cable (Kabel) oder Repeater |
 
+</details>
+
 **4. Speichern und Homebridge neu starten**
 
-Danach erscheinen die Geräte in Apple Home. Weitere Geräte wie Steckdosen, Heizkörper oder Smartphones fügst du genauso in den passenden Abschnitten hinzu.
+Danach erscheinen die Geräte in Apple Home. Weitere Geräte fügst du später genauso mit dem Assistenten oder unten im Formular hinzu.
 
 <details>
 <summary>Lieber von Hand? Installation über npm und config.json</summary>
@@ -103,15 +121,15 @@ Du nutzt schon `homebridge-fritz-platform` oder `@minguyen68/homebridge-fritz-pl
 
 **Anwesenheit (Presence)**
 
-Trage den Namen und die IP- oder MAC-Adresse des Smartphones ein. Wichtig ist **Delay on NO detection**: So viele Sekunden wartet das Plugin, bevor es jemanden als abwesend meldet. Für Smartphones ist **180** ein guter Wert, weil sie das WLAN zum Stromsparen kurz verlassen.
+Am einfachsten wählst du das Smartphone im Assistenten aus. Im Formular trägst du den Namen und die IP- oder MAC-Adresse ein. Wichtig ist **Delay on NO detection**: So viele Sekunden wartet das Plugin, bevor es jemanden als abwesend meldet. Für Smartphones ist **180** ein guter Wert, weil sie das WLAN zum Stromsparen kurz verlassen. Der Assistent trägt ihn gleich mit ein.
 
 **Smart-Home-Geräte (Smart Home)**
 
-Hier brauchst du die **AIN** des Geräts. Du findest sie in der FRITZ!Box unter **Smart Home**, in den Einstellungen des jeweiligen Geräts.
+Der Assistent trägt Typ und AIN selbst ein. Im Formular brauchst du die **AIN** des Geräts. Du findest sie in der FRITZ!Box unter **Smart Home**, in den Einstellungen des jeweiligen Geräts.
 
 **Stromzähler (FRITZ!Smart Energy 250)**
 
-Lege unter **Smart Home** ein Gerät mit dem Typ **Electricity Meter** an. An die AIN kommt `-1` für den Strombezug oder `-2` für die Einspeisung. Wer beides sehen möchte, legt zwei Geräte an.
+Der Assistent zeigt den Zähler in der Geräteliste an. Im Formular legst du unter **Smart Home** ein Gerät mit dem Typ **Electricity Meter** an. An die AIN kommt `-1` für den Strombezug oder `-2` für die Einspeisung. Wer beides sehen möchte, legt zwei Geräte an.
 
 Apple Home kennt keine Stromzähler. Dort siehst du die Leistung deshalb als Helligkeitssensor, 350 lx bedeuten 350 Watt. Die Eve-App zeigt die richtigen Werte in Watt und kWh, auch mit Verlauf.
 
@@ -147,8 +165,9 @@ Nur auf Englisch gibt es:
 
 | Problem | Was du prüfen kannst |
 | --- | --- |
-| Die Anmeldung schlägt fehl | Stimmen Benutzername und Passwort? Hat der Benutzer die [nötigen Rechte](de/Installation.md)? |
+| Die Anmeldung schlägt fehl | Stimmen Benutzername und Passwort? Hat der Benutzer die [nötigen Rechte](de/Installation.md)? Der Assistent zeigt es dir mit **Verbindung testen**. |
 | Keine Verbindung zur FRITZ!Box | Stimmen IP-Adresse und Port (49000)? Ist *Zugriff für Anwendungen zulassen* eingeschaltet? |
+| Der Assistent findet die FRITZ!Box nicht | Ist Homebridge im selben Netzwerk? Trage die Adresse selbst ein, meistens `192.168.178.1`. |
 | Geräte sind nach dem Umstieg verschwunden | Ist das alte Plugin noch installiert? Es darf nur eine Version vorhanden sein. |
 | Warnung wegen der Node-Version | Unterstützt werden Node.js 20.15.1 oder neuer, 22, 24 und 26. |
 | Etwas anderes | Klappe in den Plugin-Einstellungen **Log** auf, schalte **Debug Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |

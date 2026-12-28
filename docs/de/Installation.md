@@ -29,4 +29,4 @@ Lege unter **System > FRITZ!Box-Benutzer** einen eigenen Benutzer an und gib ihm
 - Zugang zu NAS-Inhalten
 - VPN
 
-Name und Passwort dieses Benutzers trägst du danach in den Einstellungen des Plugins ein.
+Name und Passwort dieses Benutzers trägst du danach in den Einstellungen des Plugins ein. Der [Assistent](../README.de.md#installation-schritt-für-schritt) prüft die Anmeldung und zeigt, welche Rechte fehlen.
