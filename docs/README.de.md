@@ -21,7 +21,7 @@ Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) st
 
 > Das Plugin ist eine gepflegte Weiterentwicklung (Fork) des ursprünglichen Plugins von [@SeydX](https://github.com/SeydX/homebridge-fritz-platform), das nicht mehr weiterentwickelt wird. Es baut außerdem auf dem Fork von [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform) auf. Vielen Dank an beide!
 
-**Inhalt:** [Funktionen](#das-kann-das-plugin) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Umstieg](#umstieg-von-einer-anderen-version) · [Einstellungen](#wichtige-einstellungen-kurz-erklärt) · [Hilfe](#hilfe-bei-problemen)
+**Inhalt:** [Funktionen](#das-kann-das-plugin) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Update von Version 6](#update-von-version-6) · [Umstieg](#umstieg-von-einer-anderen-version) · [Einstellungen](#wichtige-einstellungen-kurz-erklärt) · [Hilfe](#hilfe-bei-problemen)
 
 ## Das kann das Plugin
 
@@ -116,14 +116,25 @@ Als Vorlage für die `config.json` dient die [Beispielkonfiguration für eine FR
 
 </details>
 
+## Update von Version 6
+
+Ab Version 7 heißt die Plattform in der `config.json` `FritzBoxHome` statt `FritzPlatform`. Mit dem alten Namen läuft alles weiter, aber die Einstellungsseite kannst du erst nach der Umstellung wieder benutzen:
+
+1. Mache eine Sicherung (Homebridge-Oberfläche, **Einstellungen > Backup**).
+2. Aktualisiere das Plugin und **starte Homebridge neu**.
+3. Öffne die Einstellungen des Plugins und tippe auf **Jetzt umstellen**. Geändert wird nur der Name.
+4. Starte Homebridge zusammen mit der Oberfläche neu (in Docker den ganzen Container).
+
+Einstellungen, Räume und Automationen bleiben erhalten.
+
 ## Umstieg von einer anderen Version
 
 Du nutzt schon `homebridge-fritz-platform` oder `@minguyen68/homebridge-fritz-platform`? Deine Konfiguration und deine Geräte in Apple Home bleiben erhalten.
 
-1. Mache eine Sicherung (Homebridge-Oberfläche, **Settings > Backup**).
+1. Mache eine Sicherung (Homebridge-Oberfläche, **Einstellungen > Backup**).
 2. **Deinstalliere** das alte Plugin. Es dürfen nie zwei Versionen gleichzeitig installiert sein, sonst entfernt Homebridge die gespeicherten Geräte.
 3. Installiere `@2qt2bestr8/homebridge-fritz-platform` und starte Homebridge neu.
-4. Ab Version 7 heißt die Plattform in der `config.json` `FritzBoxHome` statt `FritzPlatform`. Der alte Name funktioniert weiter. Starte Homebridge nach dem Update zuerst neu. Öffne dann die Einstellungen des Plugins, tippe auf **Jetzt umstellen** und starte Homebridge zusammen mit der Oberfläche neu (in Docker den ganzen Container). Einstellungen, Räume und Automationen bleiben erhalten.
+4. Öffne die Einstellungen des Plugins, tippe auf **Jetzt umstellen** und starte Homebridge zusammen mit der Oberfläche neu (in Docker den ganzen Container). Warum das nötig ist, steht [weiter oben](#update-von-version-6).
 
 ## Wichtige Einstellungen kurz erklärt
 
@@ -177,6 +188,8 @@ Nur auf Englisch gibt es:
 | Keine Verbindung zur FRITZ!Box | Stimmen IP-Adresse und Port (49000)? Ist *Zugriff für Anwendungen zulassen* eingeschaltet? |
 | Der Assistent findet die FRITZ!Box nicht | Ist Homebridge im selben Netzwerk? Trage die Adresse selbst ein, meistens `192.168.178.1`. |
 | Geräte sind nach dem Umstieg verschwunden | Ist das alte Plugin noch installiert? Es darf nur eine Version vorhanden sein. |
+| Die Einstellungen zeigen nur „Jetzt umstellen“ oder bitten um einen Neustart | Seit Version 7 hat die Plattform einen neuen Namen, siehe [Update von Version 6](#update-von-version-6). |
+| DNS over TLS ist ausgeschaltet | Der Schalter „DNS-Server“ schaltet es auf der FRITZ!Box bei jedem Schalten aus. |
 | Warnung wegen der Node-Version | Unterstützt werden Node.js 20.15.1 oder neuer, 22, 24 und 26. |
 | Etwas anderes | Klappe in den Plugin-Einstellungen **Log** auf, schalte **Debug-Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |
 
