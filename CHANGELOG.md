@@ -5,14 +5,16 @@
 ## New
 - The complete settings page is in German if Homebridge is set to German. This also works if the language of Homebridge is "Auto" and the browser is German. All other languages get the English page.
 
-## Bug Fixes
-- Outlets and electricity meters: if the FRITZ!Box does not know the power, energy or voltage for a moment, the last value is kept. Before, it became 0.
-- Host: a user name or other additions in the address (`user@192.168.178.1`, `192.168.178.1/?x`) are ignored.
-
 ## Other Changes
 - The German guide uses the German names of the settings.
 
 Existing settings are not changed.
+
+# v6.6.2 - 2026-12-28
+
+## Bug Fixes
+- Outlets and electricity meters: if the FRITZ!Box does not know the power, energy or voltage for a moment, the last value is kept. Before, it became 0.
+- Host: a user name or other additions in the address (`user@192.168.178.1`, `192.168.178.1/?x`) are ignored.
 
 # v6.6.1 - 2026-12-28
 
