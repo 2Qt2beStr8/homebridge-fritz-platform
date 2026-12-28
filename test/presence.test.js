@@ -105,3 +105,25 @@ test('presence: a device that only answers a ping stays detected', { skip }, asy
     ping.promise.probe = realProbe;
   }
 });
+
+test('presence: an empty list of the FRITZ!Box does not make everybody leave', { skip }, async () => {
+  const phone = user('Phone', { address: 'AA:BB:CC:DD:EE:01' });
+  const anyone = user('Anyone', {});
+  let hosts = [{ mac: 'AA:BB:CC:DD:EE:01', ip: '192.168.178.20', active: true }];
+  const handler = createHandler([phone, anyone], { getAllHostsV2: async () => [...hosts] });
+  const states = () => [phone.characteristic.value, anyone.characteristic.value];
+
+  await pollTwice(handler);
+  await pollTwice(handler);
+  assert.deepStrictEqual(states(), [1, 1], 'at home');
+
+  hosts = [];
+  await pollTwice(handler);
+  await pollTwice(handler);
+  assert.deepStrictEqual(states(), [1, 1], 'the last state is kept');
+
+  hosts = [{ mac: 'AA:BB:CC:DD:EE:01', ip: '192.168.178.20', active: false }];
+  await pollTwice(handler);
+  await pollTwice(handler);
+  assert.deepStrictEqual(states(), [0, 0], 'really gone');
+});

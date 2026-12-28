@@ -218,6 +218,8 @@ class Handler {
     try {
       this.hosts = await this.fritzbox.getAllHostsV2();
 
+      // The list also contains devices that are not connected and the FRITZ!Box itself. So an empty list does not mean that
+      // everybody left, but that the FRITZ!Box is not ready (for example after a restart). The last state is kept on purpose.
       if (this.hosts.length) {
         const userAccessories = this.accessories.filter(
           (accessory) =>
