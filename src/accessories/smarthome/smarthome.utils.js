@@ -31,7 +31,7 @@ exports.readMeter = (devices, ain) => {
 
   return {
     online: meter.online,
-    power: Math.max(0, direction * meter.powermeter.power), // W
+    power: meter.powermeter.power === null ? null : Math.max(0, direction * meter.powermeter.power), // W
     energy: meter.powermeter.energy, // kWh
     battery: meter.battery || (find(base) || {}).battery || false,
   };

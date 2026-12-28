@@ -21,7 +21,8 @@ exports.cleanHost = (host) => {
   const address = String(host || '')
     .trim()
     .replace(/^https?:\/\//i, '')
-    .replace(/\/.*$/, '');
+    .replace(/[/?#].*$/, '')
+    .replace(/^.*@/, '');
 
   try {
     new URL(`http://${address}:80`);

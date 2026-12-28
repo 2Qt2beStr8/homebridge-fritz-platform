@@ -30,6 +30,7 @@ test('electricity meter: consumption and feed-in', () => {
   assert.strictEqual(read(-200, '152820000000-2').power, 200);
   assert.strictEqual(read(-200, '152820000000-2').energy, 653.065);
   assert.strictEqual(read(350, '152820000000').power, 350, 'without suffix: consumption');
+  assert.strictEqual(read(null, '152820000000-2').power, null, 'unknown is not 0');
   assert.strictEqual(read(350, '999'), null);
   assert.strictEqual(readMeter([{ ain: '1', online: 1, powermeter: false }], '1'), null);
 });

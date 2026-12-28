@@ -148,7 +148,8 @@ test(
             '10000 1',
             16,
             'Outlet',
-            `<switch><state>1</state></switch>${powermeter}${temperature(200)}`
+            `<switch><state>1</state></switch>${state.unknownPower ? '<powermeter><power></power></powermeter>' : powermeter}` +
+              temperature(200)
           ),
           element(
             'device',
@@ -455,8 +456,12 @@ test(
       await expect('Mixed', 'TemperatureSensor', 'CurrentTemperature', 20);
       await expect('Mixed simple', 'Switch', 'On', true);
       await expect('Mixed simple', 'Lightbulb', 'On', true);
+      state.unknownPower = true;
       state.lamp = 0;
       await expect('Mixed simple', 'Lightbulb', 'On', false);
+      await expect('Outlet', 'Outlet', 'CurrentConsumption', 46); // the last value, not 0
+      await expect('Outlet', 'Outlet', 'TotalConsumption', 1.5);
+      state.unknownPower = false;
       state.lamp = 1;
     });
 
