@@ -68,6 +68,8 @@ test('the host may be entered like a web address', { skip }, () => {
   const host = (value) => Config({ host: value }, {}, {}).host;
   assert.strictEqual(host('192.168.178.1'), '192.168.178.1');
   assert.strictEqual(host(' http://fritz.box/ '), 'fritz.box');
+  assert.strictEqual(host('http://user:pass@192.168.178.1/?x#y'), '192.168.178.1');
+  assert.strictEqual(host('fritz.box?x'), 'fritz.box');
   assert.strictEqual(host(undefined), '');
 });
 

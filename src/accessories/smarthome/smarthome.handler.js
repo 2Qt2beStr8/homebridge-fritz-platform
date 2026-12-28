@@ -327,9 +327,14 @@ class Handler {
 
                 if (accessory.context.config.energy) {
                   if (device.powermeter) {
-                    let currentPower = device.powermeter.power || 0;
-                    let totalPower = device.powermeter.energy || 0;
-                    let voltage = device.powermeter.voltage || 0;
+                    // a value the FRITZ!Box does not know (null) keeps the last one
+                    const last = (name) =>
+                      accessory
+                        .getService(this.api.hap.Service.Outlet)
+                        .getCharacteristic(this.api.hap.Characteristic[name]).value || 0;
+                    const currentPower = device.powermeter.power ?? last('CurrentConsumption');
+                    const totalPower = device.powermeter.energy ?? last('TotalConsumption');
+                    const voltage = device.powermeter.voltage ?? last('Volts');
                     let ampere = voltage ? Math.round((currentPower / voltage + Number.EPSILON) * 100) / 100 : 0;
 
                     accessory
@@ -574,9 +579,14 @@ class Handler {
 
                 if (accessory.context.config.energy) {
                   if (device.powermeter) {
-                    let currentPower = device.powermeter.power || 0;
-                    let totalPower = device.powermeter.energy || 0;
-                    let voltage = device.powermeter.voltage || 0;
+                    // a value the FRITZ!Box does not know (null) keeps the last one
+                    const last = (name) =>
+                      accessory
+                        .getService(this.api.hap.Service.Outlet)
+                        .getCharacteristic(this.api.hap.Characteristic[name]).value || 0;
+                    const currentPower = device.powermeter.power ?? last('CurrentConsumption');
+                    const totalPower = device.powermeter.energy ?? last('TotalConsumption');
+                    const voltage = device.powermeter.voltage ?? last('Volts');
                     let ampere = voltage ? Math.round((currentPower / voltage + Number.EPSILON) * 100) / 100 : 0;
 
                     accessory
@@ -969,14 +979,21 @@ class Handler {
         }
 
         const service = accessory.getService(Service.PowerMeter);
-        service.getCharacteristic(Characteristic.CurrentConsumption).updateValue(meter.power);
-        service.getCharacteristic(Characteristic.TotalConsumption).updateValue(meter.energy);
 
-        // HomeKit allows 0.0001 to 100000 lx
-        accessory
-          .getService(Service.LightSensor)
-          .getCharacteristic(Characteristic.CurrentAmbientLightLevel)
-          .updateValue(Math.min(Math.max(meter.power, 0.0001), 100000));
+        // a value the FRITZ!Box does not know (null) keeps the last one
+        if (meter.energy !== null) {
+          service.getCharacteristic(Characteristic.TotalConsumption).updateValue(meter.energy);
+        }
+
+        if (meter.power !== null) {
+          service.getCharacteristic(Characteristic.CurrentConsumption).updateValue(meter.power);
+
+          // HomeKit allows 0.0001 to 100000 lx
+          accessory
+            .getService(Service.LightSensor)
+            .getCharacteristic(Characteristic.CurrentAmbientLightLevel)
+            .updateValue(Math.min(Math.max(meter.power, 0.0001), 100000));
+        }
 
         if (accessory.context.config.battery && meter.battery) {
           const battery = accessory.getService(Service.Battery);

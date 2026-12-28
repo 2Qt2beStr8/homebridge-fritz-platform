@@ -274,9 +274,9 @@ class Fritzbox {
 
       if (device.powermeter) {
         formattedDevice.powermeter = {
-          voltage: parseInt(device.powermeter.voltage) / 1000 || 0, // >> voltage   = 0.001V = 1V
-          power: parseInt(device.powermeter.power) / 1000 || 0, // >> power     = 0.001W = 1W
-          energy: parseInt(device.powermeter.energy) / 1000 || 0, // >> energy    = 1.00Wh = 0.001 kWh
+          voltage: number(device.powermeter.voltage, 1000), // >> voltage   = 0.001V = 1V
+          power: number(device.powermeter.power, 1000), // >> power     = 0.001W = 1W
+          energy: number(device.powermeter.energy, 1000), // >> energy    = 1.00Wh = 0.001 kWh
         };
       }
 
@@ -591,9 +591,9 @@ class Fritzbox {
 
       if (device.powermeter) {
         formattedGroup.powermeter = {
-          voltage: parseInt(device.powermeter.voltage) / 1000 || 0, // >> voltage   = 0.001V = 1V
-          power: parseInt(device.powermeter.power) / 1000 || 0, // >> power     = 0.001W = 1W
-          energy: parseInt(device.powermeter.energy) / 1000 || 0, // >> energy    = 1.00Wh = 0.001 kWh
+          voltage: number(device.powermeter.voltage, 1000), // >> voltage   = 0.001V = 1V
+          power: number(device.powermeter.power, 1000), // >> power     = 0.001W = 1W
+          energy: number(device.powermeter.energy, 1000), // >> energy    = 1.00Wh = 0.001 kWh
         };
       }
 

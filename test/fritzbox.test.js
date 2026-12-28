@@ -129,7 +129,8 @@ test('unknown values stay unknown and one strange device does not stop the other
     '<devicelist><device><name>without an address</name></device>' +
     `<device ${id('empty')}><present>1</present><name>Empty</name><temperature><celsius></celsius></temperature>` +
     '<humidity><rel_humidity></rel_humidity></humidity><hkr><tist></tist><tsoll></tsoll></hkr>' +
-    '<alert><state></state></alert><simpleonoff><state></state></simpleonoff><colorcontrol></colorcontrol></device>' +
+    '<alert><state></state></alert><simpleonoff><state></state></simpleonoff><colorcontrol></colorcontrol>' +
+    '<powermeter><power></power><energy>0</energy></powermeter></device>' +
     `<device ${id('zero')}><present>1</present><name>Zero</name><temperature><celsius>0</celsius></temperature>` +
     '<hkr><tist>16</tist><tsoll>253</tsoll></hkr></device>' +
     `<group ${id('both')}><present>1</present><name>Both</name><hkr><tist></tist><tsoll>42</tsoll></hkr>` +
@@ -142,6 +143,7 @@ test('unknown values stay unknown and one strange device does not stop the other
   );
   assert.strictEqual(devices[0].temperature.value, null);
   assert.strictEqual(devices[0].humidity.value, null);
+  assert.deepStrictEqual(devices[0].powermeter, { voltage: null, power: null, energy: 0 });
   assert.deepStrictEqual(devices[0].thermostat, { current: null, target: null, windowOpen: 0 });
   assert.strictEqual(devices[1].temperature.value, 0, '0 °C is a real value');
   assert.deepStrictEqual(devices[1].thermostat, { current: 8, target: 'off', windowOpen: 0 });
