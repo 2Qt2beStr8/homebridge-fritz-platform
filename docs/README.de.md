@@ -1,8 +1,10 @@
 <p align="center">
-    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="homebridge-fritz-platform" height="160">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="FritzBox Home" height="160">
 </p>
 
-# homebridge-fritz-platform
+# FritzBox Home
+
+Homebridge-Plugin für die FRITZ!Box, npm-Paket `@2qt2bestr8/homebridge-fritz-platform`
 
 🇬🇧 [English version](../README.md)
 
