@@ -107,3 +107,35 @@ test('links in the documentation point to existing files', () => {
     }
   }
 });
+
+const TEXT_KEYS = ['title', 'description', 'placeholder', 'buttonText', 'footerDisplay'];
+const german = JSON.parse(fs.readFileSync(path.join(root, pkg.directories.schemas, 'config.schema.de.json'), 'utf8'));
+
+function withoutTexts(node) {
+  if (Array.isArray(node)) return node.map(withoutTexts);
+  if (!node || typeof node !== 'object') return node;
+  return Object.fromEntries(
+    Object.entries(node).map(([key, value]) => [
+      key,
+      TEXT_KEYS.includes(key) && typeof value === 'string' ? 'text' : withoutTexts(value),
+    ])
+  );
+}
+
+test('the German form has the same settings, values and conditions as the English one', () => {
+  assert.deepStrictEqual(withoutTexts(german), withoutTexts(schema));
+});
+
+test('every description and button of the German form is translated', () => {
+  const texts = (form) => {
+    const found = [];
+    walk(form, (node) => {
+      ['description', 'buttonText', 'footerDisplay'].forEach((key) => {
+        if (typeof node[key] === 'string') found.push(node[key]);
+      });
+    });
+    return found;
+  };
+  const english = texts(schema);
+  texts(german).forEach((text, i) => assert.notStrictEqual(text, english[i]));
+});

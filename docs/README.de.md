@@ -50,7 +50,7 @@ Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige
 
 ## Installation Schritt für Schritt
 
-Der Assistent in den Einstellungen ist auf Deutsch, das Formular darunter auf Englisch. Die englischen Begriffe stehen deshalb hier immer dabei.
+Ist Homebridge auf Deutsch eingestellt, sind ab Version 6.7.0 auch alle Einstellungen des Plugins auf Deutsch.
 
 **1. FRITZ!Box vorbereiten**
 
@@ -84,17 +84,17 @@ Die Suche klappt nur, wenn Homebridge im selben Netzwerk ist. In Docker ohne Hos
 <details>
 <summary>FRITZ!Box ohne Assistent eintragen</summary>
 
-Lege unter **Devices** deine FRITZ!Box an:
+Lege unter **Geräte** deine FRITZ!Box an:
 
 | Feld | Was eintragen |
 | --- | --- |
-| Active | einschalten |
+| Aktiv | einschalten |
 | Name | ein Name, der in Apple Home erscheinen soll |
-| Host | die IP-Adresse der FRITZ!Box, meistens `192.168.178.1` |
+| Adresse | die IP-Adresse der FRITZ!Box, meistens `192.168.178.1` |
 | Port | `49000` |
-| Username, Password | der Benutzer aus Schritt 1 |
-| Master Device | einschalten, wenn es deine Haupt-FRITZ!Box ist |
-| Connection | Art des Anschlusses: DSL, Cable (Kabel) oder Repeater |
+| Benutzername, Kennwort | der Benutzer aus Schritt 1 |
+| Hauptgerät (Master) | einschalten, wenn es deine Haupt-FRITZ!Box ist |
+| Anschluss | DSL, Kabel oder Repeater |
 
 </details>
 
@@ -124,21 +124,21 @@ Du nutzt schon `homebridge-fritz-platform` oder `@minguyen68/homebridge-fritz-pl
 
 ## Wichtige Einstellungen kurz erklärt
 
-**Anwesenheit (Presence)**
+**Anwesenheit**
 
-Am einfachsten wählst du das Smartphone im Assistenten aus. Im Formular trägst du den Namen und die IP- oder MAC-Adresse ein. Wichtig ist **Delay on NO detection**: So viele Sekunden wartet das Plugin, bevor es jemanden als abwesend meldet. Für Smartphones ist **180** ein guter Wert, weil sie das WLAN zum Stromsparen kurz verlassen. Der Assistent trägt ihn gleich mit ein.
+Am einfachsten wählst du das Smartphone im Assistenten aus. Im Formular trägst du den Namen und die IP- oder MAC-Adresse ein. Wichtig ist **Verzögerung beim Gehen**: So viele Sekunden wartet das Plugin, bevor es jemanden als abwesend meldet. Für Smartphones ist **180** ein guter Wert, weil sie das WLAN zum Stromsparen kurz verlassen. Der Assistent trägt ihn gleich mit ein.
 
-**Smart-Home-Geräte (Smart Home)**
+**Smart-Home-Geräte**
 
 Der Assistent trägt Typ und AIN selbst ein. Im Formular brauchst du die **AIN** des Geräts. Du findest sie in der FRITZ!Box unter **Smart Home**, in den Einstellungen des jeweiligen Geräts.
 
 **Stromzähler (FRITZ!Smart Energy 250)**
 
-Der Assistent zeigt den Zähler in der Geräteliste an. Im Formular legst du unter **Smart Home** ein Gerät mit dem Typ **Electricity Meter** an. An die AIN kommt `-1` für den Strombezug oder `-2` für die Einspeisung. Wer beides sehen möchte, legt zwei Geräte an.
+Der Assistent zeigt den Zähler in der Geräteliste an. Im Formular legst du unter **Smart Home** ein Gerät mit dem Typ **Stromzähler** an. An die AIN kommt `-1` für den Strombezug oder `-2` für die Einspeisung. Wer beides sehen möchte, legt zwei Geräte an.
 
 Apple Home kennt keine Stromzähler. Dort siehst du die Leistung deshalb als Helligkeitssensor, 350 lx bedeuten 350 Watt. Die Eve-App zeigt die richtigen Werte in Watt und kWh, auch mit Verlauf.
 
-**Status-Sensoren (Options > Status Sensors)**
+**Status-Sensoren (Optionen > Status-Sensoren)**
 
 Zwei Sensoren erscheinen in Apple Home als Kontaktsensoren. „Geschlossen“ heißt, alles ist in Ordnung.
 
@@ -175,7 +175,7 @@ Nur auf Englisch gibt es:
 | Der Assistent findet die FRITZ!Box nicht | Ist Homebridge im selben Netzwerk? Trage die Adresse selbst ein, meistens `192.168.178.1`. |
 | Geräte sind nach dem Umstieg verschwunden | Ist das alte Plugin noch installiert? Es darf nur eine Version vorhanden sein. |
 | Warnung wegen der Node-Version | Unterstützt werden Node.js 20.15.1 oder neuer, 22, 24 und 26. |
-| Etwas anderes | Klappe in den Plugin-Einstellungen **Log** auf, schalte **Debug Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |
+| Etwas anderes | Klappe in den Plugin-Einstellungen **Log** auf, schalte **Debug-Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |
 
 **Fehler melden oder einen Wunsch äußern**
 

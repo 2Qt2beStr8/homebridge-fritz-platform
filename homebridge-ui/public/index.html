@@ -280,6 +280,54 @@
     }
   };
 
+  /*
+   * Homebridge shows i18n/config.schema.de.json by itself if its language is set to German. If the language is set to
+   * "Auto", it always takes the English form, also in a German browser. In this case the German form is shown from here.
+   */
+  let germanForm = null;
+  let openedForm = null;
+
+  const showGermanForm = async () => {
+    if (openedForm) openedForm.end();
+    const [settings, ...others] = await homebridge.getPluginConfig();
+    let known = Object.keys(settings);
+    openedForm = homebridge.createForm(germanForm, settings);
+    openedForm.onChange((changed) => {
+      // Homebridge only merges the settings, so a removed one has to be sent as undefined
+      const removed = known.filter((key) => !(key in changed) && key !== '_bridge' && key !== 'platform');
+      known = [...new Set([...known, ...Object.keys(changed)])];
+      homebridge.updatePluginConfig([
+        { ...changed, ...Object.fromEntries(removed.map((key) => [key, undefined])) },
+        ...others,
+      ]);
+    });
+  };
+
+  const showForm = async () => {
+    try {
+      if (text === TEXTS.de) {
+        const shown = await homebridge.getPluginConfigSchema();
+        const german = await homebridge.request('/german-form');
+        if (shown.footerDisplay !== german.footerDisplay) {
+          // the hidden settings of the child bridge, added by Homebridge
+          const { _bridge } = shown.schema.properties;
+          if (_bridge) german.schema.properties._bridge = _bridge;
+          germanForm = german;
+          await showGermanForm();
+          return;
+        }
+      }
+    } catch {
+      germanForm = null;
+    }
+    homebridge.showSchemaForm();
+  };
+
+  const updateSettings = async (settings) => {
+    await homebridge.updatePluginConfig(settings);
+    if (germanForm) await showGermanForm();
+  };
+
   const translate = (language) => {
     text = String(language).startsWith('de') ? TEXTS.de : TEXTS.en;
     document.querySelectorAll('[data-text]').forEach((element) => {
@@ -518,7 +566,7 @@
         showBox: $('show-box').checked,
         ...readLogin(),
       });
-      await homebridge.updatePluginConfig(settings);
+      await updateSettings(settings);
       const index = settings[0].devices.findIndex((device) => device && device.name === name);
       box.configured = { index, name, master: settings[0].devices[index].master };
       showBoxes();
@@ -547,7 +595,7 @@
         smarthome,
         presence,
       });
-      await homebridge.updatePluginConfig(settings);
+      await updateSettings(settings);
       // they can not be added twice
       document.querySelectorAll('#device-lists input:checked').forEach((input) => {
         input.parentElement.querySelector('small').append(` · ${text.deviceConfigured}`);
@@ -571,7 +619,7 @@
     }
     const [settings = {}] = await homebridge.getPluginConfig();
     $('assistant').open = !Array.isArray(settings.devices) || !settings.devices.some((device) => device && device.host);
-    homebridge.showSchemaForm();
+    await showForm();
   });
 })();
 </script>
