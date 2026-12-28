@@ -65,10 +65,18 @@ class Accessory {
       }
     }
 
-    service.getCharacteristic(this.api.hap.Characteristic.CurrentHeaterCoolerState).setProps({
-      maxValue: 3,
+    const { CurrentHeaterCoolerState } = this.api.hap.Characteristic;
+    const currentState = service.getCharacteristic(CurrentHeaterCoolerState);
+
+    // Older versions showed "cooling" if the room was warm enough
+    if (currentState.value === CurrentHeaterCoolerState.COOLING) {
+      currentState.updateValue(CurrentHeaterCoolerState.IDLE);
+    }
+
+    currentState.setProps({
+      maxValue: 2,
       minValue: 0,
-      validValues: [0, 1, 2, 3],
+      validValues: [0, 1, 2],
     });
 
     service.getCharacteristic(this.api.hap.Characteristic.TargetHeaterCoolerState).updateValue(1);
@@ -176,9 +184,12 @@ class Accessory {
       valvePosition: valvePos,
     });
 
-    setTimeout(() => {
-      this.refreshHistory(service);
-    }, 10 * 60 * 1000);
+    setTimeout(
+      () => {
+        this.refreshHistory(service);
+      },
+      10 * 60 * 1000
+    );
   }
 }
 

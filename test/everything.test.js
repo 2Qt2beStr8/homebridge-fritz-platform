@@ -279,6 +279,7 @@ test(
         { active: true, name: 'Outlet', ain: '10000 1', accType: 'switch', energy: true, startValue: 10 },
         { active: true, name: 'Plain switch', ain: '10000 1', accType: 'switch', readOnly: true, temperature: true },
         { active: true, name: 'Radiator', ain: '10000 2', accType: 'thermostat', battery: true, window: true },
+        { active: true, name: 'Radiator 2', ain: '10000 3', accType: 'thermostat' },
         { active: true, name: 'Lamp', ain: '10000 4', accType: 'lightbulb', color: true },
         { active: true, name: 'Contact', ain: '10000 5', accType: 'contact', battery: true },
         { active: true, name: 'Smoke', ain: '10000 6', accType: 'smoke', battery: true },
@@ -334,6 +335,12 @@ test(
     };
     const wasThermostat = cached('Contact', 'smarthome-thermostat');
     wasThermostat.addService(Service.HeaterCooler, 'Contact', 'smarthome-thermostat');
+    const wasCooling = cached('Radiator 2', 'smarthome-thermostat');
+    wasCooling.addService(Service.HeaterCooler, 'Radiator 2', 'smarthome-thermostat');
+    wasCooling
+      .getService(Service.HeaterCooler)
+      .getCharacteristic(Characteristic.CurrentHeaterCoolerState)
+      .updateValue(3);
     const hadFourButtons = cached('Button', 'smarthome-button');
     [1, 2, 3, 4].forEach((i) =>
       hadFourButtons.addService(Service.StatelessProgrammableSwitch, 'Button', `smarthome-button-${i}`)
@@ -415,6 +422,8 @@ test(
       await expect('Plain switch Temperature', 'TemperatureSensor', 'CurrentTemperature', 20);
       await expect('Radiator', 'HeaterCooler', 'CurrentTemperature', 19);
       await expect('Radiator', 'HeaterCooler', 'ValvePosition', 20);
+      await expect('Radiator', 'HeaterCooler', 'CurrentHeaterCoolerState', 2);
+      await expect('Radiator 2', 'HeaterCooler', 'CurrentHeaterCoolerState', 1);
       await expect('Radiator', 'Battery', 'StatusLowBattery', 1);
       await expect('Contact', 'ContactSensor', 'ContactSensorState', 1);
       await expect('Contact', 'Battery', 'BatteryLevel', 70);
