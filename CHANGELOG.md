@@ -1,5 +1,10 @@
 # Changelog
 
+# v7.0.0-beta.3 - 2026-12-28 (test version)
+
+## Other Changes
+- Homebridge shows the plugin as "FritzBox Home". The npm package is still called `@2qt2bestr8/homebridge-fritz-platform`.
+
 # v7.0.0-beta.2 - 2026-12-28 (test version)
 
 ## Bug Fixes

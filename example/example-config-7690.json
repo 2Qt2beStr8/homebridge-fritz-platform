@@ -4,7 +4,7 @@
     "_bridge": {
         "username": "0E:AA:BB:CC:DD:EE",
         "port": 35822,
-        "name": "Homebridge Fritz Platform"
+        "name": "FritzBox Home"
     },
     "devices": [
         {
