@@ -1,5 +1,10 @@
 # Changelog
 
+# v6.7.0-beta.2 - 2026-12-28 (test version)
+
+## Bug Fixes
+- Settings page: the bold headings inside the sections were still in English. The English page now also shows proper headings, for example "Wake on LAN" instead of "Wol".
+
 # v6.7.0-beta.1 - 2026-12-28 (test version)
 
 ## New
