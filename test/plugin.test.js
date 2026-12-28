@@ -24,8 +24,8 @@ test('index.js registers the platform under the alias from config.schema.json', 
 
   require('../index.js')(homebridge);
 
-  assert.strictEqual(calls.length, 1);
   const [, platformName, constructor] = calls[0];
   assert.strictEqual(platformName, schema.pluginAlias);
   assert.strictEqual(typeof constructor, 'function');
+  assert.ok(calls.every((call) => call[2] === constructor));
 });

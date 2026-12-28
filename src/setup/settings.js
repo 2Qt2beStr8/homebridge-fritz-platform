@@ -1,5 +1,6 @@
 'use strict';
 
+const { PLATFORM_NAME } = require('../utils/platform-name');
 const { cleanHost, validPort } = require('../utils/utils');
 const { SetupError } = require('./errors');
 
@@ -71,7 +72,7 @@ const insert = (list, entry, key) => {
  */
 exports.addBox = (blocks, { box, name, username, password, guestWifi, showBox }) => {
   const result = JSON.parse(JSON.stringify(Array.isArray(blocks) ? blocks : []));
-  const block = result[0] || { platform: 'FritzPlatform', name: 'FritzPlatform' };
+  const block = result[0] || { platform: PLATFORM_NAME, name: PLATFORM_NAME };
   const host = cleanHost(box && box.host);
 
   if (!isObject(block) || (!isEmpty(block.devices) && !Array.isArray(block.devices))) {

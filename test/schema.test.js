@@ -20,7 +20,7 @@ function walk(node, visit) {
 test('schema is an object schema with a name property', () => {
   assert.strictEqual(schema.schema.type, 'object');
   assert.ok(schema.schema.properties.name);
-  assert.strictEqual(schema.pluginAlias, 'FritzPlatform');
+  assert.strictEqual(schema.pluginAlias, 'FritzBoxHome');
 });
 
 test('schema has no boolean "required" flags (only arrays)', () => {

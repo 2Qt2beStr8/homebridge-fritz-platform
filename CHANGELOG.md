@@ -1,5 +1,15 @@
 # Changelog
 
+# v7.0.0-beta.1 - 2026-12-28 (test version)
+
+## New Name in the Configuration
+- The platform is now called `FritzBoxHome`, so that it does not have the same name as in the original plugin any more. Homebridge asks forks for a name of their own.
+- Existing configurations with `FritzPlatform` keep working after the update.
+- To change the settings again, open them and tap "Switch now". Only the name is changed, a backup of the configuration is made first. Then restart Homebridge completely, not only the child bridge.
+- The accessories that Homebridge has stored get the new name, too. So rooms, names and automations in Apple Home stay.
+
+The npm package is still called `@2qt2bestr8/homebridge-fritz-platform`.
+
 # v6.7.0 - 2026-12-28
 
 ## New

@@ -43,10 +43,9 @@ const { StatusAccessory, StatusSetup } = require('./accessories/status/status');
 const CustomTypes = require('./types/custom.types');
 const EveTypes = require('./types/eve.types');
 
-// Not the npm name (@2qt2bestr8/homebridge-fritz-platform) on purpose: the original plugin used this name, too. So users
-// can switch to this plugin without losing accessories, rooms and automations. Homebridge only writes a debug message.
-const PLUGIN_NAME = 'homebridge-fritz-platform';
-const PLATFORM_NAME = 'FritzPlatform';
+// PLUGIN_NAME is not the npm name (@2qt2bestr8/homebridge-fritz-platform) on purpose: the original plugin used this name,
+// too. So users can switch to this plugin without losing accessories, rooms and automations.
+const { PLUGIN_NAME, PLATFORM_NAME, OLD_PLATFORM_NAME, toPlatformName } = require('./utils/platform-name');
 
 var Accessory, HistoryService;
 
@@ -68,6 +67,13 @@ function FritzPlatform(log, config, api) {
   this.log = log;
   this.accessories = [];
   this.config = generateConfig(config);
+  // Homebridge only restores accessories of the platform name in the config.json
+  this.platformName = toPlatformName(config.platform) === OLD_PLATFORM_NAME ? OLD_PLATFORM_NAME : PLATFORM_NAME;
+
+  if (this.platformName === OLD_PLATFORM_NAME) {
+    logger.info(`The platform is now called "${PLATFORM_NAME}". Your configuration with the old name keeps working.`);
+    logger.info('You can change the name in the settings of the plugin with one tap.');
+  }
 
   this.devices = new Map();
 
@@ -118,7 +124,7 @@ FritzPlatform.prototype = {
 
         try {
           const accessory = new Accessory(device.name, uuid);
-          this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+          this.api.registerPlatformAccessories(PLUGIN_NAME, this.platformName, [accessory]);
           this.accessories.push(accessory);
         } catch (err) {
           logger.error('An error occurred during creating the accessory!', device.name);
@@ -272,7 +278,7 @@ FritzPlatform.prototype = {
 
   removeAccessory: function (accessory) {
     logger.info('Removing accessory...', `${accessory.displayName} (${(accessory.context.config || {}).subtype})`);
-    this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+    this.api.unregisterPlatformAccessories(PLUGIN_NAME, this.platformName, [accessory]);
 
     this.accessories = this.accessories.filter((cachedAccessory) => cachedAccessory.UUID !== accessory.UUID);
   },

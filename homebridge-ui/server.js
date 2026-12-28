@@ -12,12 +12,17 @@ const { addDevices, compareDevices } = require('../src/setup/devices');
 const { toSetupError } = require('../src/setup/errors');
 const { search } = require('../src/setup/search');
 const { addBox, getLogin, listConfigured } = require('../src/setup/settings');
+const { hasOldName, readJson, renameInConfig } = require('../src/utils/platform-name');
 const germanForm = require('../i18n/config.schema.de.json');
 
 const silent = () => {};
 logger.configure({ info: silent, warn: silent, error: silent }, {});
 
 const routes = {
+  '/has-old-name': (payload, server) => ({ oldName: hasOldName(readJson(server.homebridgeConfigPath)) }),
+  '/rename': (payload, server) => ({
+    renamed: renameInConfig(server.homebridgeConfigPath, server.homebridgeStoragePath),
+  }),
   '/search': async ({ settings }) => ({ boxes: await search(listConfigured(settings)) }),
   '/describe': async ({ host }) => ({ box: await describe(host) }),
   '/users': ({ host }) => listUsers(host),
@@ -38,7 +43,7 @@ import('@homebridge/plugin-ui-utils').then(({ HomebridgePluginUiServer, RequestE
       Object.entries(routes).forEach(([path, handler]) =>
         this.onRequest(path, async (payload) => {
           try {
-            return await handler(payload || {});
+            return await handler(payload || {}, this);
           } catch (err) {
             const { code, detail } = toSetupError(err);
             throw new RequestError(detail || code, { code, detail });

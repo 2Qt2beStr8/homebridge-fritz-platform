@@ -5,7 +5,7 @@ Bug reports, ideas and pull requests are welcome, in English or German.
 - [Report a bug](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml) or [request a feature](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml)
 - Set up a local copy: [docs/Development.md](docs/Development.md)
 - Before a pull request: `npm test` and `npm run lint:check`. The tests start the complete plugin with a simulated FRITZ!Box, no real one is needed.
-- Existing configurations must keep working. Do not rename settings or the platform `FritzPlatform`.
+- Existing configurations must keep working. Do not rename settings. The platform is called `FritzBoxHome`, and the old name `FritzPlatform` has to keep working.
 
 ## Credits
 

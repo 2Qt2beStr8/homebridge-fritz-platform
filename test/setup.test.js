@@ -181,8 +181,8 @@ test('a new FRITZ!Box is added and nothing else changes', options, () => {
     name: 'FritzBox 7690',
     settings: [
       {
-        platform: 'FritzPlatform',
-        name: 'FritzPlatform',
+        platform: 'FritzBoxHome',
+        name: 'FritzBoxHome',
         devices: [
           {
             active: true,

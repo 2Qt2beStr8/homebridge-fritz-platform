@@ -1,8 +1,8 @@
 {
     "platforms": [
         {
-            "platform": "FritzPlatform",
-            "name": "FritzPlatform",
+            "platform": "FritzBoxHome",
+            "name": "FritzBoxHome",
             "debug": false,
             "devices": [
                 {

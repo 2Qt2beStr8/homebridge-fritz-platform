@@ -1,8 +1,7 @@
 'use strict';
 
 // Guards backwards compatibility with existing Homebridge installations.
-// Changing any of these names would break existing config.json entries
-// ("platform": "FritzPlatform") or orphan cached accessories.
+// The platform is called "FritzBoxHome", existing config.json entries with the old name "FritzPlatform" have to work, too.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -12,20 +11,19 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('platform alias in config.schema.json is still "FritzPlatform"', () => {
+test('platform alias in config.schema.json is "FritzBoxHome"', () => {
   const schema = JSON.parse(read('config.schema.json'));
-  assert.strictEqual(schema.pluginAlias, 'FritzPlatform');
+  assert.strictEqual(schema.pluginAlias, 'FritzBoxHome');
   assert.strictEqual(schema.pluginType, 'platform');
 });
 
-test('platform.js keeps the original plugin and platform names', () => {
-  const code = read('src/platform.js');
-  assert.match(code, /const PLUGIN_NAME = 'homebridge-fritz-platform';/);
-  assert.match(code, /const PLATFORM_NAME = 'FritzPlatform';/);
-});
-
-test('index.js registers the platform with the original names', () => {
-  assert.match(read('index.js'), /registerPlatform\('homebridge-fritz-platform', 'FritzPlatform'/);
+test('the new and the old platform name are registered with the original plugin name', () => {
+  const calls = [];
+  require('../index.js')({ platformAccessory: class {}, registerPlatform: (...args) => calls.push(args.slice(0, 2)) });
+  assert.deepStrictEqual(calls, [
+    ['homebridge-fritz-platform', 'FritzBoxHome'],
+    ['homebridge-fritz-platform', 'FritzPlatform'],
+  ]);
 });
 
 test('npm package keeps the base name "homebridge-fritz-platform" (a scope is fine)', () => {
