@@ -1,16 +1,12 @@
 # Changelog
 
-# v6.7.0-beta.2 - 2026-12-28 (test version)
-
-## Bug Fixes
-- Settings page: the bold headings inside the sections were still in English. The English page now also shows proper headings, for example "Wake on LAN" instead of "Wol".
-
-# v6.7.0-beta.1 - 2026-12-28 (test version)
+# v6.7.0 - 2026-12-28
 
 ## New
 - The complete settings page is in German if Homebridge is set to German. This also works if the language of Homebridge is "Auto" and the browser is German. All other languages get the English page.
 
 ## Other Changes
+- Settings page: better headings in the sections, for example "Wake on LAN" instead of "Wol".
 - The German guide uses the German names of the settings.
 
 Existing settings are not changed.
