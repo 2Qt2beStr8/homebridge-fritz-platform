@@ -1,5 +1,11 @@
 # Changelog
 
+# v6.6.0-beta.3 - 2026-12-28 (test version)
+
+## Other Changes
+- Setup assistant: devices that are already in the settings show a check mark instead of a checkbox.
+- Setup assistant: the list for presence starts with the devices from the settings and with phones. The FRITZ!Box itself is no longer in the list.
+
 # v6.6.0-beta.2 - 2026-12-28 (test version)
 
 ## New

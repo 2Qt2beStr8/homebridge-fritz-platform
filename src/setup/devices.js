@@ -6,6 +6,8 @@ const { addEntries, listEntries } = require('./settings');
 const clean = (value) => String(value || '').replace(/\s/g, '');
 const normalize = (address) => clean(address).toUpperCase().replace(/-/g, ':');
 
+const isPhone = (name) => /phone|handy|android|galaxy|pixel/i.test(name);
+
 /**
  * The settings that fit to a smart home device, or null if the plugin can not show it.
  */
@@ -95,7 +97,13 @@ exports.compareDevices = (blocks, { smarthome, hosts }) => {
           online: active,
           configured: addresses.has(normalize(mac)) || Boolean(ip && addresses.has(ip)),
         }))
-        .sort((a, b) => b.online - a.online || a.name.localeCompare(b.name)),
+        .sort(
+          (a, b) =>
+            b.configured - a.configured ||
+            isPhone(b.name) - isPhone(a.name) ||
+            b.online - a.online ||
+            a.name.localeCompare(b.name)
+        ),
   };
 };
 

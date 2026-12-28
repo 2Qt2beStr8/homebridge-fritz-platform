@@ -332,6 +332,8 @@ test('the devices of the FRITZ!Box are listed with the right settings', options,
       found.presence.map(({ name, online, configured }) => [name, online, configured]),
       [
         ['iPhone-Anna', true, true],
+        ['Galaxy-S25', false, false],
+        ['Fernseher', true, false],
         ['Tablet', false, false],
       ]
     );
@@ -341,7 +343,7 @@ test('the devices of the FRITZ!Box are listed with the right settings', options,
     assert.strictEqual(JSON.stringify(blocks), before);
     assert.deepStrictEqual(settings[0].smarthome[0], blocks[0].smarthome[0]);
     assert.strictEqual(settings[0].smarthome.length, 9, 'the one from the settings is not added again');
-    assert.strictEqual(settings[0].presence.length, 2);
+    assert.strictEqual(settings[0].presence.length, 4);
 
     // the plugin and the form know every setting
     settings[0].smarthome.slice(1).forEach((entry) => {
@@ -349,7 +351,7 @@ test('the devices of the FRITZ!Box are listed with the right settings', options,
       assert.ok(config.active && config.ain && config.accType, entry.name);
       Object.keys(entry).forEach((name) => assert.ok(schema.smarthome.items.properties[name], name));
     });
-    assert.strictEqual(PresenceConfig(settings[0].presence[1]).address, 'AA:BB:CC:00:00:02');
+    assert.strictEqual(PresenceConfig(settings[0].presence[1]).address, 'AA:BB:CC:00:00:05');
     Object.keys(settings[0].presence[1]).forEach((name) => assert.ok(schema.presence.items.properties[name], name));
     const button = settings[0].smarthome.find((entry) => entry.name === 'Taster 440');
     assert.deepStrictEqual([button.buttons, button.temperature, button.humidity], [4, true, true]);
@@ -428,7 +430,7 @@ test(
       assert.strictEqual(wrong.data.error.code, 'login');
 
       const devices = await request('/devices', { settings, index: 0 });
-      assert.strictEqual(devices.data.presence.length, 2);
+      assert.strictEqual(devices.data.presence.length, 4);
 
       const users = await request('/users', { host: '127.0.0.1' });
       assert.deepStrictEqual(users.data.users, ['anna', 'homebridge']);
