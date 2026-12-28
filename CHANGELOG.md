@@ -1,5 +1,15 @@
 # Changelog
 
+# v6.7.0-beta.1 - 2026-12-28 (test version)
+
+## New
+- The complete settings page is in German if Homebridge is set to German. This also works if the language of Homebridge is "Auto" and the browser is German. All other languages get the English page.
+
+## Other Changes
+- The German guide uses the German names of the settings.
+
+Existing settings are not changed.
+
 # v6.6.2 - 2026-12-28
 
 ## Bug Fixes

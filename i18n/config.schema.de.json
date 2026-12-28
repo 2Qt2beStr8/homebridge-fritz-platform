@@ -1,0 +1,2227 @@
+{
+  "pluginAlias": "FritzPlatform",
+  "pluginType": "platform",
+  "singular": true,
+  "customUi": true,
+  "footerDisplay": "Die Dokumentation findest du im [GitHub-Repository](https://github.com/2Qt2beStr8/homebridge-fritz-platform/blob/master/docs/README.de.md). Problem oder Idee? [Fehler melden](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml) oder [Wunsch äußern](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml). Entferne vorher bitte Passwörter und Tokens aus Logs und Konfiguration.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "FritzPlatform",
+        "description": "Name für das Log."
+      },
+      "debug": {
+        "title": "Debug-Log",
+        "type": "boolean",
+        "description": "Schreibt zusätzliche Meldungen zur Fehlersuche ins Log."
+      },
+      "warn": {
+        "title": "Warnungen",
+        "type": "boolean",
+        "description": "Schreibt Warnungen ins Log.",
+        "default": true
+      },
+      "error": {
+        "title": "Fehler",
+        "type": "boolean",
+        "description": "Schreibt Fehler ins Log.",
+        "default": true
+      },
+      "extendedError": {
+        "title": "Ausführliche Fehler",
+        "type": "boolean",
+        "description": "Schreibt Fehler mit allen Einzelheiten ins Log.",
+        "default": true,
+        "condition": {
+          "functionBody": "try { return model.error } catch(e){ return false }"
+        }
+      },
+      "devices": {
+        "type": "array",
+        "items": {
+          "title": "Geräte",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Aktiv",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, erscheint das Gerät in Apple Home."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name des Geräts in Apple Home."
+            },
+            "host": {
+              "title": "Adresse",
+              "type": "string",
+              "description": "IP-Adresse der FRITZ!Box.",
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "port": {
+              "title": "Port",
+              "type": "integer",
+              "placeholder": 49000,
+              "description": "Port der TR-064-Schnittstelle.",
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "username": {
+              "title": "Benutzername",
+              "type": "string",
+              "description": "Benutzername für die Anmeldung an der FRITZ!Box."
+            },
+            "password": {
+              "title": "Kennwort",
+              "type": "string",
+              "description": "Kennwort für die Anmeldung an der FRITZ!Box."
+            },
+            "ssl": {
+              "title": "SSL",
+              "type": "boolean",
+              "description": "Verschlüsselte Verbindung (HTTPS) zur FRITZ!Box.",
+              "default": true
+            },
+            "tr064": {
+              "title": "TR-064",
+              "type": "boolean",
+              "description": "Über diese Schnittstelle spricht das Plugin mit der FRITZ!Box. Lass sie eingeschaltet.",
+              "default": true
+            },
+            "manufacturer": {
+              "title": "Hersteller",
+              "type": "string",
+              "placeholder": "Fritz Box",
+              "description": "Hersteller, der in Apple Home angezeigt wird."
+            },
+            "model": {
+              "title": "Modell",
+              "type": "string",
+              "placeholder": "Fritz Box",
+              "description": "Modell, das in Apple Home angezeigt wird."
+            },
+            "serialNumber": {
+              "title": "Seriennummer",
+              "type": "string",
+              "placeholder": "Seriennummer",
+              "description": "Seriennummer, die in Apple Home angezeigt wird."
+            },
+            "oldFW": {
+              "title": "Alte Firmware",
+              "type": "boolean",
+              "description": "Schalte das ein, wenn es Probleme mit den LEDs des Geräts gibt."
+            },
+            "wifiUnits": {
+              "title": "Anzahl WLAN-Netze",
+              "type": "integer",
+              "placeholder": 2,
+              "default": 2,
+              "description": "So viele WLAN-Netze hat das Gerät (nur 2,4 GHz = 1, 1x 2,4 GHz und 1x 5 GHz = 2, 1x 2,4 GHz und 2x 5 GHz = 3 und so weiter)."
+            },
+            "master": {
+              "title": "Hauptgerät (Master)",
+              "type": "boolean",
+              "description": "Macht dieses Gerät zum Hauptgerät. Nur EIN Gerät darf das Hauptgerät sein!",
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "readOnly": {
+              "title": "Nur lesen",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, löst der Schalter beim Ein- und Ausschalten nichts aus."
+            },
+            "hide": {
+              "title": "Schalter ausblenden",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, erscheint der Schalter mit allen seinen Eigenschaften nicht in Apple Home. (Optionen wie WLAN müssen auf „Schalter“ stehen, damit man sie in Apple Home sieht.)"
+            },
+            "connection": {
+              "title": "Anschluss",
+              "type": "string",
+              "description": "Art deines Anschlusses.",
+              "oneOf": [
+                {
+                  "title": "DSL",
+                  "enum": [
+                    "dsl"
+                  ]
+                },
+                {
+                  "title": "Kabel",
+                  "enum": [
+                    "cable"
+                  ]
+                },
+                {
+                  "title": "Repeater",
+                  "enum": [
+                    "repeater"
+                  ]
+                }
+              ],
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "options": {
+              "title": "Optionen",
+              "type": "object",
+              "properties": {
+                "wifi_2ghz": {
+                  "title": "WLAN 2,4 GHz",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt das WLAN mit 2,4 GHz als Schalter oder Eigenschaft."
+                },
+                "wifi_5ghz": {
+                  "title": "WLAN 5 GHz",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt das WLAN mit 5 GHz als Schalter oder Eigenschaft."
+                },
+                "wifi_guest": {
+                  "title": "Gast-WLAN",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt das Gast-WLAN als Schalter oder Eigenschaft."
+                },
+                "wps": {
+                  "title": "WPS",
+                  "type": "string",
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices[0]].master === true;"
+                  },
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt WPS als Schalter oder Eigenschaft."
+                },
+                "dect": {
+                  "title": "DECT",
+                  "type": "string",
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices[0]].master === true;"
+                  },
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt DECT als Schalter oder Eigenschaft. (Nur beim Hauptgerät)"
+                },
+                "aw": {
+                  "title": "Anrufbeantworter",
+                  "type": "string",
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices[0]].master === true;"
+                  },
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt den Anrufbeantworter als Schalter oder Eigenschaft. (Nur beim Hauptgerät)"
+                },
+                "deflection": {
+                  "title": "Rufumleitung",
+                  "type": "string",
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices[0]].master === true;"
+                  },
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt die Rufumleitung als Schalter oder Eigenschaft. (Nur beim Hauptgerät)"
+                },
+                "led": {
+                  "title": "LED",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt die LEDs als Schalter oder Eigenschaft."
+                },
+                "lock": {
+                  "title": "Tastensperre",
+                  "type": "string",
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt die Tastensperre des Geräts als Schalter oder Eigenschaft."
+                },
+                "broadband": {
+                  "title": "Internetgeschwindigkeit",
+                  "type": "string",
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices[0]].master === true;"
+                  },
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt die höchste und die aktuelle Geschwindigkeit für Download und Upload, die öffentliche IP-Adresse und die Onlinezeit (als Werte für die Eve-App). Nur beim Hauptgerät und nur, wenn „Schalter ausblenden“ aus ist, weil die Werte zum Schalter der FRITZ!Box gehören. Aktuelle Geschwindigkeit, öffentliche IP-Adresse und Onlinezeit wurden noch nicht an echten Geräten getestet."
+                },
+                "reconnect": {
+                  "title": "Neu verbinden",
+                  "type": "string",
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices[0]].connection !== 'repeater';"
+                  },
+                  "oneOf": [
+                    {
+                      "title": "Eigenschaft",
+                      "enum": [
+                        "characteristic"
+                      ]
+                    },
+                    {
+                      "title": "Schalter",
+                      "enum": [
+                        "switch"
+                      ]
+                    }
+                  ],
+                  "description": "Zeigt „Neu verbinden“ als Schalter oder Eigenschaft. (Nicht für Repeater)"
+                }
+              },
+              "description": "Weitere Einstellungen für diese FRITZ!Box."
+            }
+          },
+          "required": [
+            "name",
+            "tr064"
+          ]
+        },
+        "description": "Deine FRITZ!Box (oder dein Repeater). Normalerweise ein Eintrag, mindestens einer ist nötig."
+      },
+      "presence": {
+        "type": "array",
+        "items": {
+          "title": "Anwesenheit",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Aktiv",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, erscheint die Person als Anwesenheits- oder Bewegungssensor in Apple Home."
+            },
+            "blockTelegram": {
+              "title": "Telegram stumm",
+              "type": "boolean",
+              "description": "Schalte das ein, wenn du für diese Person keine Telegram-Nachrichten möchtest.",
+              "condition": {
+                "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name des Geräts in Apple Home."
+            },
+            "address": {
+              "title": "Adresse",
+              "type": "string",
+              "description": "Die IP- oder MAC-Adresse des Geräts.",
+              "condition": {
+                "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "accType": {
+              "title": "Gerätetyp",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "Anwesenheit",
+                  "enum": [
+                    "occupancy"
+                  ]
+                },
+                {
+                  "title": "Bewegung",
+                  "enum": [
+                    "motion"
+                  ]
+                }
+              ],
+              "description": "So erscheint das Gerät in Apple Home.",
+              "condition": {
+                "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "ping": {
+              "title": "Ping",
+              "type": "boolean",
+              "description": "Schalte das ein, wenn die FRITZ!Box das Gerät manchmal als getrennt anzeigt, obwohl es da ist. Das Plugin pingt das Gerät dann an, bevor es als abwesend gilt."
+            },
+            "threshold": {
+              "title": "Toleranz in Minuten",
+              "type": "integer",
+              "description": "Nur mit Ping: Manche Geräte antworten nicht auf jeden Ping, weil sie zum Stromsparen schlafen. Das Gerät gilt als anwesend, bis seine letzte Antwort länger als so viele Minuten her ist. (Leer = 0. 15 ist ein guter Wert für den Anfang.)",
+              "condition": {
+                "functionBody": "try { return model.presence[arrayIndices[0]].ping } catch(e){ return false }"
+              }
+            },
+            "onDelay": {
+              "title": "Verzögerung beim Ankommen",
+              "type": "integer",
+              "placeholder": 0,
+              "description": "So viele Sekunden wartet das Plugin, bevor das Gerät als anwesend gilt. Leer oder 0 = keine zusätzliche Wartezeit, es schaltet bei einer der nächsten Abfragen.",
+              "condition": {
+                "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "offDelay": {
+              "title": "Verzögerung beim Gehen",
+              "type": "integer",
+              "placeholder": 0,
+              "description": "So viele Sekunden wartet das Plugin, bevor das Gerät als abwesend gilt. 180 ist ein guter Wert für Handys, weil sie das WLAN kurz verlassen, wenn sie schlafen oder neu starten. Leer oder 0 = keine zusätzliche Wartezeit, es schaltet bei einer der nächsten Abfragen.",
+              "condition": {
+                "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "Eine Person oder ein Gerät. Erscheint in Apple Home als Anwesenheitssensor."
+        },
+        "description": "Erkennt am Handy oder an einem anderen Gerät im Netzwerk, wer zu Hause ist."
+      },
+      "wol": {
+        "type": "array",
+        "items": {
+          "title": "Wake on LAN",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Aktiv",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, erscheint das Gerät in Apple Home."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name des Geräts in Apple Home."
+            },
+            "address": {
+              "title": "Adresse",
+              "type": "string",
+              "description": "Die MAC-Adresse des Geräts.",
+              "placeholder": "AA:BB:00:11:22:B1",
+              "condition": {
+                "functionBody": "try { return model.wol[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "Ein Gerät, das du mit Apple Home aufwecken kannst."
+        },
+        "description": "Schalter, die ein Gerät in deinem Netzwerk per Wake on LAN einschalten."
+      },
+      "smarthome": {
+        "type": "array",
+        "items": {
+          "title": "Smart Home",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Aktiv",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, erscheint das Gerät in Apple Home."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name des Geräts in Apple Home. Bei einer Gruppe trägst du den Namen der Gruppe genau so ein, wie er in der FRITZ!Box steht."
+            },
+            "ain": {
+              "title": "AIN",
+              "type": "string",
+              "placeholder": "01234567890",
+              "description": "Die AIN des Geräts.",
+              "condition": {
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].active && !model.smarthome[arrayIndices[0]].group } catch(e){ return false }"
+              }
+            },
+            "readOnly": {
+              "title": "Nur lesen",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, wird das Gerät oder die Gruppe beim Ein- und Ausschalten nicht geschaltet.",
+              "condition": {
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].accType === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb' } catch(e){ return false }"
+              }
+            },
+            "group": {
+              "title": "Gruppe",
+              "type": "boolean",
+              "description": "Schalte das ein, wenn du eine Gruppe statt eines einzelnen Geräts anlegst.",
+              "condition": {
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "energy": {
+              "title": "Strommessung",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb';"
+              },
+              "description": "Schalte das ein, wenn das Gerät den Strom misst. Es erscheint dann als Steckdose statt als Schalter, mit Verlauf in der Eve-App."
+            },
+            "startValue": {
+              "title": "Startwert",
+              "type": "integer",
+              "condition": {
+                "functionBody": "return (model.smarthome[arrayIndices[0]].accType === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb') && model.smarthome[arrayIndices[0]].energy;"
+              },
+              "description": "Stromverbrauch in Watt, ab dem das Gerät als eingeschaltet gilt. Wird für Telegram-Nachrichten benutzt: gestartet (Verbrauch über diesem Wert) und fertig (Verbrauch unter diesem Wert).",
+              "minimum": 1
+            },
+            "externTemperatureSensor": {
+              "title": "Externer Temperatursensor",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
+              },
+              "description": "Schalte das ein, wenn als aktuelle Temperatur der Wert des externen Sensors angezeigt werden soll, den du in der FRITZ!Box eingerichtet hast."
+            },
+            "temperature": {
+              "title": "Temperatursensor",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'button' || model.smarthome[arrayIndices[0]].accType === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb';"
+              },
+              "description": "Schalte das ein, wenn das Gerät einen Temperatursensor hat. Er erscheint zusätzlich in Apple Home."
+            },
+            "humidity": {
+              "title": "Luftfeuchtesensor",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'temperature' || model.smarthome[arrayIndices[0]].accType === 'button' || model.smarthome[arrayIndices[0]].accType === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb';"
+              },
+              "description": "Schalte das ein, wenn das Gerät einen Luftfeuchtesensor hat. Er erscheint zusätzlich in Apple Home."
+            },
+            "window": {
+              "title": "Fenstersensor",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
+              },
+              "description": "Schalte das ein, wenn das Gerät offene Fenster erkennt. In Apple Home erscheint dann zusätzlich ein Fenster (Kontaktsensor)."
+            },
+            "openWindow": {
+              "title": "Schalter „Fenster auf“",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
+              },
+              "description": "Schalte das ein, wenn das Gerät offene Fenster erkennt. In Apple Home erscheint dann zusätzlich ein Schalter, mit dem du „Fenster auf“ ein- und ausschaltest."
+            },
+            "brightness": {
+              "title": "Helligkeit",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'lightbulb' || model.smarthome[arrayIndices[0]].accTypeGroup === 'lightbulb' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb';"
+              },
+              "description": "Schalte das ein, wenn die Lampe dimmbar ist. Dann kannst du die Helligkeit in Apple Home einstellen."
+            },
+            "color": {
+              "title": "Farbe",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'lightbulb' || model.smarthome[arrayIndices[0]].accTypeGroup === 'lightbulb' || model.smarthome[arrayIndices[0]].accTypeGroup === 'switch-lightbulb';"
+              },
+              "description": "Schalte das ein, wenn die Lampe Farben kann. Dann kannst du die Farbe in Apple Home einstellen."
+            },
+            "battery": {
+              "title": "Batterie",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'window' || model.smarthome[arrayIndices[0]].accType === 'temperature' || model.smarthome[arrayIndices[0]].accType === 'contact' || model.smarthome[arrayIndices[0]].accTypeGroup === 'thermostat' || model.smarthome[arrayIndices[0]].accType === 'meter' || model.smarthome[arrayIndices[0]].accType === 'smoke' || model.smarthome[arrayIndices[0]].accType === 'button';"
+              },
+              "description": "Schalte das ein, wenn das Gerät seinen Batteriestand meldet. Er wird dann beim Gerät angezeigt."
+            },
+            "buttons": {
+              "title": "Anzahl Tasten",
+              "type": "integer",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'button';"
+              },
+              "description": "So viele Tasten hat das Gerät.",
+              "oneOf": [
+                {
+                  "title": "1",
+                  "enum": [
+                    1
+                  ]
+                },
+                {
+                  "title": "4",
+                  "enum": [
+                    4
+                  ]
+                }
+              ]
+            },
+            "longPress": {
+              "title": "Langer Druck",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'button';"
+              },
+              "description": "Schalte das ein, wenn der Taster auch langes Drücken kann."
+            },
+            "accTypeGroup": {
+              "title": "Gerätetyp (Gruppe)",
+              "type": "string",
+              "condition": {
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].active && model.smarthome[arrayIndices[0]].group } catch(e){ return false }"
+              },
+              "oneOf": [
+                {
+                  "title": "Schalter",
+                  "enum": [
+                    "switch"
+                  ]
+                },
+                {
+                  "title": "Lampe",
+                  "enum": [
+                    "lightbulb"
+                  ]
+                },
+                {
+                  "title": "Heizkörperregler",
+                  "enum": [
+                    "thermostat"
+                  ]
+                },
+                {
+                  "title": "Schalter und Lampe",
+                  "enum": [
+                    "switch-lightbulb"
+                  ]
+                }
+              ],
+              "description": "Der Typ der Geräte in der Gruppe."
+            },
+            "accType": {
+              "title": "Gerätetyp",
+              "type": "string",
+              "condition": {
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].active && !model.smarthome[arrayIndices[0]].group } catch(e){ return false }"
+              },
+              "oneOf": [
+                {
+                  "title": "Taster",
+                  "enum": [
+                    "button"
+                  ]
+                },
+                {
+                  "title": "Schalter",
+                  "enum": [
+                    "switch"
+                  ]
+                },
+                {
+                  "title": "Rollladen",
+                  "enum": [
+                    "blind"
+                  ]
+                },
+                {
+                  "title": "Kontaktsensor",
+                  "enum": [
+                    "contact"
+                  ]
+                },
+                {
+                  "title": "Heizkörperregler",
+                  "enum": [
+                    "thermostat"
+                  ]
+                },
+                {
+                  "title": "Lampe",
+                  "enum": [
+                    "lightbulb"
+                  ]
+                },
+                {
+                  "title": "Temperatursensor",
+                  "enum": [
+                    "temperature"
+                  ]
+                },
+                {
+                  "title": "Fenster",
+                  "enum": [
+                    "window"
+                  ]
+                },
+                {
+                  "title": "Rauchmelder",
+                  "enum": [
+                    "smoke"
+                  ]
+                },
+                {
+                  "title": "Stromzähler (Smart Energy 250)",
+                  "enum": [
+                    "meter"
+                  ]
+                }
+              ],
+              "description": "Der Typ des Geräts. Stromzähler: Hänge an die AIN -1 für den Strombezug oder -2 für die Einspeisung an. Apple Home zeigt die Leistung als Helligkeitssensor (1 lx = 1 W), die Eve-App zeigt Watt und kWh. Noch nicht an echten Geräten getestet."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "Ein Smart-Home-Gerät. Wähle den Typ, der zum Gerät passt."
+        },
+        "description": "FRITZ!DECT und andere Smart-Home-Geräte, die mit der FRITZ!Box verbunden sind."
+      },
+      "network": {
+        "type": "array",
+        "items": {
+          "title": "Netzwerkgeräte",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Aktiv",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, wird das Gerät überwacht."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name des Geräts in Telegram und im Log."
+            },
+            "address": {
+              "title": "Adresse",
+              "type": "string",
+              "description": "Die IP- oder MAC-Adresse des Geräts.",
+              "condition": {
+                "functionBody": "try { return model.network[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "polling": {
+              "title": "Abfrage",
+              "type": "integer",
+              "description": "So oft wird das Gerät geprüft, in Sekunden. Mindestens 10. Leer = 30.",
+              "placeholder": 30,
+              "minimum": 10,
+              "condition": {
+                "functionBody": "try { return model.network[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "onDelay": {
+              "title": "Verzögerung beim Ankommen",
+              "type": "integer",
+              "description": "So viele Sekunden wartet das Plugin, bevor das Gerät als anwesend gilt. Leer oder 0 = keine zusätzliche Wartezeit, es schaltet bei einer der nächsten Abfragen.",
+              "condition": {
+                "functionBody": "try { return model.network[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "offDelay": {
+              "title": "Verzögerung beim Gehen",
+              "type": "integer",
+              "description": "So viele Sekunden wartet das Plugin, bevor das Gerät als abwesend gilt. 180 ist ein guter Wert für Handys, weil sie das WLAN kurz verlassen, wenn sie schlafen oder neu starten. Leer oder 0 = keine zusätzliche Wartezeit, es schaltet bei einer der nächsten Abfragen.",
+              "condition": {
+                "functionBody": "try { return model.network[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "Ein Gerät, dessen Verbindung du sehen möchtest."
+        },
+        "description": "Überwacht, ob ein Gerät in deinem Netzwerk online ist."
+      },
+      "childLock": {
+        "type": "array",
+        "items": {
+          "title": "Kindersicherung",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Aktiv",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, erscheint das Gerät in Apple Home."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name des Geräts in Apple Home."
+            },
+            "ips": {
+              "title": "IP-Adressen",
+              "type": "array",
+              "condition": {
+                "functionBody": "try { return model.childLock[arrayIndices[0]].active } catch(e){ return false }"
+              },
+              "items": {
+                "title": "IP-Adresse",
+                "type": "string",
+                "description": "Die IP-Adresse eines Geräts."
+              },
+              "description": "IP-Adressen der Geräte, die dieser Schalter steuert."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "Ein Schalter für ein oder mehrere Geräte."
+        },
+        "description": "Schalter, die Geräten den Internetzugang sperren oder erlauben."
+      },
+      "callmonitor": {
+        "titel": "Callmonitor",
+        "type": "object",
+        "properties": {
+          "active": {
+            "title": "Aktiv",
+            "description": "Schaltet den Anrufmonitor ein.",
+            "type": "boolean"
+          },
+          "group": {
+            "title": "Zusammenfassen",
+            "description": "Fasst den Sensor für eingehende und den für ausgehende Anrufe zu einem zusammen.",
+            "type": "boolean",
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            }
+          },
+          "ip": {
+            "title": "IP-Adresse",
+            "type": "string",
+            "placeholder": "192.168.178.1",
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            },
+            "description": "IP-Adresse der FRITZ!Box. (Hauptgerät)"
+          },
+          "port": {
+            "title": "Port des Anrufmonitors",
+            "type": "integer",
+            "placeholder": 1012,
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            },
+            "description": "Auf diesem Port meldet die FRITZ!Box die Anrufe."
+          },
+          "countryPrefix": {
+            "title": "Landesvorwahl",
+            "type": "string",
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            },
+            "description": "Wenn deine FRITZ!Box keine Internettelefonie hat, trage hier deine Landesvorwahl ein (z. B. 49, 0049 oder +49)."
+          },
+          "cityPrefix": {
+            "title": "Ortsvorwahl",
+            "type": "string",
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            },
+            "description": "Wenn deine FRITZ!Box keine Internettelefonie hat, trage hier deine Ortsvorwahl ein (z. B. 030)."
+          },
+          "incomingFrom": {
+            "title": "Eingehende Anrufe von",
+            "type": "array",
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            },
+            "items": {
+              "title": "Rufnummer",
+              "type": "string",
+              "description": "Rufnummer des Anrufers. (Wenn eine Nummer eingetragen ist, löst der Sensor nur bei dieser Nummer aus.)"
+            },
+            "description": "Nur auf Anrufe von diesen Nummern reagieren. Leer = alle."
+          },
+          "incomingTo": {
+            "title": "Eingehende Anrufe an",
+            "type": "array",
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            },
+            "items": {
+              "title": "Rufnummer",
+              "type": "string",
+              "description": "Deine eigene Rufnummer, die angerufen wird. (Wenn eine Nummer eingetragen ist, löst der Sensor nur bei dieser Nummer aus.)"
+            },
+            "description": "Nur auf Anrufe an diese eigenen Nummern reagieren. Leer = alle. Wird nicht beachtet, wenn „Eingehende Anrufe von“ ausgefüllt ist."
+          },
+          "outgoingFrom": {
+            "title": "Ausgehende Anrufe von",
+            "type": "array",
+            "condition": {
+              "functionBody": "try { return model.callmonitor.active } catch(e){ return false }"
+            },
+            "items": {
+              "title": "Rufnummer",
+              "type": "string",
+              "description": "Deine eigene Rufnummer, von der angerufen wird. (Wenn eine Nummer eingetragen ist, löst der Sensor nur bei dieser Nummer aus.)"
+            },
+            "description": "Nur auf Anrufe von diesen eigenen Nummern reagieren. Leer = alle."
+          }
+        }
+      },
+      "extras": {
+        "titel": "Extras",
+        "type": "object",
+        "properties": {
+          "alarm": {
+            "title": "Alarm",
+            "type": "object",
+            "properties": {
+              "active": {
+                "title": "Aktiv",
+                "description": "Wenn eingeschaltet, erscheint ein Alarm-Schalter in Apple Home. (Deine FRITZ!Box muss dafür Internettelefonie haben.)",
+                "type": "boolean"
+              },
+              "duration": {
+                "title": "Dauer",
+                "type": "integer",
+                "condition": {
+                  "functionBody": "try { return model.extras.alarm.active } catch(e){ return false }"
+                },
+                "description": "Nach so vielen Sekunden wird aufgelegt. Leer = es klingelt, bis du den Schalter ausschaltest."
+              },
+              "telNr": {
+                "title": "Telefonnummer",
+                "type": "string",
+                "condition": {
+                  "functionBody": "try { return model.extras.alarm.active } catch(e){ return false }"
+                },
+                "description": "Diese Nummer wird bei Alarm angerufen."
+              },
+              "accType": {
+                "title": "Gerätetyp",
+                "condition": {
+                  "functionBody": "try { return model.extras.alarm.active } catch(e){ return false }"
+                },
+                "type": "string",
+                "oneOf": [
+                  {
+                    "title": "Schalter",
+                    "enum": [
+                      "switch"
+                    ]
+                  },
+                  {
+                    "title": "Eigenschaft",
+                    "enum": [
+                      "characteristic"
+                    ]
+                  }
+                ],
+                "description": "So erscheint das Gerät in Apple Home."
+              }
+            },
+            "description": "Alarm-Schalter für Apple Home (die FRITZ!Box braucht dafür Internettelefonie)."
+          },
+          "wakeup": {
+            "title": "Weckruf",
+            "type": "object",
+            "properties": {
+              "active": {
+                "title": "Aktiv",
+                "description": "Wenn eingeschaltet, erscheint ein Weckruf-Schalter in Apple Home. (Deine FRITZ!Box muss dafür Internettelefonie haben.)",
+                "type": "boolean"
+              },
+              "duration": {
+                "title": "Dauer",
+                "condition": {
+                  "functionBody": "try { return model.extras.wakeup.active } catch(e){ return false }"
+                },
+                "type": "integer",
+                "description": "Nach so vielen Sekunden wird aufgelegt. Leer = es klingelt, bis du den Schalter ausschaltest."
+              },
+              "internNr": {
+                "title": "Interne Rufnummer",
+                "type": "string",
+                "condition": {
+                  "functionBody": "try { return model.extras.wakeup.active } catch(e){ return false }"
+                },
+                "description": "Diese interne Nummer wird beim Weckruf angerufen. (z. B. **620)"
+              },
+              "accType": {
+                "title": "Gerätetyp",
+                "condition": {
+                  "functionBody": "try { return model.extras.wakeup.active } catch(e){ return false }"
+                },
+                "type": "string",
+                "oneOf": [
+                  {
+                    "title": "Schalter",
+                    "enum": [
+                      "switch"
+                    ]
+                  },
+                  {
+                    "title": "Eigenschaft",
+                    "enum": [
+                      "characteristic"
+                    ]
+                  }
+                ],
+                "description": "So erscheint das Gerät in Apple Home."
+              }
+            },
+            "description": "Weckruf-Schalter für Apple Home (die FRITZ!Box braucht dafür Internettelefonie)."
+          },
+          "ringlock": {
+            "title": "Klingelsperre",
+            "type": "object",
+            "properties": {
+              "active": {
+                "title": "Aktiv",
+                "description": "Wenn eingeschaltet, erscheint ein Schalter für die Klingelsperre in Apple Home.",
+                "type": "boolean"
+              },
+              "DECTphones": {
+                "title": "DECT-Telefone",
+                "type": "integer",
+                "condition": {
+                  "functionBody": "try { return model.extras.ringlock.active } catch(e){ return false }"
+                },
+                "description": "Anzahl der DECT-Telefone."
+              },
+              "start": {
+                "title": "Beginn",
+                "type": "string",
+                "condition": {
+                  "functionBody": "try { return model.extras.ringlock.active } catch(e){ return false }"
+                },
+                "description": "Ab dieser Uhrzeit gilt die Klingelsperre. (z. B. 14:00)"
+              },
+              "end": {
+                "title": "Ende",
+                "type": "string",
+                "condition": {
+                  "functionBody": "try { return model.extras.ringlock.active } catch(e){ return false }"
+                },
+                "description": "Bis zu dieser Uhrzeit gilt die Klingelsperre. (z. B. 22:00)"
+              },
+              "accType": {
+                "title": "Gerätetyp",
+                "type": "string",
+                "condition": {
+                  "functionBody": "try { return model.extras.ringlock.active } catch(e){ return false }"
+                },
+                "oneOf": [
+                  {
+                    "title": "Schalter",
+                    "enum": [
+                      "switch"
+                    ]
+                  },
+                  {
+                    "title": "Eigenschaft",
+                    "enum": [
+                      "characteristic"
+                    ]
+                  }
+                ],
+                "description": "So erscheint das Gerät in Apple Home."
+              }
+            },
+            "description": "Schalter für die Klingelsperre (nicht stören) in Apple Home."
+          },
+          "phoneBook": {
+            "title": "Telefonbuch",
+            "type": "object",
+            "properties": {
+              "active": {
+                "title": "Aktiv",
+                "description": "Wenn eingeschaltet, erscheint ein Schalter für das Telefonbuch in Apple Home.",
+                "type": "boolean"
+              },
+              "blacklists": {
+                "title": "Sperrlisten",
+                "type": "array",
+                "condition": {
+                  "functionBody": "try { return model.extras.phoneBook.active } catch(e){ return false }"
+                },
+                "items": {
+                  "title": "Name",
+                  "type": "string",
+                  "description": "Name des Telefonbuchs in der FRITZ!Box, das als Sperrliste dient."
+                },
+                "description": "Anrufe von und an Nummern aus diesen Telefonbüchern lösen den Anrufmonitor nicht aus und schicken keine Nachricht. Nummern unter „Eingehende Anrufe von“ werden immer gemeldet."
+              },
+              "accType": {
+                "title": "Gerätetyp",
+                "type": "string",
+                "condition": {
+                  "functionBody": "try { return model.extras.phoneBook.active } catch(e){ return false }"
+                },
+                "oneOf": [
+                  {
+                    "title": "Schalter",
+                    "enum": [
+                      "switch"
+                    ]
+                  },
+                  {
+                    "title": "Eigenschaft",
+                    "enum": [
+                      "characteristic"
+                    ]
+                  }
+                ],
+                "description": "So erscheint das Gerät in Apple Home."
+              }
+            },
+            "description": "Schalter für das Telefonbuch in Apple Home."
+          },
+          "dnsServer": {
+            "title": "DNS-Server",
+            "type": "object",
+            "properties": {
+              "active": {
+                "title": "Aktiv",
+                "description": "Wenn eingeschaltet, erscheint ein Schalter in Apple Home, der zwischen dem DNS-Server deines Anbieters und deinem eigenen wechselt.",
+                "type": "boolean"
+              },
+              "preferredDns": {
+                "title": "Bevorzugter DNS-Server",
+                "type": "string",
+                "placeholder": "8.8.8.8",
+                "condition": {
+                  "functionBody": "try { return model.extras.dnsServer.active } catch(e){ return false }"
+                },
+                "description": "Der bevorzugte DNS-Server."
+              },
+              "alternateDns": {
+                "title": "Alternativer DNS-Server",
+                "type": "string",
+                "placeholder": "8.8.4.4",
+                "condition": {
+                  "functionBody": "try { return model.extras.dnsServer.active } catch(e){ return false }"
+                },
+                "description": "Der alternative DNS-Server."
+              },
+              "accType": {
+                "title": "Gerätetyp",
+                "condition": {
+                  "functionBody": "try { return model.extras.dnsServer.active } catch(e){ return false }"
+                },
+                "type": "string",
+                "oneOf": [
+                  {
+                    "title": "Schalter",
+                    "enum": [
+                      "switch"
+                    ]
+                  },
+                  {
+                    "title": "Eigenschaft",
+                    "enum": [
+                      "characteristic"
+                    ]
+                  }
+                ],
+                "description": "So erscheint das Gerät in Apple Home."
+              }
+            },
+            "description": "Wechselt zwischen dem DNS-Server deines Anbieters und deinem eigenen."
+          },
+          "fallbackInternet": {
+            "title": "Ausfallschutz",
+            "type": "object",
+            "properties": {
+              "active": {
+                "title": "Aktiv",
+                "description": "Wenn eingeschaltet, erscheint ein Schalter in Apple Home, mit dem du den Internetzugang über Mobilfunk umschaltest. (Noch nicht an echten Geräten getestet.)",
+                "type": "boolean"
+              },
+              "provider": {
+                "title": "Anbieter",
+                "type": "string",
+                "condition": {
+                  "functionBody": "try { return model.extras.fallbackInternet.active } catch(e){ return false }"
+                },
+                "description": "Mobilfunkanbieter für den Ausfallschutz."
+              },
+              "onState": {
+                "title": "Eingeschaltet",
+                "condition": {
+                  "functionBody": "try { return model.extras.fallbackInternet.active } catch(e){ return false }"
+                },
+                "type": "integer",
+                "oneOf": [
+                  {
+                    "title": "Internetzugang über Mobilfunk aktiv",
+                    "enum": [
+                      1
+                    ]
+                  },
+                  {
+                    "title": "Ausfallschutz für DSL",
+                    "enum": [
+                      2
+                    ]
+                  },
+                  {
+                    "title": "Ausfallschutz für DSL/WAN",
+                    "enum": [
+                      3
+                    ]
+                  },
+                  {
+                    "title": "Internetzugang über Mobilfunk nicht aktiv",
+                    "enum": [
+                      4
+                    ]
+                  }
+                ],
+                "description": "Die FRITZ!Box kennt 4 Möglichkeiten für den Ausfallschutz. Wähle, welche beim Einschalten gesetzt wird und bei welcher der Schalter als eingeschaltet gilt (1 = Internetzugang über Mobilfunk aktiv, 2 = Ausfallschutz für DSL, 3 = Ausfallschutz für DSL/WAN, 4 = Internetzugang über Mobilfunk nicht aktiv)."
+              },
+              "offState": {
+                "title": "Ausgeschaltet",
+                "condition": {
+                  "functionBody": "try { return model.extras.fallbackInternet.active } catch(e){ return false }"
+                },
+                "type": "integer",
+                "oneOf": [
+                  {
+                    "title": "Internetzugang über Mobilfunk aktiv",
+                    "enum": [
+                      1
+                    ]
+                  },
+                  {
+                    "title": "Ausfallschutz für DSL",
+                    "enum": [
+                      2
+                    ]
+                  },
+                  {
+                    "title": "Ausfallschutz für DSL/WAN",
+                    "enum": [
+                      3
+                    ]
+                  },
+                  {
+                    "title": "Internetzugang über Mobilfunk nicht aktiv",
+                    "enum": [
+                      4
+                    ]
+                  }
+                ],
+                "description": "Die FRITZ!Box kennt 4 Möglichkeiten für den Ausfallschutz. Wähle, welche beim Ausschalten gesetzt wird und bei welcher der Schalter als ausgeschaltet gilt (1 = Internetzugang über Mobilfunk aktiv, 2 = Ausfallschutz für DSL, 3 = Ausfallschutz für DSL/WAN, 4 = Internetzugang über Mobilfunk nicht aktiv)."
+              },
+              "accType": {
+                "title": "Gerätetyp",
+                "condition": {
+                  "functionBody": "try { return model.extras.fallbackInternet.active } catch(e){ return false }"
+                },
+                "type": "string",
+                "oneOf": [
+                  {
+                    "title": "Schalter",
+                    "enum": [
+                      "switch"
+                    ]
+                  },
+                  {
+                    "title": "Eigenschaft",
+                    "enum": [
+                      "characteristic"
+                    ]
+                  }
+                ],
+                "description": "So erscheint das Gerät in Apple Home."
+              }
+            },
+            "description": "Schalter für den Ausfallschutz (Internet über Mobilfunk)."
+          }
+        }
+      },
+      "options": {
+        "titel": "Options",
+        "type": "object",
+        "properties": {
+          "presence": {
+            "title": "Anwesenheit",
+            "type": "object",
+            "properties": {
+              "anyone": {
+                "title": "Sensor „Jemand zu Hause“",
+                "description": "Zeigt in Apple Home einen Sensor, der meldet, ob irgendjemand zu Hause ist.",
+                "type": "boolean"
+              },
+              "guest": {
+                "title": "Sensor „Gäste“",
+                "description": "Zeigt in Apple Home einen Sensor, der meldet, ob jemand im Gast-WLAN ist.",
+                "type": "boolean"
+              },
+              "accType": {
+                "title": "Gerätetyp",
+                "type": "string",
+                "oneOf": [
+                  {
+                    "title": "Anwesenheit",
+                    "enum": [
+                      "occupancy"
+                    ]
+                  },
+                  {
+                    "title": "Bewegung",
+                    "enum": [
+                      "motion"
+                    ]
+                  }
+                ],
+                "description": "So erscheinen die Sensoren „Jemand zu Hause“ und „Gäste“ in Apple Home."
+              }
+            },
+            "description": "Einstellungen für die Anwesenheit."
+          },
+          "reboot": {
+            "title": "Neustart",
+            "type": "object",
+            "properties": {
+              "on": {
+                "title": "Skript beim Neustart",
+                "type": "string",
+                "description": "Dieses Skript wird ausgeführt, wenn der Neustart beginnt."
+              },
+              "off": {
+                "title": "Skript nach dem Neustart",
+                "type": "string",
+                "description": "Dieses Skript wird ausgeführt, wenn der Neustart fertig ist."
+              }
+            },
+            "description": "Skripte, die laufen, wenn die FRITZ!Box neu startet und wenn sie wieder da ist."
+          },
+          "polling": {
+            "title": "Abfrage",
+            "type": "object",
+            "properties": {
+              "timer": {
+                "title": "Abfrage der Werte",
+                "type": "integer",
+                "placeholder": 15,
+                "default": 15,
+                "description": "So oft werden die Werte aktualisiert, in Sekunden."
+              },
+              "timerSmarthomeButtons": {
+                "title": "Abfrage der Taster",
+                "type": "integer",
+                "placeholder": 5,
+                "description": "So oft werden Taster geprüft, in Sekunden. Leer = 5. Ein Druck wird spätestens nach dieser Zeit bemerkt."
+              },
+              "exclude": {
+                "title": "Ausnahmen",
+                "type": "array",
+                "items": {
+                  "title": "Funktion oder Name",
+                  "type": "string",
+                  "description": "Zum Beispiel wifi_2ghz, wps, led, lock, dect, aw, deflection, ringlock oder der Name der FRITZ!Box."
+                },
+                "description": "Funktionen der FRITZ!Box, die nicht im Hintergrund aktualisiert werden. Ihr Zustand wird nur gelesen, wenn du Apple Home öffnest."
+              }
+            },
+            "required": [
+              "timer"
+            ],
+            "description": "So oft fragt das Plugin die FRITZ!Box nach neuen Werten."
+          },
+          "status": {
+            "title": "Status-Sensoren",
+            "type": "object",
+            "properties": {
+              "internet": {
+                "title": "Internet-Sensor",
+                "description": "Kontaktsensor, der sich öffnet, wenn die FRITZ!Box keine Internetverbindung hat. Praktisch für Automationen.",
+                "type": "boolean"
+              },
+              "update": {
+                "title": "Update-Sensor",
+                "description": "Kontaktsensor, der sich öffnet, wenn es ein neues FRITZ!OS gibt (wird alle 6 Stunden geprüft).",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "telegram": {
+        "titel": "Options",
+        "type": "object",
+        "properties": {
+          "active": {
+            "title": "Aktiv",
+            "description": "Schaltet Telegram ein.",
+            "type": "boolean"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string",
+            "description": "Token deines Telegram-Bots.",
+            "condition": {
+              "functionBody": "try { return model.telegram.active } catch(e){ return false }"
+            }
+          },
+          "chatID": {
+            "title": "Chat-ID",
+            "type": "string",
+            "description": "Chat-ID bei Telegram.",
+            "condition": {
+              "functionBody": "try { return model.telegram.active } catch(e){ return false }"
+            }
+          },
+          "messages": {
+            "title": "Nachrichten",
+            "type": "object",
+            "properties": {
+              "presence": {
+                "title": "Anwesenheit",
+                "type": "object",
+                "properties": {
+                  "user_in": {
+                    "title": "Person kommt",
+                    "type": "string",
+                    "description": "Nachricht, wenn die Person nach Hause kommt. (@ wird durch den Namen ersetzt.)"
+                  },
+                  "user_out": {
+                    "title": "Person geht",
+                    "type": "string",
+                    "description": "Nachricht, wenn die Person nicht mehr zu Hause ist. (@ wird durch den Namen ersetzt.)"
+                  },
+                  "anyone_in": {
+                    "title": "Jemand ist da",
+                    "type": "string",
+                    "description": "Nachricht, wenn jemand zu Hause ist."
+                  },
+                  "anyone_out": {
+                    "title": "Niemand ist da",
+                    "type": "string",
+                    "description": "Nachricht, wenn niemand mehr zu Hause ist."
+                  },
+                  "guest_in": {
+                    "title": "Gast ist da",
+                    "type": "string",
+                    "description": "Nachricht, wenn sich jemand mit dem Gast-WLAN verbindet."
+                  },
+                  "guest_out": {
+                    "title": "Kein Gast da",
+                    "type": "string",
+                    "description": "Nachricht, wenn niemand mehr mit dem Gast-WLAN verbunden ist."
+                  }
+                },
+                "description": "Nachrichten, wenn jemand kommt oder geht."
+              },
+              "callmonitor": {
+                "title": "Anrufmonitor",
+                "type": "object",
+                "properties": {
+                  "incoming": {
+                    "title": "Eingehender Anruf",
+                    "type": "string",
+                    "description": "Nachricht bei einem eingehenden Anruf. (@ wird durch Name oder Nummer des Anrufers ersetzt, % durch deine eigene Nummer.)"
+                  },
+                  "outgoing": {
+                    "title": "Ausgehender Anruf",
+                    "type": "string",
+                    "description": "Nachricht bei einem ausgehenden Anruf. (@ wird durch Name oder Nummer des Angerufenen ersetzt, % durch deine eigene Nummer.)"
+                  },
+                  "disconnected": {
+                    "title": "Anruf beendet",
+                    "type": "string",
+                    "description": "Nachricht, wenn der Anruf beendet ist. (@ wird durch Name oder Nummer der anderen Seite ersetzt, % durch deine eigene Nummer.)"
+                  }
+                },
+                "description": "Nachrichten bei Anrufen."
+              },
+              "alarm": {
+                "title": "Alarm",
+                "type": "object",
+                "properties": {
+                  "activated": {
+                    "title": "Alarm an",
+                    "type": "string",
+                    "description": "Nachricht, wenn der Alarm eingeschaltet wird."
+                  },
+                  "deactivated": {
+                    "title": "Alarm aus",
+                    "type": "string",
+                    "description": "Nachricht, wenn der Alarm ausgeschaltet wird."
+                  }
+                },
+                "description": "Nachrichten für den Alarm."
+              },
+              "reboot": {
+                "title": "Neustart",
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "title": "Beginn",
+                    "type": "string",
+                    "description": "Nachricht, wenn der Neustart beginnt oder das Gerät nicht erreichbar ist."
+                  },
+                  "finish": {
+                    "title": "Fertig",
+                    "type": "string",
+                    "description": "Nachricht, wenn der Neustart fertig ist oder das Gerät wieder erreichbar ist."
+                  }
+                },
+                "description": "Nachrichten, wenn die FRITZ!Box neu startet."
+              },
+              "network": {
+                "title": "Netzwerkgeräte",
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "title": "Gerät online",
+                    "type": "string",
+                    "description": "Nachricht, wenn das Gerät im Netzwerk ist. (@ wird durch den Namen des Geräts ersetzt.)"
+                  },
+                  "off": {
+                    "title": "Gerät offline",
+                    "type": "string",
+                    "description": "Nachricht, wenn das Gerät NICHT mehr im Netzwerk ist. (@ wird durch den Namen des Geräts ersetzt.)"
+                  }
+                },
+                "description": "Nachrichten, wenn ein überwachtes Gerät online oder offline geht."
+              },
+              "outlet": {
+                "title": "Steckdose",
+                "type": "object",
+                "properties": {
+                  "started": {
+                    "title": "Gestartet",
+                    "type": "string",
+                    "description": "Nachricht, wenn das Gerät startet. (Verbrauch gleich oder über dem Startwert)"
+                  },
+                  "finished": {
+                    "title": "Fertig",
+                    "type": "string",
+                    "description": "Nachricht, wenn das Gerät fertig ist. (Verbrauch unter dem Startwert)"
+                  }
+                },
+                "description": "Nachrichten für Steckdosen (Gerät gestartet oder fertig)."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "layout": [
+    "name",
+    {
+      "title": "Log",
+      "orderable": false,
+      "expandable": true,
+      "expanded": false,
+      "type": "section",
+      "items": [
+        "debug",
+        "warn",
+        "error",
+        "extendedError"
+      ]
+    },
+    {
+      "title": "Geräte",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "devices",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Gerät hinzufügen",
+          "items": [
+            "devices[].active",
+            "devices[].name",
+            "devices[].host",
+            "devices[].port",
+            "devices[].connection",
+            "devices[].master",
+            {
+              "key": "devices[]",
+              "type": "section",
+              "title": "Anmeldung",
+              "expandable": true,
+              "expanded": false,
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              },
+              "items": [
+                "devices[].username",
+                "devices[].password"
+              ]
+            },
+            {
+              "key": "devices[]",
+              "type": "section",
+              "title": "Erweitert",
+              "expandable": true,
+              "expanded": false,
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              },
+              "items": [
+                "devices[].wifiUnits",
+                "devices[].oldFW",
+                "devices[].readOnly",
+                "devices[].hide",
+                "devices[].ssl",
+                "devices[].tr064"
+              ]
+            },
+            {
+              "key": "devices[]",
+              "type": "section",
+              "title": "Hersteller und Modell",
+              "expandable": true,
+              "expanded": false,
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              },
+              "items": [
+                "devices[].manufacturer",
+                "devices[].model",
+                "devices[].serialNumber"
+              ]
+            },
+            {
+              "key": "devices[]",
+              "type": "section",
+              "title": "Optionen",
+              "expandable": true,
+              "expanded": false,
+              "condition": {
+                "functionBody": "try { return model.devices[arrayIndices[0]].active } catch(e){ return false }"
+              },
+              "items": [
+                "devices[].options.wifi_2ghz",
+                "devices[].options.wifi_5ghz",
+                "devices[].options.wifi_guest",
+                "devices[].options.wps",
+                "devices[].options.dect",
+                "devices[].options.aw",
+                "devices[].options.deflection",
+                "devices[].options.led",
+                "devices[].options.lock",
+                "devices[].options.broadband",
+                "devices[].options.reconnect"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Extras",
+      "orderable": false,
+      "expandable": true,
+      "expanded": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "extras",
+          "type": "section",
+          "title": "Alarm",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "extras.alarm.active",
+            "extras.alarm.telNr",
+            "extras.alarm.duration",
+            "extras.alarm.accType"
+          ]
+        },
+        {
+          "key": "extras",
+          "type": "section",
+          "title": "Weckruf",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "extras.wakeup.active",
+            "extras.wakeup.internNr",
+            "extras.wakeup.duration",
+            "extras.wakeup.accType"
+          ]
+        },
+        {
+          "key": "extras",
+          "type": "section",
+          "title": "Klingelsperre",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "extras.ringlock.active",
+            "extras.ringlock.DECTphones",
+            "extras.ringlock.start",
+            "extras.ringlock.end",
+            "extras.ringlock.accType"
+          ]
+        },
+        {
+          "key": "extras",
+          "type": "section",
+          "title": "Telefonbuch",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "extras.phoneBook.active",
+            "extras.phoneBook.accType",
+            {
+              "key": "extras.phoneBook.blacklists",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": true,
+              "buttonText": "Sperrliste hinzufügen",
+              "items": [
+                "extras.phoneBook.blacklists[]"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "extras",
+          "type": "section",
+          "title": "DNS-Server",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "extras.dnsServer.active",
+            "extras.dnsServer.preferredDns",
+            "extras.dnsServer.alternateDns",
+            "extras.dnsServer.accType"
+          ]
+        },
+        {
+          "key": "extras",
+          "type": "section",
+          "title": "Ausfallschutz",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "extras.fallbackInternet.active",
+            "extras.fallbackInternet.provider",
+            "extras.fallbackInternet.onState",
+            "extras.fallbackInternet.offState",
+            "extras.fallbackInternet.accType"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Anwesenheit",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "presence",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Person hinzufügen",
+          "items": [
+            "presence[].active",
+            "presence[].name",
+            "presence[].address",
+            "presence[].accType",
+            "presence[].onDelay",
+            "presence[].offDelay",
+            "presence[].blockTelegram",
+            {
+              "key": "presence[]",
+              "type": "section",
+              "title": "Ping",
+              "expandable": true,
+              "expanded": false,
+              "condition": {
+                "functionBody": "try { return model.presence[arrayIndices[0]].active } catch(e){ return false }"
+              },
+              "items": [
+                "presence[].ping",
+                "presence[].threshold"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Kindersicherung",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "childLock",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Kindersicherung hinzufügen",
+          "items": [
+            "childLock[].active",
+            "childLock[].name",
+            "childLock[].ips",
+            {
+              "key": "childLock[].ips",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": true,
+              "buttonText": "IP-Adresse hinzufügen",
+              "items": [
+                "childLock[].ips[]"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wake on LAN",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "wol",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Gerät hinzufügen",
+          "items": [
+            "wol[].active",
+            "wol[].name",
+            "wol[].address"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Smart Home",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "smarthome",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Smart-Home-Gerät hinzufügen",
+          "items": [
+            "smarthome[].active",
+            "smarthome[].name",
+            "smarthome[].group",
+            "smarthome[].ain",
+            "smarthome[].accType",
+            "smarthome[].accTypeGroup",
+            {
+              "key": "smarthome[]",
+              "title": "Erweitert",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": false,
+              "condition": {
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].active } catch(e){ return false }"
+              },
+              "items": [
+                "smarthome[].readOnly",
+                "smarthome[].energy",
+                "smarthome[].startValue",
+                "smarthome[].externTemperatureSensor",
+                "smarthome[].temperature",
+                "smarthome[].humidity",
+                "smarthome[].window",
+                "smarthome[].openWindow",
+                "smarthome[].brightness",
+                "smarthome[].color",
+                "smarthome[].battery",
+                "smarthome[].longPress",
+                "smarthome[].buttons"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Anrufmonitor",
+      "orderable": false,
+      "expandable": true,
+      "expanded": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "callmonitor",
+          "type": "object",
+          "items": [
+            "callmonitor.active",
+            "callmonitor.group",
+            "callmonitor.ip",
+            "callmonitor.port",
+            "callmonitor.countryPrefix",
+            "callmonitor.cityPrefix",
+            {
+              "key": "callmonitor.incomingFrom",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": false,
+              "buttonText": "Rufnummer hinzufügen",
+              "items": [
+                "callmonitor.incomingFrom[]"
+              ]
+            },
+            {
+              "key": "callmonitor.incomingTo",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": false,
+              "buttonText": "Rufnummer hinzufügen",
+              "items": [
+                "callmonitor.incomingTo[]"
+              ]
+            },
+            {
+              "key": "callmonitor.outgoingFrom",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": false,
+              "buttonText": "Rufnummer hinzufügen",
+              "items": [
+                "callmonitor.outgoingFrom[]"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Netzwerkmonitor",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "network",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Gerät hinzufügen",
+          "items": [
+            "network[].active",
+            "network[].name",
+            "network[].address",
+            "network[].polling",
+            "network[].onDelay",
+            "network[].offDelay"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Optionen",
+      "orderable": false,
+      "expandable": true,
+      "expanded": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "options",
+          "type": "section",
+          "title": "Anwesenheit",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "options.presence.anyone",
+            "options.presence.guest",
+            "options.presence.accType"
+          ]
+        },
+        {
+          "key": "options",
+          "type": "section",
+          "title": "Neustart",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "options.reboot.on",
+            "options.reboot.off"
+          ]
+        },
+        {
+          "key": "options",
+          "type": "section",
+          "title": "Status-Sensoren",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "options.status.internet",
+            "options.status.update"
+          ]
+        },
+        {
+          "key": "options",
+          "type": "section",
+          "title": "Abfrage",
+          "expandable": true,
+          "expanded": false,
+          "orderable": false,
+          "items": [
+            "options.polling.timer",
+            "options.polling.timerSmarthomeButtons",
+            {
+              "key": "options.polling.exclude",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": false,
+              "buttonText": "Hinzufügen",
+              "items": [
+                "options.polling.exclude[]"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Telegram",
+      "orderable": false,
+      "expandable": true,
+      "expanded": false,
+      "type": "section",
+      "items": [
+        "telegram.active",
+        "telegram.token",
+        "telegram.chatID",
+        {
+          "type": "section",
+          "title": "Nachrichten",
+          "condition": {
+            "functionBody": "try { return model.telegram.active === true } catch(e){ return false }"
+          },
+          "orderable": false,
+          "expandable": true,
+          "expanded": false,
+          "items": [
+            {
+              "key": "telegram",
+              "type": "section",
+              "title": "Anwesenheit",
+              "expandable": true,
+              "expanded": false,
+              "orderable": false,
+              "items": [
+                "telegram.messages.presence.user_in",
+                "telegram.messages.presence.user_out",
+                "telegram.messages.presence.anyone_in",
+                "telegram.messages.presence.anyone_out",
+                "telegram.messages.presence.guest_in",
+                "telegram.messages.presence.guest_out"
+              ]
+            },
+            {
+              "key": "telegram",
+              "type": "section",
+              "title": "Anrufmonitor",
+              "expandable": true,
+              "expanded": false,
+              "orderable": false,
+              "items": [
+                "telegram.messages.callmonitor.incoming",
+                "telegram.messages.callmonitor.outgoing",
+                "telegram.messages.callmonitor.disconnected"
+              ]
+            },
+            {
+              "key": "telegram",
+              "type": "section",
+              "title": "Alarm",
+              "expandable": true,
+              "expanded": false,
+              "orderable": false,
+              "items": [
+                "telegram.messages.alarm.activated",
+                "telegram.messages.alarm.deactivated"
+              ]
+            },
+            {
+              "key": "telegram",
+              "type": "section",
+              "title": "Neustart",
+              "expandable": true,
+              "expanded": false,
+              "orderable": false,
+              "items": [
+                "telegram.messages.reboot.start",
+                "telegram.messages.reboot.finish"
+              ]
+            },
+            {
+              "key": "telegram",
+              "type": "section",
+              "title": "Netzwerk",
+              "expandable": true,
+              "expanded": false,
+              "orderable": false,
+              "items": [
+                "telegram.messages.network.on",
+                "telegram.messages.network.off"
+              ]
+            },
+            {
+              "key": "telegram",
+              "type": "section",
+              "title": "Steckdose",
+              "expandable": true,
+              "expanded": false,
+              "orderable": false,
+              "items": [
+                "telegram.messages.outlet.started",
+                "telegram.messages.outlet.finished"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ const { addDevices, compareDevices } = require('../src/setup/devices');
 const { toSetupError } = require('../src/setup/errors');
 const { search } = require('../src/setup/search');
 const { addBox, getLogin, listConfigured } = require('../src/setup/settings');
+const germanForm = require('../i18n/config.schema.de.json');
 
 const silent = () => {};
 logger.configure({ info: silent, warn: silent, error: silent }, {});
@@ -24,6 +25,7 @@ const routes = {
   '/check-configured': ({ settings, index }) => checkConnection(getLogin(settings, index)),
   '/devices': async ({ settings, index }) => compareDevices(settings, await readDevices(getLogin(settings, index))),
   '/add-devices': ({ settings, smarthome, presence }) => addDevices(settings, { smarthome, presence }),
+  '/german-form': () => germanForm,
   '/add': ({ settings, ...entry }) => addBox(settings, entry),
 };
 
