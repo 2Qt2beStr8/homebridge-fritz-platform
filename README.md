@@ -107,21 +107,32 @@ This plugin allows almost full control of **AVM** hardware like:
 - **Telegram**
   - Receive custom messages for occupancy detection (presence), device detection (watch network), incoming/outgoing calls (callmonitor), alarm, router state and outlet usage
 
-Any system capable of running [Homebridge](https://github.com/homebridge/homebridge) can be used to run **homebridge-fritz-platform**. The only need is network access to the device or program in question.
+Any system capable of running [Homebridge](https://github.com/homebridge/homebridge) can be used to run **FritzBox Home**. The only need is network access to the device or program in question.
 
 
 ## Installation
 
 > Compatible with **Homebridge v1.6+** and **Homebridge v2**. Requires **Node.js 20.15.1+, 22, 24 or 26** (Homebridge v2 itself needs at least Node.js 22).
 
+### Updating from version 6
+
+From version 7 on, the platform in the `config.json` is called `FritzBoxHome` instead of `FritzPlatform`. Everything keeps working with the old name, but the settings page can only be used after the switch:
+
+1. Make a backup first (Homebridge UI → **Settings** → **Backup**).
+2. Update the plugin and **restart Homebridge**.
+3. Open the plugin settings and tap **Switch now**. Only the name is changed.
+4. Restart Homebridge together with its user interface (in Docker the whole container).
+
+Your settings, rooms and automations stay.
+
 ### Switching from another version of this plugin
 
 Your existing configuration keeps working, and the accessories and history that Homebridge has stored are picked up again.
 
 1. Make a backup first (Homebridge UI → **Settings** → **Backup**).
-2. **Uninstall** the old package (`homebridge-fritz-platform` or `@minguyen68/homebridge-fritz-platform`). Do not keep two versions installed at the same time: Homebridge could not tell which one owns `FritzPlatform` and would remove the cached accessories.
+2. **Uninstall** the old package (`homebridge-fritz-platform` or `@minguyen68/homebridge-fritz-platform`). Do not keep two versions installed at the same time: Homebridge could not tell which one owns the old platform name `FritzPlatform` and would remove the cached accessories.
 3. Install `@2qt2bestr8/homebridge-fritz-platform` (see below) and restart Homebridge.
-4. From version 7 on, the platform in the `config.json` is called `FritzBoxHome` instead of `FritzPlatform`. The old name still works. After the update restart Homebridge first. Then open the plugin settings, tap **Switch now** and restart Homebridge together with its user interface (in Docker the whole container). Your settings, rooms and automations stay.
+4. Open the plugin settings, tap **Switch now** to change to the new platform name, and restart Homebridge together with its user interface (in Docker the whole container). Why this is needed is explained [above](#updating-from-version-6).
 
 ### Installing this fork
 
@@ -145,7 +156,7 @@ Installing from a local clone (for development or testing) is described in [docs
 
 ## Setup assistant
 
-From version 6.6.0 on, the plugin settings start with **Set up a FRITZ!Box**. The assistant speaks English and German, depending on the language of the Homebridge UI.
+From version 6.6.0 on, the plugin settings start with **Set up a FRITZ!Box**. If the Homebridge UI is in German, the complete settings page is in German, too. All other languages get it in English.
 
 1. **Search FRITZ!Box** finds FRITZ!Boxes and FRITZ!Repeaters in your network. Tap your device. If nothing is found, enter the address yourself.
 2. Choose the FRITZ!Box user, enter the password and tap **Test connection**. The assistant shows if the login works and which rights are missing.
@@ -210,7 +221,9 @@ If the FRITZ!Box cannot be reached, the sensors keep their last value instead of
 | --- | --- |
 | Plugin cannot log in | User name and password in the `devices` entry; the FRITZ!Box user needs the rights from [docs/Installation.md](docs/Installation.md). |
 | No connection to the box | `host` and `port` (the example uses 49000); *Allow access for applications* and UPnP must be enabled in the FRITZ!Box. |
-| Accessories disappear after an update | Only one package may provide `FritzPlatform`. Uninstall the old plugin first (see *Switching from another version* above). |
+| Accessories disappear after switching to this plugin | Only one version of the plugin may be installed. Uninstall the old one first (see [Switching from another version](#switching-from-another-version-of-this-plugin)). |
+| The settings page only shows "Switch now" or asks for a restart | The platform has a new name since version 7, see [Updating from version 6](#updating-from-version-6). |
+| DNS over TLS is switched off | The "DNS Server" switch turns it off on the FRITZ!Box every time it is used. |
 | Warning about the Node.js version | Supported: Node.js 20.15.1+, 22, 24 and 26. |
 | Something else | Set `"debug": true` in the platform config, restart, and open an issue with the log (see [DEBUG.md](DEBUG.md)). Remove passwords and tokens from the log first! |
 

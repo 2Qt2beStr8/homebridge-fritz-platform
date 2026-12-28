@@ -4,7 +4,7 @@ Normal users should install the plugin from the Homebridge UI or from npm, see t
 
 ## Installing from a local clone
 
-Uninstall every other version of this plugin first. Only one package may provide `FritzPlatform`.
+Uninstall every other version of this plugin first. Only one package may provide the platform names `FritzBoxHome` and `FritzPlatform`.
 
 ```bash
 git clone https://github.com/2Qt2beStr8/homebridge-fritz-platform.git
