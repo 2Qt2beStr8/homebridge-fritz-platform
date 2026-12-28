@@ -1,6 +1,6 @@
 # Changelog
 
-# v6.6.2-beta.1 - 2026-12-28 (test version)
+# v6.6.2 - 2026-12-28
 
 ## Bug Fixes
 - Outlets and electricity meters: if the FRITZ!Box does not know the power, energy or voltage for a moment, the last value is kept. Before, it became 0.
