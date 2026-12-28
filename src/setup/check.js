@@ -26,7 +26,7 @@ const allowed = async (request) => {
   }
 };
 
-const check = async ({ host, port, username, password, ssl }) => {
+const connect = async ({ host, port, username, password, ssl }) => {
   const box = await describe(host, port);
 
   if (box.locked) {
@@ -41,6 +41,12 @@ const check = async ({ host, port, username, password, ssl }) => {
   }
 
   const fritzbox = new Fritzbox({ name: box.name, host: box.host, port: box.port, username, password, ssl });
+
+  return { box, fritzbox };
+};
+
+const check = async (options) => {
+  const { box, fritzbox } = await connect(options);
 
   const login = await allowed(() => fritzbox.exec('urn:DeviceInfo-com:serviceId:DeviceInfo1', 'GetInfo'));
   const settings =
@@ -65,20 +71,50 @@ const check = async ({ host, port, username, password, ssl }) => {
   return { settings: settings !== false, smarthome, devices };
 };
 
-/**
- * Tries the login and tells which rights the FRITZ!Box user has. Nothing is changed in the FRITZ!Box.
- */
-exports.checkConnection = async (options) => {
+// The page must get an answer, even if the FRITZ!Box does not
+const inTime = async (action) => {
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new SetupError('timeout')), TIMEOUT_MS);
   });
 
   try {
-    return await Promise.race([check(options), timeout]);
+    return await Promise.race([action(), timeout]);
   } catch (err) {
     throw toSetupError(err);
   } finally {
     clearTimeout(timer);
   }
 };
+
+/**
+ * Tries the login and tells which rights the FRITZ!Box user has. Nothing is changed in the FRITZ!Box.
+ */
+exports.checkConnection = (options) => inTime(() => check(options));
+
+/**
+ * Smart home devices and network devices of the FRITZ!Box. A list is null if the user has no right for it.
+ */
+exports.readDevices = (options) =>
+  inTime(async () => {
+    const { fritzbox } = await connect(options);
+    const optional = async (request) => {
+      try {
+        return await request();
+      } catch (err) {
+        const error = toSetupError(err);
+
+        if (['rights', 'failed'].includes(error.code)) {
+          return null;
+        }
+
+        throw error;
+      }
+    };
+
+    // one after the other, so that a wrong password is only tried once
+    const hosts = await optional(() => fritzbox.getAllHostsV2());
+    const smarthome = await optional(async () => (await fritzbox.getSmarthomeDevices()).devices);
+
+    return { smarthome, hosts };
+  });

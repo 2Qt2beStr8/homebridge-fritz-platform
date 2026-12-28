@@ -7,7 +7,8 @@
 
 const logger = require('../src/utils/logger');
 const { describe, listUsers } = require('../src/setup/box');
-const { checkConnection } = require('../src/setup/check');
+const { checkConnection, readDevices } = require('../src/setup/check');
+const { addDevices, compareDevices } = require('../src/setup/devices');
 const { toSetupError } = require('../src/setup/errors');
 const { search } = require('../src/setup/search');
 const { addBox, getLogin, listConfigured } = require('../src/setup/settings');
@@ -21,6 +22,8 @@ const routes = {
   '/users': ({ host }) => listUsers(host),
   '/check': ({ host, port, username, password }) => checkConnection({ host, port, username, password, ssl: true }),
   '/check-configured': ({ settings, index }) => checkConnection(getLogin(settings, index)),
+  '/devices': async ({ settings, index }) => compareDevices(settings, await readDevices(getLogin(settings, index))),
+  '/add-devices': ({ settings, smarthome, presence }) => addDevices(settings, { smarthome, presence }),
   '/add': ({ settings, ...entry }) => addBox(settings, entry),
 };
 

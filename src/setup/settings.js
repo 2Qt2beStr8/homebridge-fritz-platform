@@ -5,6 +5,9 @@ const { SetupError } = require('./errors');
 
 const LISTS = ['devices', 'presence', 'childLock', 'wol', 'smarthome', 'network'];
 
+// The plugin creates these itself
+const RESERVED = ['Anyone', 'Guest'];
+
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const section = (value) => (isObject(value) ? value : {});
 const isEmpty = (value) => value === undefined || value === null || value === '';
@@ -18,7 +21,13 @@ const devicesOf = (blocks) =>
 exports.listConfigured = (blocks) =>
   devicesOf(blocks)
     .map((device, index) => ({ index, ...section(device) }))
-    .map(({ index, name, host, port }) => ({ index, name: String(name || ''), host: cleanHost(host), port }))
+    .map(({ index, name, host, port, active, master }) => ({
+      index,
+      name: String(name || ''),
+      host: cleanHost(host),
+      port,
+      master: Boolean(active && master),
+    }))
     .filter((device) => device.host);
 
 /**
@@ -30,17 +39,18 @@ exports.getLogin = (blocks, index) => {
 };
 
 // HomeKit only wants letters, digits and simple characters in names
-exports.toName = (value) =>
+exports.toName = (value, fallback = 'FritzBox') =>
   String(value || '')
     .replace(/FRITZ!\s*/gi, 'Fritz')
     .replace(/[^\p{L}\p{N} '.-]/gu, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') || 'FritzBox';
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') || fallback;
 
 const uniqueName = (name, block) => {
   const used = LISTS.flatMap((key) => (Array.isArray(block[key]) ? block[key] : []))
     .filter(isObject)
-    .map((entry) => String(entry.name));
+    .map((entry) => String(entry.name))
+    .concat(RESERVED);
   let result = name;
 
   for (let i = 2; used.includes(result); i++) {
@@ -48,6 +58,12 @@ const uniqueName = (name, block) => {
   }
 
   return result;
+};
+
+// The form of Homebridge likes to leave an entry without any content behind. It is used for the new one.
+const insert = (list, entry, key) => {
+  const free = list.findIndex((item) => isObject(item) && isEmpty(item.name) && isEmpty(item[key]));
+  return free >= 0 ? list.map((item, i) => (i === free ? entry : item)) : [...list, entry];
 };
 
 /**
@@ -91,11 +107,41 @@ exports.addBox = (blocks, { box, name, username, password, guestWifi, showBox })
     ...(guestWifi ? { options: { wifi_guest: 'switch' } } : {}),
   };
 
-  // The form of Homebridge likes to leave an entry without any content behind. It is used for the new one.
-  const free = devices.findIndex((device) => isObject(device) && isEmpty(device.name) && isEmpty(device.host));
-
-  block.devices = free >= 0 ? devices.map((device, i) => (i === free ? entry : device)) : [...devices, entry];
+  block.devices = insert(devices, entry, 'host');
   result[0] = block;
 
   return { settings: result, name: entry.name };
+};
+
+/**
+ * Entries of a list (for example "smarthome") in the settings.
+ */
+exports.listEntries = (blocks, key) => {
+  const list = Array.isArray(blocks) && section(blocks[0])[key];
+  return Array.isArray(list) ? list.filter(isObject) : [];
+};
+
+/**
+ * Returns the settings with new entries at the end of "smarthome" and "presence". Everything else stays the same.
+ */
+exports.addEntries = (blocks, entries) => {
+  const result = JSON.parse(JSON.stringify(Array.isArray(blocks) ? blocks : []));
+  const block = result[0];
+
+  if (!isObject(block)) {
+    throw new SetupError('settings');
+  }
+
+  Object.entries(entries).forEach(([key, list]) => {
+    if (list.length && !isEmpty(block[key]) && !Array.isArray(block[key])) {
+      throw new SetupError('settings');
+    }
+
+    list.forEach((entry) => {
+      const name = uniqueName(exports.toName(entry.name, 'Device'), block);
+      block[key] = insert(block[key] || [], { active: true, ...entry, name }, key === 'smarthome' ? 'ain' : 'address');
+    });
+  });
+
+  return result;
 };

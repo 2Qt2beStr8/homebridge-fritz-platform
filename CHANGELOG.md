@@ -1,5 +1,15 @@
 # Changelog
 
+# v6.6.0-beta.2 - 2026-12-28 (test version)
+
+## New
+- Setup assistant: reads the smart home devices from the FRITZ!Box and adds the selected ones with AIN, type and options.
+- Setup assistant: phones and other network devices can be selected for presence, the MAC address is filled in.
+- Devices that are already in the settings are marked and can not be added twice.
+
+## Other Changes
+- The field for the address is folded up if a FRITZ!Box was found.
+
 # v6.6.0-beta.1 - 2026-12-28 (test version)
 
 ## New

@@ -14,6 +14,9 @@ const SID = 'fedcba9876543210';
 const SERVICES = {
   'urn:DeviceInfo-com:serviceId:DeviceInfo1': { GetInfo: { NewModelName: 'x' }, GetSecurityPort: null },
   'urn:DeviceConfig-com:serviceId:DeviceConfig1': { 'X_AVM-DE_CreateUrlSID': { 'NewX_AVM-DE_UrlSID': `sid=${SID}` } },
+  'urn:LanDeviceHosts-com:serviceId:Hosts1': {
+    'X_AVM-DE_GetHostListPath': { 'NewX_AVM-DE_HostListPath': '/hosts.xml' },
+  },
   'urn:WLANConfiguration-com:serviceId:WLANConfiguration1': { GetInfo: { NewEnable: '1' } },
 };
 
@@ -30,6 +33,13 @@ exports.startLoginBox = (settings = {}) =>
       users: '<User>anna</User><User last="1">homebridge</User>',
       blockTime: 0,
       rights: ['settings', 'smarthome'],
+      devices:
+        '<device identifier="09995 0000001" id="16" functionbitmask="320"><present>1</present>' +
+        '<name>Thermostat</name></device>',
+      hosts: [
+        ['AA:BB:CC:00:00:01', '192.168.178.50', 1, 'iPhone-Anna'],
+        ['AA:BB:CC:00:00:02', '', 0, 'Tablet'],
+      ],
       requests: [],
       ...settings,
     };
@@ -75,12 +85,16 @@ exports.startLoginBox = (settings = {}) =>
         );
       }
 
+      if (url.pathname === '/hosts.xml') {
+        const item = ([mac, ip, active, name]) =>
+          `<Item><MACAddress>${mac}</MACAddress><IPAddress>${ip}</IPAddress><Active>${active}</Active>` +
+          `<HostName>${name}</HostName><InterfaceType>802.11</InterfaceType></Item>`;
+        return reply(`<List>${box.hosts.map(item).join('')}</List>`);
+      }
+
       if (url.pathname === '/webservices/homeautoswitch.lua') {
         if (url.searchParams.get('sid') !== SID || !box.rights.includes('smarthome')) return reply('', 403);
-        return reply(
-          '<devicelist version="1"><device identifier="09995 0000001" id="16" functionbitmask="320"><present>1</present>' +
-            '<name>Thermostat</name></device></devicelist>'
-        );
+        return reply(`<devicelist version="1">${box.devices}</devicelist>`);
       }
 
       const [, area, index] = url.pathname.split('/');
@@ -122,7 +136,7 @@ exports.startLoginBox = (settings = {}) =>
           return reply('', 401, { 'WWW-Authenticate': `Digest realm="${REALM}", nonce="${NONCE}", qop="auth"` });
         }
 
-        if (/WLAN/.test(ids[index]) && !box.rights.includes('settings')) {
+        if (/WLAN|Hosts1/.test(ids[index]) && !box.rights.includes('settings')) {
           return reply(
             '<s:Envelope><s:Body><s:Fault><detail><UPnPError><errorCode>606</errorCode>' +
               '<errorDescription>Action Not Authorized</errorDescription></UPnPError></detail></s:Fault></s:Body></s:Envelope>',

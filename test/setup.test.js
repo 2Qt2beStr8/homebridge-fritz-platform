@@ -24,6 +24,7 @@ const options = { skip: !installed && 'dependencies not installed (run npm ci)' 
 const load = () => ({
   ...require('../src/setup/box'),
   ...require('../src/setup/check'),
+  ...require('../src/setup/devices'),
   ...require('../src/setup/search'),
   ...require('../src/setup/settings'),
 });
@@ -115,11 +116,11 @@ test('the search finds every FRITZ!Box once and always contains the devices from
   const { search } = load();
 
   await withBox({}, async (_, { host, port }) => {
-    const settings = [{ index: 1, name: 'Mine', host: 'http://127.0.0.1/', port }];
+    const settings = [{ index: 1, name: 'Mine', master: true, host: 'http://127.0.0.1/', port }];
     const found = await search(settings, async () => ['127.0.0.1', '127.0.0.1']);
     assert.strictEqual(found.length, 1);
     assert.strictEqual(found[0].host, host);
-    assert.deepStrictEqual(found[0].configured, { index: 1, name: 'Mine' });
+    assert.deepStrictEqual(found[0].configured, { index: 1, name: 'Mine', master: true });
   });
 
   const [offline] = await search([{ index: 0, name: 'Away', host: '127.0.0.1', port: 1 }], async () => []);
@@ -243,7 +244,9 @@ test('a device from the settings is tested with its saved login', options, () =>
     { devices: [null, { name: 1, host: 'http://fritz.box/', port: 49000, username: 'u', password: 'p' }, {}] },
   ];
 
-  assert.deepStrictEqual(listConfigured(blocks), [{ index: 1, name: '1', host: 'fritz.box', port: 49000 }]);
+  assert.deepStrictEqual(listConfigured(blocks), [
+    { index: 1, name: '1', host: 'fritz.box', port: 49000, master: false },
+  ]);
   assert.deepStrictEqual(getLogin(blocks, 1), {
     host: 'http://fritz.box/',
     port: 49000,
@@ -271,6 +274,102 @@ test('the plugin accepts the new entry', options, () => {
   // and the form of Homebridge knows every setting
   const { properties } = require('../config.schema.json').schema.properties.devices.items;
   Object.keys(settings[0].devices[0]).forEach((key) => assert.ok(properties[key], key));
+});
+
+const element = (ain, name, content) =>
+  `<device identifier="${ain}" id="1" functionbitmask="2"><present>1</present><name>${name}</name>${content}</device>`;
+const warm = '<temperature><celsius>200</celsius><offset>0</offset></temperature>';
+const key = '<button id="1"><name>x</name></button>';
+const power = '<powermeter><power>1</power><energy>1</energy><voltage>1</voltage></powermeter>';
+const DEVICES = [
+  element('1 1', 'Bad', `<battery>50</battery>${warm}<hkr><tist>40</tist><tsoll>40</tsoll></hkr>`),
+  element(
+    '2',
+    'Steckdose',
+    `<switch><state>1</state></switch>${power}${warm}<simpleonoff><state>1</state></simpleonoff>`
+  ),
+  element('3', 'Lampe', '<simpleonoff><state>1</state></simpleonoff><levelcontrol><level>9</level></levelcontrol>'),
+  element('4', 'Rollo', '<etsiunitinfo><unittype>281</unittype></etsiunitinfo>'),
+  element('5', 'Taster 440', `${key}${key}${key}${key}${warm}<humidity><rel_humidity>50</rel_humidity></humidity>`),
+  element('6', 'Taster 400', key + key),
+  element('7', 'Zaehlerkopf', '<battery>50</battery>'),
+  element('7-1', 'Bezug', power),
+  element('8', 'Tuer', '<alert><state>0</state></alert>'),
+  element('9', 'Repeater 100', warm),
+].join('');
+
+test('the devices of the FRITZ!Box are listed with the right settings', options, async () => {
+  const { addDevices, compareDevices, readDevices } = load();
+  const SmarthomeConfig = require('../src/accessories/smarthome/smarthome.config');
+  const PresenceConfig = require('../src/accessories/presence/presence.config');
+  const schema = require('../config.schema.json').schema.properties;
+  const login = { username: 'homebridge', password: 'TopSecret1' };
+
+  await withBox({ devices: DEVICES }, async (_, address) => {
+    const blocks = [
+      {
+        smarthome: [{ name: 'Alt', ain: '1 1', accType: 'thermostat' }],
+        presence: [{ name: 'A', address: 'aa-bb-cc-00-00-01' }],
+      },
+    ];
+    const found = compareDevices(blocks, await readDevices({ ...address, ...login }));
+
+    assert.deepStrictEqual(
+      found.smarthome.map(({ name, type, configured }) => [name, type, configured]),
+      [
+        ['Bad', 'thermostat', true],
+        ['Steckdose', 'outlet', false],
+        ['Lampe', 'lightbulb', false],
+        ['Rollo', 'blind', false],
+        ['Taster 440', 'button', false],
+        ['Taster 400', 'button', false],
+        ['Bezug', 'meter', false],
+        ['Tuer', 'contact', false],
+        ['Repeater 100', 'temperature', false],
+      ]
+    );
+    assert.deepStrictEqual(
+      found.presence.map(({ name, online, configured }) => [name, online, configured]),
+      [
+        ['iPhone-Anna', true, true],
+        ['Tablet', false, false],
+      ]
+    );
+
+    const before = JSON.stringify(blocks);
+    const { settings } = addDevices(blocks, found);
+    assert.strictEqual(JSON.stringify(blocks), before);
+    assert.deepStrictEqual(settings[0].smarthome[0], blocks[0].smarthome[0]);
+    assert.strictEqual(settings[0].smarthome.length, 9, 'the one from the settings is not added again');
+    assert.strictEqual(settings[0].presence.length, 2);
+
+    // the plugin and the form know every setting
+    settings[0].smarthome.slice(1).forEach((entry) => {
+      const config = SmarthomeConfig(entry);
+      assert.ok(config.active && config.ain && config.accType, entry.name);
+      Object.keys(entry).forEach((name) => assert.ok(schema.smarthome.items.properties[name], name));
+    });
+    assert.strictEqual(PresenceConfig(settings[0].presence[1]).address, 'AA:BB:CC:00:00:02');
+    Object.keys(settings[0].presence[1]).forEach((name) => assert.ok(schema.presence.items.properties[name], name));
+    const button = settings[0].smarthome.find((entry) => entry.name === 'Taster 440');
+    assert.deepStrictEqual([button.buttons, button.temperature, button.humidity], [4, true, true]);
+    assert.ok(
+      compareDevices(settings, await readDevices({ ...address, ...login })).smarthome.every((d) => d.configured)
+    );
+  });
+
+  await withBox({ rights: [] }, async (_, address) => {
+    assert.deepStrictEqual(await readDevices({ ...address, ...login }), { smarthome: null, hosts: null });
+  });
+
+  await withBox({}, async (box, address) => {
+    await assert.rejects(readDevices({ ...address, ...login, password: 'wrong' }), code('login'));
+    assert.strictEqual(box.wrongLogins, 1);
+  });
+
+  const guest = addDevices([{}], { presence: [{ name: 'Guest', address: 'AA:BB:CC:00:00:03' }] });
+  assert.strictEqual(guest.settings[0].presence[0].name, 'Guest 2', 'this name belongs to the plugin');
+  assert.throws(() => addDevices([{ smarthome: {} }], { smarthome: [{ ain: '1', name: 'x' }] }), code('settings'));
 });
 
 const libraryInstalled = [root, path.join(root, '..')].some((folder) =>
@@ -327,6 +426,9 @@ test(
       const wrong = await request('/check', { ...login, password: 'AlsoSecret2' });
       assert.strictEqual(wrong.success, false);
       assert.strictEqual(wrong.data.error.code, 'login');
+
+      const devices = await request('/devices', { settings, index: 0 });
+      assert.strictEqual(devices.data.presence.length, 2);
 
       const users = await request('/users', { host: '127.0.0.1' });
       assert.deepStrictEqual(users.data.users, ['anna', 'homebridge']);
