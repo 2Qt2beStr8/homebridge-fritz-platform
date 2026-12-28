@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const {
+  canRename,
   hasNewName,
   hasOldName,
   moveAccessories,
@@ -107,8 +108,15 @@ test('the main bridge gets the new names at the end, a restarted child bridge ch
   const run = (platforms, caches) => {
     const files = setup(t, platforms, caches);
     const api = {
-      user: { configPath: () => files.config, cachedAccessoryPath: () => files.accessories },
-      on: (event, handler) => (api[event] = handler),
+      user: {
+        configPath: () => files.config,
+        cachedAccessoryPath: () => files.accessories,
+        storagePath: () => files.storage,
+      },
+      on: (event, handler) => {
+        const former = api[event];
+        api[event] = () => [former, handler].forEach((call) => call && call());
+      },
     };
     return { ...files, api };
   };
@@ -125,8 +133,51 @@ test('the main bridge gets the new names at the end, a restarted child bridge ch
   const fork = run([{ platform: 'FritzBoxHome', _bridge: child }], { [CHILD]: [accessory('FritzPlatform')] });
   watchPlatformName(fork.api);
   assert.strictEqual(fork.read(CHILD)[0].platform, 'FritzPlatform');
-  assert.strictEqual(fork.api.shutdown, undefined);
+  fork.api.shutdown();
+  assert.strictEqual(fork.read(CHILD)[0].platform, 'FritzPlatform');
 
   // without a config.json
-  watchPlatformName({ user: { configPath: () => '/nowhere', cachedAccessoryPath: () => '/nowhere' }, on: () => {} });
+  watchPlatformName({
+    user: { configPath: () => '/nowhere', cachedAccessoryPath: () => '/nowhere', storagePath: () => '/nowhere' },
+    on: () => {},
+  });
+});
+
+test('the new name is only offered while this version is running', (t) => {
+  const { argv } = process;
+  t.after(() => (process.argv = argv));
+  const main = { platforms: [{ platform: 'FritzPlatform' }] };
+  const onChild = { platforms: [{ platform: 'FritzPlatform', _bridge: child }] };
+
+  const start = (config, fork) => {
+    const files = setup(t, config.platforms, {});
+    const shutdown = [];
+    process.argv = [argv[0], fork ? '/x/dist/childBridgeFork.js' : '/x/bin/homebridge'];
+    // version 6 leaves no note
+    assert.strictEqual(canRename(config, files.storage), false);
+    watchPlatformName({
+      user: {
+        configPath: () => files.config,
+        cachedAccessoryPath: () => files.accessories,
+        storagePath: () => files.storage,
+      },
+      on: (event, handler) => shutdown.push(handler),
+    });
+    return { ...files, stop: () => shutdown.forEach((handler) => handler()) };
+  };
+
+  const first = start(main, false);
+  assert.strictEqual(canRename(main, first.storage), true);
+  first.stop();
+  assert.strictEqual(canRename(main, first.storage), false);
+
+  // only the child bridge was restarted after the update
+  const second = start(onChild, true);
+  assert.strictEqual(canRename(onChild, second.storage), true);
+  assert.strictEqual(canRename(main, second.storage), false);
+
+  // a note of a process that crashed
+  const { pid } = require('node:child_process').spawnSync(process.execPath, ['-e', '']);
+  fs.writeFileSync(path.join(second.storage, 'fritzbox', 'running-child.json'), JSON.stringify({ pid }));
+  assert.strictEqual(canRename(onChild, second.storage), false);
 });

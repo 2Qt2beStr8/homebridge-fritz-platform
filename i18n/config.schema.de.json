@@ -1204,7 +1204,7 @@
             "properties": {
               "active": {
                 "title": "Aktiv",
-                "description": "Wenn eingeschaltet, erscheint ein Schalter in Apple Home, der zwischen dem DNS-Server deines Anbieters und deinem eigenen wechselt.",
+                "description": "Wenn eingeschaltet, erscheint ein Schalter in Apple Home, der zwischen dem DNS-Server deines Anbieters und deinem eigenen wechselt. Achtung: Bei jedem Schalten, ein oder aus, wird auf der FRITZ!Box auch DNS over TLS (verschlüsselte Namensauflösung) ausgeschaltet. Benutze den Schalter nicht, wenn du DNS over TLS brauchst.",
                 "type": "boolean"
               },
               "preferredDns": {

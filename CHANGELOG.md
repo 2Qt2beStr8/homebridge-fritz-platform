@@ -1,5 +1,15 @@
 # Changelog
 
+# v7.0.1 - 2026-12-28
+
+**Update from version 6: restart Homebridge first, then tap "Switch now".**
+
+## Bug Fixes
+- "Switch now" is only offered when version 7 is running. If it was tapped after an update from version 6 without a restart in between, and the plugin runs on the main bridge, the stored accessories did not get the new name and were removed. Until the restart the settings page asks for it.
+
+## Other Changes
+- DNS Server: the help text says that this switch also turns off DNS over TLS on the FRITZ!Box.
+
 # v7.0.0 - 2026-12-28
 
 ## New Name
@@ -7,7 +17,7 @@
 
 ## What You Have to Do
 - Nothing at first: configurations with the old name keep working after the update.
-- To change the settings, open them and tap "Switch now". Only the name is changed, after a backup of the configuration. Then restart Homebridge together with its user interface (in Docker the whole container).
+- To change the settings, restart Homebridge first, then open them and tap "Switch now". Only the name is changed, after a backup of the configuration. Then restart Homebridge together with its user interface (in Docker the whole container).
 - Rooms, names and automations in Apple Home stay, because the stored accessories get the new name, too.
 
 Please make a backup of Homebridge before the switch.

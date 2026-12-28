@@ -12,6 +12,7 @@
  * rights       the user has no right for this
  * timeout      the FRITZ!Box did not finish in time
  * exists       this FRITZ!Box is already in the settings
+ * restartFirst Homebridge still runs a former version of the plugin
  * settings     the settings contain a mistake, so nothing can be added
  * failed       everything else, see "detail"
  */

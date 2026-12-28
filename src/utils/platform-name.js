@@ -82,12 +82,60 @@ const moveAccessories = (configPath, accessoryPath, { onlyMainBridge = false } =
 // A child bridge that is restarted alone still runs with the name it had when Homebridge was started
 const isChildBridge = () => /childBridgeFork/.test(String(process.argv[1]));
 
+/*
+ * On the main bridge the accessories only get the new name if this version is already running when Homebridge is
+ * stopped. After an update from version 6 the old one runs until the restart. So the running plugin leaves a note with
+ * its process id, and the settings page offers the new name only if this process is still there.
+ */
+const noteFile = (storagePath, child) => path.join(storagePath, 'fritzbox', `running-${child ? 'child' : 'main'}.json`);
+
+const writeNote = (storagePath, child) => {
+  const file = noteFile(storagePath, child);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ pid: process.pid }));
+};
+
+const isRunning = (storagePath, child) => {
+  try {
+    const { pid } = readJson(noteFile(storagePath, child));
+    if (!Number.isInteger(pid) || pid <= 0) return false;
+    process.kill(pid, 0); // only asks if the process exists
+    return true;
+  } catch (err) {
+    return err.code === 'EPERM'; // it exists, but belongs to another user
+  }
+};
+
+const removeNote = (storagePath, child) => {
+  const file = noteFile(storagePath, child);
+  if (readJson(file).pid === process.pid) fs.unlinkSync(file);
+};
+
 /**
  * Called when Homebridge loads the plugin. At a start of Homebridge this is before the child bridges are started. The
  * main bridge has read its accessories by then, so they get the new name at the end of the run before.
  */
 const watchPlatformName = (api) => {
-  if (isChildBridge() || !api.user || typeof api.user.configPath !== 'function') return;
+  if (!api.user || typeof api.user.configPath !== 'function') return;
+
+  const child = isChildBridge();
+  const storagePath = api.user.storagePath();
+
+  try {
+    if (hasOldName(readJson(api.user.configPath()))) writeNote(storagePath, child);
+  } catch {
+    // without the note the settings page asks for a restart
+  }
+
+  api.on('shutdown', () => {
+    try {
+      removeNote(storagePath, child);
+    } catch {
+      // there was none
+    }
+  });
+
+  if (child) return;
 
   const move = (options) => {
     try {
@@ -120,6 +168,15 @@ const hasOldName = (config) => {
   return names.length === 1 && names[0] === OLD_PLATFORM_NAME;
 };
 
+/**
+ * Can the name be changed without losing accessories? A child bridge gets the new names at the next start of Homebridge
+ * in any case, the main bridge only if this version is running on it.
+ */
+const canRename = (config, storagePath) => {
+  const block = platformsOf(config).find(isOurs);
+  return isRunning(storagePath, false) || (isObject(block) && isObject(block._bridge) && isRunning(storagePath, true));
+};
+
 const hasNewName = (config) => namesIn(config).includes(PLATFORM_NAME);
 
 /**
@@ -149,6 +206,7 @@ module.exports = {
   watchPlatformName,
   hasOldName,
   hasNewName,
+  canRename,
   renameInConfig,
   readJson,
 };
