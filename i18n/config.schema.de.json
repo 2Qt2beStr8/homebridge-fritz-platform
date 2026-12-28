@@ -40,6 +40,7 @@
         }
       },
       "devices": {
+        "title": "Geräte",
         "type": "array",
         "items": {
           "title": "Geräte",
@@ -407,6 +408,7 @@
         "description": "Deine FRITZ!Box (oder dein Repeater). Normalerweise ein Eintrag, mindestens einer ist nötig."
       },
       "presence": {
+        "title": "Anwesenheit",
         "type": "array",
         "items": {
           "title": "Anwesenheit",
@@ -500,6 +502,7 @@
         "description": "Erkennt am Handy oder an einem anderen Gerät im Netzwerk, wer zu Hause ist."
       },
       "wol": {
+        "title": "Wake on LAN",
         "type": "array",
         "items": {
           "title": "Wake on LAN",
@@ -533,6 +536,7 @@
         "description": "Schalter, die ein Gerät in deinem Netzwerk per Wake on LAN einschalten."
       },
       "smarthome": {
+        "title": "Smart Home",
         "type": "array",
         "items": {
           "title": "Smart Home",
@@ -797,6 +801,7 @@
         "description": "FRITZ!DECT und andere Smart-Home-Geräte, die mit der FRITZ!Box verbunden sind."
       },
       "network": {
+        "title": "Netzwerkmonitor",
         "type": "array",
         "items": {
           "title": "Netzwerkgeräte",
@@ -855,6 +860,7 @@
         "description": "Überwacht, ob ein Gerät in deinem Netzwerk online ist."
       },
       "childLock": {
+        "title": "Kindersicherung",
         "type": "array",
         "items": {
           "title": "Kindersicherung",
@@ -892,7 +898,7 @@
         "description": "Schalter, die Geräten den Internetzugang sperren oder erlauben."
       },
       "callmonitor": {
-        "titel": "Callmonitor",
+        "title": "Anrufmonitor",
         "type": "object",
         "properties": {
           "active": {
@@ -984,7 +990,7 @@
         }
       },
       "extras": {
-        "titel": "Extras",
+        "title": "Extras",
         "type": "object",
         "properties": {
           "alarm": {
@@ -1357,7 +1363,7 @@
         }
       },
       "options": {
-        "titel": "Options",
+        "title": "Optionen",
         "type": "object",
         "properties": {
           "presence": {
@@ -1465,7 +1471,7 @@
         }
       },
       "telegram": {
-        "titel": "Options",
+        "title": "Telegram",
         "type": "object",
         "properties": {
           "active": {

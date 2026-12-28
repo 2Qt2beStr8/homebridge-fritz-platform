@@ -139,3 +139,13 @@ test('every description and button of the German form is translated', () => {
   const english = texts(schema);
   texts(german).forEach((text, i) => assert.notStrictEqual(text, english[i]));
 });
+
+test('every section has its own heading in both languages', () => {
+  // without a title Homebridge shows the internal name of the setting
+  [schema, german].forEach((form) => {
+    Object.entries(form.schema.properties).forEach(([name, setting]) => assert.ok(setting.title, name));
+    walk(form.schema.properties, (node) => {
+      if (['array', 'object'].includes(node.type)) assert.ok(node.title, JSON.stringify(node).slice(0, 100));
+    });
+  });
+});
