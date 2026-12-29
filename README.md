@@ -10,13 +10,17 @@ Homebridge plugin for the FRITZ!Box, npm package `@2qt2bestr8/homebridge-fritz-p
 
 <br>
 
-[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-fritz-platform.json&style=for-the-badge&logo=homebridge&logoColor=white)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
+<p align="center">
+    <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-fritz-platform.json&amp;style=for-the-badge&amp;logo=homebridge&amp;logoColor=white" alt="Certified by Homebridge"></a>
+</p>
 
-[![npm](https://img.shields.io/npm/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
-[![npm](https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
-[![GitHub last commit](https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-fritz-platform.svg?style=flat-square)](https://github.com/2Qt2beStr8/homebridge-fritz-platform)
-[![node](https://img.shields.io/node/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
-[![license](https://img.shields.io/npm/l/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](LICENSE)
+<p align="center">
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform"><img src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="npm"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform"><img src="https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="npm"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-fritz-platform"><img src="https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-fritz-platform.svg?style=flat-square" alt="GitHub last commit"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform"><img src="https://img.shields.io/node/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="node"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-fritz-platform/blob/master/LICENSE"><img src="https://img.shields.io/npm/l/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="license"></a>
+</p>
 
 > ⚠️ **This is a community fork** of the original [SeydX/homebridge-fritz-platform](https://github.com/SeydX/homebridge-fritz-platform), updated to work with **Homebridge v2**. The original project is no longer actively maintained for v2. It continues the community fork by [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform). All credit for the plugin goes to the original author [@SeydX](https://github.com/SeydX).
 
