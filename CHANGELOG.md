@@ -1,5 +1,14 @@
 # Changelog
 
+# v7.0.4 - 2026-12-29
+
+## Bug Fixes
+- If a command does not reach the FRITZ!Box, Apple Home now shows an error and keeps the old state. Before, a thermostat could show "off" although it kept heating. This applies to thermostats, outlets, switches, lamps, blinds and the child lock.
+- If a new temperature could not be sent, the thermostat shows the last temperature again.
+- Smoke detectors and contact sensors keep their last state if the FRITZ!Box does not know the current one. Before, they showed "no smoke" or "closed".
+
+Existing settings are not changed.
+
 # v7.0.3 - 2026-12-29
 
 ## Bug Fixes

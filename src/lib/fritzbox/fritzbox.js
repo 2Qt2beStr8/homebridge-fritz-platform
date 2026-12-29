@@ -20,6 +20,8 @@ const isServiceList = (service) => Array.isArray(service);
 const toArray = (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
 // "1" -> 1, everything else (also empty = unknown) -> 0
 const flag = (value) => (parseInt(value) > 0 ? 1 : 0);
+// Like "flag", but empty = unknown -> null. A smoke sensor must not say "no smoke" if the box does not know it.
+const alarm = (value) => (isNaN(parseInt(value)) ? null : flag(value));
 // "215" -> 21.5 (divided by 10). An empty value means "unknown" and must not become 0 (0 °C could start an automation)
 const number = (value, divisor = 1) => (isNaN(parseInt(value)) ? null : parseInt(value) / divisor);
 const isDeviceList = (device) => Array.isArray(device);
@@ -306,7 +308,7 @@ class Fritzbox {
 
       if (device.alert) {
         formattedDevice.alert = {
-          state: flag(device.alert.state),
+          state: alarm(device.alert.state),
         };
       }
 
@@ -623,7 +625,7 @@ class Fritzbox {
 
       if (device.alert) {
         formattedGroup.alert = {
-          state: flag(device.alert.state),
+          state: alarm(device.alert.state),
         };
       }
 

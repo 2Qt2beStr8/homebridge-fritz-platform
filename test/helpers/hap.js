@@ -160,7 +160,16 @@ exports.createApi = (storagePath) => {
     ChargingState: { NOT_CHARGING: 0, CHARGING: 1, NOT_CHARGEABLE: 2 },
   };
 
+  class HapStatusError extends Error {
+    constructor(status) {
+      super(`HAP Status Error: ${status}`);
+      this.hapStatus = status;
+    }
+  }
+
   const hap = {
+    HapStatusError,
+    HAPStatus: { SERVICE_COMMUNICATION_FAILURE: -70402 },
     Characteristic: withStandardTypes(Characteristic, (name) => {
       const type = class extends Characteristic {
         constructor() {
