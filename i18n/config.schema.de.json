@@ -86,7 +86,7 @@
             "ssl": {
               "title": "SSL",
               "type": "boolean",
-              "description": "Verschlüsselte Verbindung (HTTPS) zur FRITZ!Box.",
+              "description": "Verschlüsselte Verbindung (HTTPS) zur FRITZ!Box, auch für Smart-Home-Geräte. Antwortet die Box nicht über HTTPS, nimmt das Plugin HTTP und schreibt eine Warnung ins Log.",
               "default": true
             },
             "tr064": {

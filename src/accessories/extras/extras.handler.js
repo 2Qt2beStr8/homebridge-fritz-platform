@@ -133,7 +133,7 @@ class Handler {
 
           for (const formData of phonesFormData) {
             logger.debug(`GET CMD: ${JSON.stringify(formData)}`, `${accessory.displayName} (${subtype})`);
-            const body = await requestLUA(formData, fritzbox.url.hostname, '/data.lua', 'nightsetting');
+            const body = await requestLUA(formData, await fritzbox.getWebOrigin(), '/data.lua', 'nightsetting');
             logger.debug(body, `${accessory.displayName} (${subtype})`);
 
             actives.push(body.length && 'checked' in body[0].attribs ? 1 : 0);
@@ -163,7 +163,7 @@ class Handler {
           };
 
           logger.debug(`GET CMD: ${JSON.stringify(formData)}`, `${accessory.displayName} (${subtype})`);
-          const body = await requestLUA(formData, fritzbox.url.hostname, '/data.lua');
+          const body = await requestLUA(formData, await fritzbox.getWebOrigin(), '/data.lua');
           logger.debug(body, `${accessory.displayName} (${subtype})`);
 
           if (body && body.data && body.data.vars && body.data.vars.ipv4 && body.data.vars.ipv4.userdns) {
@@ -202,7 +202,7 @@ class Handler {
             validStates.find((el) => el === Number(accessory.context.config.extras[subtype].onState)) || 1;
 
           logger.debug(`GET CMD: ${JSON.stringify(formData)}`, `${accessory.displayName} (${subtype})`);
-          const body = await requestLUA(formData, fritzbox.url.hostname, '/data.lua', 'activation');
+          const body = await requestLUA(formData, await fritzbox.getWebOrigin(), '/data.lua', 'activation');
           logger.debug(body, `${accessory.displayName} (${subtype})`);
 
           const checkedElement = body.find((el) => 'checked' in el.attribs);
@@ -444,7 +444,7 @@ class Handler {
 
           for (const formData of phonesFormData) {
             logger.debug(`SET CMD: ${JSON.stringify(formData)}`, `${accessory.displayName} (${subtype})`);
-            await requestLUA(formData, fritzbox.url.hostname, '/data.lua', 'nightsetting', true);
+            await requestLUA(formData, await fritzbox.getWebOrigin(), '/data.lua', 'nightsetting', true);
           }
         } catch (err) {
           logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
@@ -524,7 +524,7 @@ class Handler {
           }
 
           logger.debug(`SET CMD: ${JSON.stringify(formData)}`, `${accessory.displayName} (${subtype})`);
-          await requestLUA(formData, fritzbox.url.hostname, '/data.lua');
+          await requestLUA(formData, await fritzbox.getWebOrigin(), '/data.lua');
         } catch (err) {
           logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
           logger.error(err, `${accessory.displayName} (${subtype})`);
@@ -577,7 +577,7 @@ class Handler {
           let formData = generateFormdata(state ? onState : offState);
 
           logger.debug(`SET CMD: ${JSON.stringify(formData)}`, `${accessory.displayName} (${subtype})`);
-          await requestLUA(formData, fritzbox.url.hostname, '/data.lua');
+          await requestLUA(formData, await fritzbox.getWebOrigin(), '/data.lua');
         } catch (err) {
           logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
           logger.error(err, `${accessory.displayName} (${subtype})`);

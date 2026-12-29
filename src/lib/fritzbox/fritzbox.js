@@ -4,6 +4,7 @@ const debug = require('debug')('fritzbox:device');
 const { URL } = require('url');
 
 const logger = require('../../utils/logger');
+const { httpRequest } = require('./http');
 const { requestXml, hideSecrets } = require('./request');
 const Service = require('./service');
 const { convertTemp } = require('./utils');
@@ -12,6 +13,7 @@ const TR064_DESC_URL = '/tr64desc.xml';
 
 // Waiting time after a failed switch to HTTPS
 const SSL_RETRY_MS = 10 * 60 * 1000;
+const WEB_CHECK_TIMEOUT_MS = 10 * 1000;
 
 const isServiceList = (service) => Array.isArray(service);
 // xml2js returns nothing for no entry, an object for one entry and an array for more
@@ -49,6 +51,10 @@ class Fritzbox {
     this.initialized = false;
     this.upgradingSsl = false;
     this.nextSslUpgrade = 0;
+
+    this.webHttps = false;
+    this.webCheck = null;
+    this.nextWebCheck = 0;
   }
 
   // Homebridge writes the context of an accessory to its cache. The connection (with the login) must not end up there.
@@ -81,6 +87,50 @@ class Fritzbox {
       } finally {
         this.upgradingSsl = false;
       }
+    }
+  }
+
+  /**
+   * Address of the web interface, for the smart home (AHA) and data.lua requests: HTTPS if SSL is enabled. Some boxes do
+   * not answer there, for example with another HTTPS port. HTTP is used for them, like for TR-064.
+   */
+  async getWebOrigin() {
+    const { hostname } = this.url;
+
+    if (this.options.ssl && !this.webHttps && Date.now() >= this.nextWebCheck) {
+      this.webCheck = this.webCheck || this.checkWebHttps(hostname).finally(() => (this.webCheck = null));
+      await this.webCheck;
+    }
+
+    return `${this.options.ssl && Date.now() >= this.nextWebCheck ? 'https' : 'http'}://${hostname}`;
+  }
+
+  async checkWebHttps(hostname) {
+    const ask = (protocol) =>
+      httpRequest(`${protocol}://${hostname}/login_sid.lua?version=2`, {
+        https: { rejectUnauthorized: false },
+        retries: 0,
+        timeout: WEB_CHECK_TIMEOUT_MS,
+      });
+
+    try {
+      await ask('https');
+      this.webHttps = true;
+    } catch (err) {
+      // If HTTP does not answer either, the box is not reachable at all. This is no reason to give up the encryption.
+      const reachable = await ask('http').then(
+        () => true,
+        () => false
+      );
+      if (!reachable) return;
+
+      if (!this.nextWebCheck) {
+        logger.warn(
+          `The web interface does not answer with HTTPS, using HTTP for smart home devices for now: ${err.message}`,
+          this.options.name
+        );
+      }
+      this.nextWebCheck = Date.now() + SSL_RETRY_MS;
     }
   }
 
@@ -215,7 +265,8 @@ class Fritzbox {
     await this.initialize();
 
     const sid = await this.getSid();
-    const uri = `http://${this.url.hostname}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`;
+    const origin = await this.getWebOrigin();
+    const uri = `${origin}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`;
     const devices = await requestXml(uri, { https: { rejectUnauthorized: false } });
 
     if (!devices || devices.devicelist === undefined) {
