@@ -10,6 +10,8 @@ Homebridge plugin for the FRITZ!Box, npm package `@2qt2bestr8/homebridge-fritz-p
 
 <br>
 
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-fritz-platform.json&style=for-the-badge&logo=homebridge&logoColor=white)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
+
 [![npm](https://img.shields.io/npm/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
 [![npm](https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square)](https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform)
 [![GitHub last commit](https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-fritz-platform.svg?style=flat-square)](https://github.com/2Qt2beStr8/homebridge-fritz-platform)
@@ -233,6 +235,10 @@ This is a community-maintained fork, offered **as is**. Bug reports are welcome 
 
 - [Report a bug](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml)
 - [Request a feature](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml)
+
+## Support the project
+
+The plugin is free and stays free. If you like it, you can [buy me a coffee with PayPal](https://www.paypal.me/2Qt2beStr8). It is voluntary, and it does not unlock anything.
 
 ## Disclaimer
 
