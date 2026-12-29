@@ -6,6 +6,8 @@
 
 Homebridge-Plugin für die FRITZ!Box, npm-Paket `@2qt2bestr8/homebridge-fritz-platform`
 
+[![certified-by-homebridge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-fritz-platform.json&style=for-the-badge&logo=homebridge&logoColor=white)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
+
 🇬🇧 [English version](../README.md)
 
 Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) steuerst du deine FRITZ!Box und viele FRITZ!-Geräte in **Apple Home**: WLAN schalten, Steckdosen und Heizkörper bedienen, Anwesenheit erkennen und vieles mehr. Es ist kostenlos und Open Source.
