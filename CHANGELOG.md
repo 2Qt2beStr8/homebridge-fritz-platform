@@ -1,5 +1,16 @@
 # Changelog
 
+# v7.0.2 - 2026-12-29
+
+## New
+- The plugin is now **Certified by Homebridge**.
+- A **Donate** button in the Homebridge UI, for everyone who wants to support the plugin. It is voluntary, and the plugin stays free.
+
+## Other Changes
+- Both guides have a section of their own for the update from version 6.
+
+Existing settings are not changed.
+
 # v7.0.1 - 2026-12-28
 
 **Update from version 6: restart Homebridge first, then tap "Switch now".**

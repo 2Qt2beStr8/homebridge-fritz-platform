@@ -202,6 +202,10 @@ Nur auf Englisch gibt es:
 
 Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüllen**. Nenne bitte das Modell deiner FRITZ!Box und die FRITZ!OS-Version. Das Plugin ist ein Hobbyprojekt, deshalb gibt es keine feste Antwortzeit.
 
+## Projekt unterstützen
+
+Das Plugin ist kostenlos und bleibt es auch. Wenn es dir gefällt, kannst du mir [über PayPal einen Kaffee ausgeben](https://www.paypal.me/2Qt2beStr8). Das ist freiwillig und schaltet nichts frei.
+
 ## Rechtliches
 
 Dieses Plugin ist ein unabhängiges Hobbyprojekt und **kein offizielles Produkt von FRITZ! (früher AVM) oder Apple**. Beide Firmen sind nicht daran beteiligt und nicht dafür verantwortlich.

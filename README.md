@@ -236,6 +236,10 @@ This is a community-maintained fork, offered **as is**. Bug reports are welcome 
 - [Report a bug](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=bug_report.yml)
 - [Request a feature](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml)
 
+## Support the project
+
+The plugin is free and stays free. If you like it, you can [buy me a coffee with PayPal](https://www.paypal.me/2Qt2beStr8). It is voluntary, and it does not unlock anything.
+
 ## Disclaimer
 
 This plugin is an independent hobby project. It is **not an official product of FRITZ! (formerly AVM) or Apple**. Neither company is involved in it or responsible for it.

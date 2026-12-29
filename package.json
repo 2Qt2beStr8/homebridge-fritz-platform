@@ -1,7 +1,7 @@
 {
   "name": "@2qt2bestr8/homebridge-fritz-platform",
   "displayName": "FritzBox Home",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "Homebridge v2 Plugin to control FritzBox router, smarthome devices and more (community fork).",
   "main": "index.js",
   "directories": {
@@ -22,6 +22,10 @@
     "minhtuannguyen (https://github.com/minhtuannguyen)"
   ],
   "license": "MIT",
+  "funding": {
+    "type": "paypal",
+    "url": "https://www.paypal.me/2Qt2beStr8"
+  },
   "publishConfig": {
     "access": "public",
     "provenance": true
