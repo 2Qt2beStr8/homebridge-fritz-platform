@@ -1,6 +1,6 @@
 # Changelog
 
-# v7.0.3-beta.1 - 2026-12-29 (test version)
+# v7.0.3 - 2026-12-29
 
 ## Bug Fixes
 - With SSL enabled, the requests for smart home devices and for some switches (such as LED, DECT, DNS server) are now encrypted, too. Before, they always used HTTP, only TR-064 used HTTPS ([#70](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/70)).
