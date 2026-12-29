@@ -1,6 +1,7 @@
 'use strict';
 
 const logger = require('../../utils/logger');
+const { commandFailed } = require('../../utils/command');
 
 class Handler {
   constructor() {
@@ -104,8 +105,7 @@ class Handler {
         );
       }
     } catch (err) {
-      logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-      logger.error(err, `${accessory.displayName} (${subtype})`);
+      throw commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
     }
   }
 

@@ -3,6 +3,7 @@
 const { requestAHA } = require('../../lib/fritzbox/request');
 const { unix } = require('../../utils/time');
 const logger = require('../../utils/logger');
+const { commandFailed, requireAin } = require('../../utils/command');
 const { colortemp2api, getValidColor, nearestMired, readMeter } = require('./smarthome.utils');
 const { findDevice, findGroup } = require('./smarthome.find');
 const Telegram = require('../../lib/telegram');
@@ -14,6 +15,7 @@ class Handler {
       groups: [],
     };
     this.hkrTimeouts = new Map();
+    this.lastTemperatures = new Map();
     this.lastColors = new Map();
     this.configured = false;
   }
@@ -806,7 +808,8 @@ class Handler {
 
             if (device.online) {
               if (device.alert) {
-                state = device.alert.state || 0;
+                // null: the box does not know it, the last state is kept
+                state = device.alert.state ?? state;
               } else {
                 logger.warn(
                   'Can not find alert data - "accType" and/or options correct?',
@@ -1174,7 +1177,8 @@ class Handler {
 
             if (device.online) {
               if (device.alert) {
-                state = device.alert.state || 0;
+                // null: the box does not know it, the last state is kept
+                state = device.alert.state ?? state;
               } else {
                 logger.warn(
                   'Can not find alert data - "accType" and/or options correct?',
@@ -1233,6 +1237,42 @@ class Handler {
     }
   }
 
+  /*
+   * The temperature is sent with a delay (see "set"). If this fails, HomeKit already shows the new one and has to get
+   * the last one the thermostat really has. The slider sends many values, so it is kept until the last command is done.
+   */
+  thresholds(accessory) {
+    const { Service, Characteristic } = this.api.hap;
+    const service = accessory.getService(Service.HeaterCooler);
+
+    return [Characteristic.CoolingThresholdTemperature, Characteristic.HeatingThresholdTemperature].map((type) =>
+      service.getCharacteristic(type)
+    );
+  }
+
+  rememberTemperature(accessory) {
+    if (!this.lastTemperatures.has(accessory.UUID)) {
+      this.lastTemperatures.set(
+        accessory.UUID,
+        this.thresholds(accessory).map((characteristic) => characteristic.value)
+      );
+    }
+  }
+
+  // "sent": the temperature the thermostat got, nothing if the command failed
+  finishTemperature(accessory, sent) {
+    const last = this.lastTemperatures.get(accessory.UUID);
+    const isNewer = this.hkrTimeouts.has(accessory.UUID); // the next command is already waiting
+
+    if (sent !== undefined && last) {
+      last.fill(sent);
+    } else if (!isNewer && last) {
+      this.thresholds(accessory).forEach((characteristic, i) => characteristic.updateValue(last[i]));
+    }
+
+    if (!isNewer) this.lastTemperatures.delete(accessory.UUID);
+  }
+
   // eslint-disable-next-line no-unused-vars
   async set(state, accessory, subtype, ownCharacteristic, target) {
     if (!this.configured) {
@@ -1274,96 +1314,93 @@ class Handler {
               sid: sid,
             };
 
-            if (accessory.context.config.ain) {
-              if (target === 'on') {
-                logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
+            requireAin(accessory.context.config.ain);
 
-                cmd = {
-                  ...cmd,
-                  switchcmd: state ? 'setswitchon' : 'setswitchoff',
-                };
+            if (target === 'on') {
+              logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
+              cmd = {
+                ...cmd,
+                switchcmd: state ? 'setswitchon' : 'setswitchoff',
+              };
+
+              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
+            } else if (target === 'brightness') {
+              logger.info(`Brightness ${state}`, `${accessory.displayName} (${subtype})`);
+
+              cmd = {
+                ...cmd,
+                switchcmd: 'setlevelpercentage',
+                level: state,
+              };
+
+              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
+            } else if (target === 'temperature') {
+              let colorTemperatureMired = state;
+              let colorTemperatureKelvin = Math.round(1000000 / colorTemperatureMired);
+              let validColorTemperatureKelvin = colortemp2api(colorTemperatureKelvin);
+              let validColorTemperatureMired = Math.round(1000000 / validColorTemperatureKelvin);
+              let color = this.api.hap.ColorUtils.colorTemperatureToHueAndSaturation(validColorTemperatureMired);
+              let hue = color.hue;
+              let saturation = color.saturation;
+
+              logger.info(
+                `Color Temperature ${validColorTemperatureKelvin} Kelvin`,
+                `${accessory.displayName} (${subtype})`
+              );
+
+              cmd = {
+                ...cmd,
+                switchcmd: 'setcolortemperature',
+                temperature: validColorTemperatureKelvin,
+                duration: 100,
+              };
+
+              if (bulbState) {
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
                 await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-              } else if (target === 'brightness') {
-                logger.info(`Brightness ${state}`, `${accessory.displayName} (${subtype})`);
 
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'setlevelpercentage',
-                  level: state,
-                };
-
-                logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-              } else if (target === 'temperature') {
-                let colorTemperatureMired = state;
-                let colorTemperatureKelvin = Math.round(1000000 / colorTemperatureMired);
-                let validColorTemperatureKelvin = colortemp2api(colorTemperatureKelvin);
-                let validColorTemperatureMired = Math.round(1000000 / validColorTemperatureKelvin);
-                let color = this.api.hap.ColorUtils.colorTemperatureToHueAndSaturation(validColorTemperatureMired);
-                let hue = color.hue;
-                let saturation = color.saturation;
-
-                logger.info(
-                  `Color Temperature ${validColorTemperatureKelvin} Kelvin`,
-                  `${accessory.displayName} (${subtype})`
-                );
-
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'setcolortemperature',
-                  temperature: validColorTemperatureKelvin,
-                  duration: 100,
-                };
-
-                if (bulbState) {
-                  logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-
-                  accessory
-                    .getService(this.api.hap.Service.Lightbulb)
-                    .getCharacteristic(this.api.hap.Characteristic.Hue)
-                    .updateValue(hue);
-
-                  accessory
-                    .getService(this.api.hap.Service.Lightbulb)
-                    .getCharacteristic(this.api.hap.Characteristic.Saturation)
-                    .updateValue(saturation);
-                }
-              } else {
-                //color
-                //state = saturation
-                const hue = accessory
+                accessory
                   .getService(this.api.hap.Service.Lightbulb)
-                  .getCharacteristic(this.api.hap.Characteristic.Hue).value;
+                  .getCharacteristic(this.api.hap.Characteristic.Hue)
+                  .updateValue(hue);
 
-                const validHueSat = getValidColor(hue, state);
-
-                logger.info(
-                  `Hue ${hue} (${validHueSat.hue}) - Saturation ${state} (${validHueSat.sat})`,
-                  `${accessory.displayName} (${subtype})`
-                );
-
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'setcolor',
-                  hue: validHueSat.hue,
-                  saturation: validHueSat.sat,
-                  duration: 100,
-                };
-
-                if (bulbState) {
-                  logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-                }
+                accessory
+                  .getService(this.api.hap.Service.Lightbulb)
+                  .getCharacteristic(this.api.hap.Characteristic.Saturation)
+                  .updateValue(saturation);
               }
             } else {
-              logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
+              //color
+              //state = saturation
+              const hue = accessory
+                .getService(this.api.hap.Service.Lightbulb)
+                .getCharacteristic(this.api.hap.Characteristic.Hue).value;
+
+              const validHueSat = getValidColor(hue, state);
+
+              logger.info(
+                `Hue ${hue} (${validHueSat.hue}) - Saturation ${state} (${validHueSat.sat})`,
+                `${accessory.displayName} (${subtype})`
+              );
+
+              cmd = {
+                ...cmd,
+                switchcmd: 'setcolor',
+                hue: validHueSat.hue,
+                saturation: validHueSat.sat,
+                duration: 100,
+              };
+
+              if (bulbState) {
+                logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
+              }
             }
           } catch (err) {
-            logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-            logger.error(err, `${accessory.displayName} (${subtype})`);
+            throw commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
           }
         }
         break;
@@ -1395,97 +1432,94 @@ class Handler {
               sid: sid,
             };
 
-            if (accessory.context.config.ain) {
-              if (target === 'on') {
-                logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
+            requireAin(accessory.context.config.ain);
 
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'setsimpleonoff',
-                  onoff: state ? 1 : 0,
-                };
+            if (target === 'on') {
+              logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
 
+              cmd = {
+                ...cmd,
+                switchcmd: 'setsimpleonoff',
+                onoff: state ? 1 : 0,
+              };
+
+              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
+            } else if (target === 'brightness') {
+              logger.info(`Brightness ${state}`, `${accessory.displayName} (${subtype})`);
+
+              cmd = {
+                ...cmd,
+                switchcmd: 'setlevelpercentage',
+                level: state,
+              };
+
+              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
+            } else if (target === 'temperature') {
+              let colorTemperatureMired = state;
+              let colorTemperatureKelvin = Math.round(1000000 / colorTemperatureMired);
+              let validColorTemperatureKelvin = colortemp2api(colorTemperatureKelvin);
+              let validColorTemperatureMired = Math.round(1000000 / validColorTemperatureKelvin);
+              let color = this.api.hap.ColorUtils.colorTemperatureToHueAndSaturation(validColorTemperatureMired);
+              let hue = color.hue;
+              let saturation = color.saturation;
+
+              logger.info(
+                `Color Temperature ${validColorTemperatureKelvin} Kelvin`,
+                `${accessory.displayName} (${subtype})`
+              );
+
+              cmd = {
+                ...cmd,
+                switchcmd: 'setcolortemperature',
+                temperature: validColorTemperatureKelvin,
+                duration: 100,
+              };
+
+              if (bulbState) {
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
                 await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-              } else if (target === 'brightness') {
-                logger.info(`Brightness ${state}`, `${accessory.displayName} (${subtype})`);
 
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'setlevelpercentage',
-                  level: state,
-                };
-
-                logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-              } else if (target === 'temperature') {
-                let colorTemperatureMired = state;
-                let colorTemperatureKelvin = Math.round(1000000 / colorTemperatureMired);
-                let validColorTemperatureKelvin = colortemp2api(colorTemperatureKelvin);
-                let validColorTemperatureMired = Math.round(1000000 / validColorTemperatureKelvin);
-                let color = this.api.hap.ColorUtils.colorTemperatureToHueAndSaturation(validColorTemperatureMired);
-                let hue = color.hue;
-                let saturation = color.saturation;
-
-                logger.info(
-                  `Color Temperature ${validColorTemperatureKelvin} Kelvin`,
-                  `${accessory.displayName} (${subtype})`
-                );
-
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'setcolortemperature',
-                  temperature: validColorTemperatureKelvin,
-                  duration: 100,
-                };
-
-                if (bulbState) {
-                  logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-
-                  accessory
-                    .getService(this.api.hap.Service.Lightbulb)
-                    .getCharacteristic(this.api.hap.Characteristic.Hue)
-                    .updateValue(hue);
-
-                  accessory
-                    .getService(this.api.hap.Service.Lightbulb)
-                    .getCharacteristic(this.api.hap.Characteristic.Saturation)
-                    .updateValue(saturation);
-                }
-              } else {
-                //color
-                //state = saturation
-                const hue = accessory
+                accessory
                   .getService(this.api.hap.Service.Lightbulb)
-                  .getCharacteristic(this.api.hap.Characteristic.Hue).value;
+                  .getCharacteristic(this.api.hap.Characteristic.Hue)
+                  .updateValue(hue);
 
-                const validHueSat = getValidColor(hue, state);
-
-                logger.info(
-                  `Hue ${hue} (${validHueSat.hue}) - Saturation ${state} (${validHueSat.sat})`,
-                  `${accessory.displayName} (${subtype})`
-                );
-
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'setcolor',
-                  hue: validHueSat.hue,
-                  saturation: validHueSat.sat,
-                  duration: 100,
-                };
-
-                if (bulbState) {
-                  logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-                }
+                accessory
+                  .getService(this.api.hap.Service.Lightbulb)
+                  .getCharacteristic(this.api.hap.Characteristic.Saturation)
+                  .updateValue(saturation);
               }
             } else {
-              logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
+              //color
+              //state = saturation
+              const hue = accessory
+                .getService(this.api.hap.Service.Lightbulb)
+                .getCharacteristic(this.api.hap.Characteristic.Hue).value;
+
+              const validHueSat = getValidColor(hue, state);
+
+              logger.info(
+                `Hue ${hue} (${validHueSat.hue}) - Saturation ${state} (${validHueSat.sat})`,
+                `${accessory.displayName} (${subtype})`
+              );
+
+              cmd = {
+                ...cmd,
+                switchcmd: 'setcolor',
+                hue: validHueSat.hue,
+                saturation: validHueSat.sat,
+                duration: 100,
+              };
+
+              if (bulbState) {
+                logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
+              }
             }
           } catch (err) {
-            logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-            logger.error(err, `${accessory.displayName} (${subtype})`);
+            throw commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
           }
         }
         break;
@@ -1516,15 +1550,12 @@ class Handler {
               switchcmd: state ? 'setswitchon' : 'setswitchoff',
             };
 
-            if (accessory.context.config.ain) {
-              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-            } else {
-              logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
-            }
+            requireAin(accessory.context.config.ain);
+
+            logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+            await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
           } catch (err) {
-            logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-            logger.error(err, `${accessory.displayName} (${subtype})`);
+            throw commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
           }
         }
         break;
@@ -1569,15 +1600,12 @@ class Handler {
               endtimestamp: state ? endTime : 0,
             };
 
-            if (accessory.context.config.ain) {
-              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-            } else {
-              logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
-            }
+            requireAin(accessory.context.config.ain);
+
+            logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+            await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
           } catch (err) {
-            logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-            logger.error(err, `${accessory.displayName} (${subtype})`);
+            throw commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
           }
         }
         break;
@@ -1605,65 +1633,65 @@ class Handler {
               sid: sid,
             };
 
-            if (accessory.context.config.ain) {
-              if (target === 'temperature') {
-                /*
-                 * Due to a bug in HomeKit regarding scenes/automations,
-                 * the command to change the temperature must be executed with a time delay.
-                 * Otherwise the "ON/OFF" value is sent AFTER the temperature setting and this
-                 * leads to problems.
-                 */
+            requireAin(accessory.context.config.ain);
 
-                clearTimeout(this.hkrTimeouts.get(accessory.UUID));
+            if (target === 'temperature') {
+              /*
+               * Due to a bug in HomeKit regarding scenes/automations,
+               * the command to change the temperature must be executed with a time delay.
+               * Otherwise the "ON/OFF" value is sent AFTER the temperature setting and this
+               * leads to problems.
+               */
 
-                // not stored in accessory.context, because Homebridge writes the context to disk
-                const hkrTimeout = setTimeout(async () => {
-                  this.hkrTimeouts.delete(accessory.UUID);
+              clearTimeout(this.hkrTimeouts.get(accessory.UUID));
+              this.rememberTemperature(accessory);
 
-                  try {
-                    logger.info(`Temperature ${state}`, `${accessory.displayName} (${subtype})`);
-                    let temp = Math.round((Math.min(Math.max(state, 8), 28) - 8) * 2) + 16;
+              // not stored in accessory.context, because Homebridge writes the context to disk
+              const hkrTimeout = setTimeout(async () => {
+                this.hkrTimeouts.delete(accessory.UUID);
 
-                    cmd = {
-                      ...cmd,
-                      switchcmd: 'sethkrtsoll',
-                      param: temp,
-                    };
+                try {
+                  logger.info(`Temperature ${state}`, `${accessory.displayName} (${subtype})`);
+                  let temp = Math.round((Math.min(Math.max(state, 8), 28) - 8) * 2) + 16;
 
-                    logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                    await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-                  } catch (err) {
-                    logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-                    logger.error(err, `${accessory.displayName} (${subtype})`);
-                  }
-                }, 100);
+                  cmd = {
+                    ...cmd,
+                    switchcmd: 'sethkrtsoll',
+                    param: temp,
+                  };
 
-                delete accessory.context.hkrTimeout; // left over from older versions
-                this.hkrTimeouts.set(accessory.UUID, hkrTimeout);
-              } else {
-                logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
+                  logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
+                  this.finishTemperature(accessory, state);
+                } catch (err) {
+                  // HomeKit already got its answer, so the error can not be thrown any more
+                  commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
+                  this.finishTemperature(accessory);
+                }
+              }, 100);
 
-                let targetTemp = accessory
-                  .getService(this.api.hap.Service.HeaterCooler)
-                  .getCharacteristic(this.api.hap.Characteristic.HeatingThresholdTemperature).value;
-
-                let temp = Math.round((Math.min(Math.max(targetTemp, 8), 28) - 8) * 2) + 16;
-
-                cmd = {
-                  ...cmd,
-                  switchcmd: 'sethkrtsoll',
-                  param: state ? temp : 253,
-                };
-
-                logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-              }
+              delete accessory.context.hkrTimeout; // left over from older versions
+              this.hkrTimeouts.set(accessory.UUID, hkrTimeout);
             } else {
-              logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
+              logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
+
+              let targetTemp = accessory
+                .getService(this.api.hap.Service.HeaterCooler)
+                .getCharacteristic(this.api.hap.Characteristic.HeatingThresholdTemperature).value;
+
+              let temp = Math.round((Math.min(Math.max(targetTemp, 8), 28) - 8) * 2) + 16;
+
+              cmd = {
+                ...cmd,
+                switchcmd: 'sethkrtsoll',
+                param: state ? temp : 253,
+              };
+
+              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
             }
           } catch (err) {
-            logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-            logger.error(err, `${accessory.displayName} (${subtype})`);
+            throw commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
           }
         }
         break;
@@ -1730,17 +1758,10 @@ class Handler {
               level: validTargetPosition,
             };
 
-            if (accessory.context.config.ain) {
-              logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
-            } else {
-              logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
+            requireAin(accessory.context.config.ain);
 
-              accessory
-                .getService(this.api.hap.Service.WindowCovering)
-                .getCharacteristic(this.api.hap.Characteristic.PositionState)
-                .updateValue(2);
-            }
+            logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
+            await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
 
             accessory
               .getService(this.api.hap.Service.WindowCovering)
@@ -1757,13 +1778,12 @@ class Handler {
               .getCharacteristic(this.api.hap.Characteristic.PositionState)
               .updateValue(2);
           } catch (err) {
-            logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
-            logger.error(err, `${accessory.displayName} (${subtype})`);
-
             accessory
               .getService(this.api.hap.Service.WindowCovering)
               .getCharacteristic(this.api.hap.Characteristic.PositionState)
               .updateValue(2);
+
+            throw commandFailed(this.api, err, `${accessory.displayName} (${subtype})`);
           }
         }
         break;
