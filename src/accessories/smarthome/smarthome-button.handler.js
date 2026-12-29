@@ -1,6 +1,7 @@
 'use strict';
 
 const logger = require('../../utils/logger');
+const { requestAHA } = require('../../lib/fritzbox/request');
 const { findDevice } = require('./smarthome.find');
 const { extractDeviceXml } = require('../../utils/rawdevice');
 
@@ -39,11 +40,8 @@ class Handler {
 
     try {
       const sid = await this.fritzbox.getSid();
-      // eslint-disable-next-line no-undef
-      const answer = await fetch(
-        `http://${this.fritzbox.url.hostname}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`
-      );
-      const block = extractDeviceXml(await answer.text(), ain);
+      const cmd = { switchcmd: 'getdevicelistinfos', sid };
+      const block = extractDeviceXml(await requestAHA(await this.fritzbox.getWebOrigin(), cmd), ain);
       logger.debug(block || 'Device not found in raw device list', `${name} RAW`);
     } catch (err) {
       logger.debug(`Could not read raw device data: ${err.message}`, name);

@@ -1284,7 +1284,7 @@ class Handler {
                 };
 
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(this.fritzbox.url.hostname, cmd);
+                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
               } else if (target === 'brightness') {
                 logger.info(`Brightness ${state}`, `${accessory.displayName} (${subtype})`);
 
@@ -1295,7 +1295,7 @@ class Handler {
                 };
 
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(this.fritzbox.url.hostname, cmd);
+                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
               } else if (target === 'temperature') {
                 let colorTemperatureMired = state;
                 let colorTemperatureKelvin = Math.round(1000000 / colorTemperatureMired);
@@ -1319,7 +1319,7 @@ class Handler {
 
                 if (bulbState) {
                   logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(this.fritzbox.url.hostname, cmd);
+                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
 
                   accessory
                     .getService(this.api.hap.Service.Lightbulb)
@@ -1355,7 +1355,7 @@ class Handler {
 
                 if (bulbState) {
                   logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(this.fritzbox.url.hostname, cmd);
+                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
                 }
               }
             } else {
@@ -1406,7 +1406,7 @@ class Handler {
                 };
 
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(this.fritzbox.url.hostname, cmd);
+                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
               } else if (target === 'brightness') {
                 logger.info(`Brightness ${state}`, `${accessory.displayName} (${subtype})`);
 
@@ -1417,7 +1417,7 @@ class Handler {
                 };
 
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(this.fritzbox.url.hostname, cmd);
+                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
               } else if (target === 'temperature') {
                 let colorTemperatureMired = state;
                 let colorTemperatureKelvin = Math.round(1000000 / colorTemperatureMired);
@@ -1441,7 +1441,7 @@ class Handler {
 
                 if (bulbState) {
                   logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(this.fritzbox.url.hostname, cmd);
+                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
 
                   accessory
                     .getService(this.api.hap.Service.Lightbulb)
@@ -1477,7 +1477,7 @@ class Handler {
 
                 if (bulbState) {
                   logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                  await requestAHA(this.fritzbox.url.hostname, cmd);
+                  await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
                 }
               }
             } else {
@@ -1518,7 +1518,7 @@ class Handler {
 
             if (accessory.context.config.ain) {
               logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-              await requestAHA(this.fritzbox.url.hostname, cmd);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
             } else {
               logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
             }
@@ -1571,7 +1571,7 @@ class Handler {
 
             if (accessory.context.config.ain) {
               logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-              await requestAHA(this.fritzbox.url.hostname, cmd);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
             } else {
               logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
             }
@@ -1631,7 +1631,7 @@ class Handler {
                     };
 
                     logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                    await requestAHA(this.fritzbox.url.hostname, cmd);
+                    await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
                   } catch (err) {
                     logger.warn('An error occured during setting state!', `${accessory.displayName} (${subtype})`);
                     logger.error(err, `${accessory.displayName} (${subtype})`);
@@ -1656,7 +1656,7 @@ class Handler {
                 };
 
                 logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-                await requestAHA(this.fritzbox.url.hostname, cmd);
+                await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
               }
             } else {
               logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
@@ -1732,7 +1732,7 @@ class Handler {
 
             if (accessory.context.config.ain) {
               logger.debug(`Send CMD: ${JSON.stringify(cmd)}`, `${accessory.displayName} (${subtype})`);
-              await requestAHA(this.fritzbox.url.hostname, cmd);
+              await requestAHA(await this.fritzbox.getWebOrigin(), cmd);
             } else {
               logger.warn('Can not switch state! No AIN found/defined!', `${accessory.displayName} (${subtype})`);
 

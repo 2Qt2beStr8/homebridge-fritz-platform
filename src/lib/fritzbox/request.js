@@ -146,8 +146,14 @@ exports.request = async (uri, options = {}) => {
   }
 };
 
-exports.requestAHA = async (host, cmd) => {
-  const uri = `http://${host}/webservices/homeautoswitch.lua`;
+// "origin": see Fritzbox.getWebOrigin(), a plain host means HTTP
+const toOrigin = (origin) => (/^https?:\/\//.test(origin) ? origin : `http://${origin}`);
+
+// The certificate of a FRITZ!Box is self-signed
+const TLS = { rejectUnauthorized: false };
+
+exports.requestAHA = async (origin, cmd) => {
+  const uri = `${toOrigin(origin)}/webservices/homeautoswitch.lua`;
 
   debug('Request AHA', exports.hideSecrets({ uri, ...cmd }));
 
@@ -155,6 +161,7 @@ exports.requestAHA = async (host, cmd) => {
     const response = await httpRequest(uri, {
       method: 'GET',
       searchParams: cmd,
+      https: TLS,
     });
 
     connection.success();
@@ -164,8 +171,8 @@ exports.requestAHA = async (host, cmd) => {
   }
 };
 
-exports.requestLUA = async (params, host, path, target, exec, value) => {
-  const uri = `http://${host}${path}`;
+exports.requestLUA = async (params, origin, path, target, exec, value) => {
+  const uri = `${toOrigin(origin)}${path}`;
 
   debug('Request LUA', exports.hideSecrets({ uri, params, target, exec }));
 
@@ -174,6 +181,7 @@ exports.requestLUA = async (params, host, path, target, exec, value) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: querystring.stringify(params),
+      https: TLS,
     });
 
     connection.success();
