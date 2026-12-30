@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 272" role="img" aria-labelledby="t d">
+  <title id="t">How FritzBox Home for Homebridge works</title>
+  <desc id="d">The plugin runs in Homebridge. It talks to the FRITZ!Box directly in your network and shows the box, its smart home devices and presence in the Home app.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+  </defs>
+  <rect width="640" height="272" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a" text-anchor="middle">
+    <rect x="20" y="80" width="176" height="84" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+    <text x="108" y="108" font-weight="600">FRITZ!Box</text><text x="108" y="129" font-size="13">Wi-Fi, calls, presence,</text><text x="108" y="147" font-size="13">FRITZ!DECT devices</text>
+    <rect x="232" y="18" width="176" height="208" rx="12" fill="#fff" stroke="#0f172a" stroke-width="3"/>
+    <svg x="272" y="32" width="96" height="96" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f5fe0"/><stop offset="1" stop-color="#0b2a6b"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M72 236L256 84L440 236" fill="none" stroke="#ffd23f" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><path d="M177.5 221.5A111.0 111.0 0 0 1 334.5 221.5" fill="none" stroke="#fff" stroke-width="25.16" stroke-linecap="round"/><path d="M210.0 254.0A65.12 65.12 0 0 1 302.0 254.0" fill="none" stroke="#fff" stroke-width="25.16" stroke-linecap="round"/><circle cx="256" cy="286.68" r="18.5" fill="#fff"/><rect x="92" y="320" width="328" height="112" rx="35.84" fill="#fff"/><circle cx="148.0" cy="376.0" r="14.56" fill="#0b1b45"/><circle cx="195.04" cy="376.0" r="14.56" fill="#0b1b45"/><circle cx="242.07999999999998" cy="376.0" r="14.56" fill="#e6a800"/></svg>
+    <text x="320" y="156" font-size="18" font-weight="700">FritzBox Home</text><text x="320" y="185" font-size="13">Reads and switches</text><text x="320" y="206" font-size="13">in Homebridge</text>
+    <rect x="444" y="80" width="176" height="84" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+    <text x="532" y="108" font-weight="600">Home app</text><text x="532" y="129" font-size="13">switches, thermostats,</text><text x="532" y="147" font-size="13">sensors, automations</text>
+    <g stroke="#334155" stroke-width="2.5" fill="none">
+      <path d="M199 122 L228 122" marker-start="url(#a)" marker-end="url(#a)"/>
+      <path d="M411 122 L440 122" marker-start="url(#a)" marker-end="url(#a)"/>
+    </g>
+    <text x="320" y="252" font-size="12.5">The plugin talks to the box directly in your network, without a cloud.</text>
+  </g>
+</svg>
