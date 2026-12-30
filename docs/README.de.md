@@ -1,10 +1,8 @@
 <p align="center">
-    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="FritzBox Home" height="160">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="Logo von FritzBox Home" width="160">
 </p>
 
-# FritzBox Home
-
-Homebridge-Plugin für die FRITZ!Box, npm-Paket `@2qt2bestr8/homebridge-fritz-platform`
+# FritzBox Home für Homebridge
 
 <p align="center">
     <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-fritz-platform.json&amp;style=for-the-badge&amp;logo=homebridge&amp;logoColor=white" alt="Certified by Homebridge"></a>
