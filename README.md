@@ -1,14 +1,17 @@
-<p align="center">
-    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="FritzBox Home" height="160">
-</p>
-
-# FritzBox Home
-
-Homebridge plugin for the FRITZ!Box, npm package `@2qt2bestr8/homebridge-fritz-platform`
+# FritzBox Home for Homebridge
 
 ### 🇩🇪 [Deutsche Anleitung: hier klicken](https://github.com/2Qt2beStr8/homebridge-fritz-platform/blob/master/docs/README.de.md)
 
 <br>
+
+<p align="center">
+    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/icon.png" alt="FritzBox Home logo" width="160">
+</p>
+
+<p align="center">
+    <strong>Bring your FRITZ!Box and your FRITZ! devices into Apple Home.</strong><br>
+    Switch the Wi-Fi, control outlets, lamps and thermostats, and see who is at home.
+</p>
 
 <p align="center">
     <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@2qt2bestr8/homebridge-fritz-platform.json&amp;style=for-the-badge&amp;logo=homebridge&amp;logoColor=white" alt="Certified by Homebridge"></a>
