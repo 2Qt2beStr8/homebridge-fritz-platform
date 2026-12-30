@@ -4,6 +4,7 @@ This list comes from the original project, extended by devices that were tested 
 
 ## Fritz!OS
 
+- [x] Fritz!OS 8.55
 - [x] Fritz!OS 7.39 Beta
 - [x] Fritz!OS 7.27
 - [x] Fritz!OS 7.21
@@ -20,6 +21,7 @@ This list comes from the original project, extended by devices that were tested 
 - [x] Fritz!Box 7430
 - [x] Fritz!Box 7390 WLAN
 - [x] Fritz!Box 7360 WLAN
+- [x] Fritz!Box 4060
 - [x] Fritz!Box 6690 Cable
 - [x] Fritz!Box 6660 Cable
 - [x] Fritz!Box 6591 Cable

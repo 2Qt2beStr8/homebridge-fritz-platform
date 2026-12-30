@@ -10,20 +10,37 @@
 
 🇬🇧 [English version](../README.md)
 
+<p align="center">
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform"><img src="https://img.shields.io/npm/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="npm"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform"><img src="https://img.shields.io/npm/dt/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="npm"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-fritz-platform/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/2Qt2beStr8/homebridge-fritz-platform/ci.yml?branch=master&amp;style=flat-square&amp;label=CI" alt="CI"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-fritz-platform"><img src="https://img.shields.io/github/last-commit/2Qt2beStr8/homebridge-fritz-platform.svg?style=flat-square" alt="GitHub last commit"></a>
+    <a href="https://www.npmjs.com/package/@2qt2bestr8/homebridge-fritz-platform"><img src="https://img.shields.io/node/v/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="node"></a>
+    <a href="https://github.com/homebridge/homebridge"><img src="https://img.shields.io/badge/homebridge-1.6%2B%20%7C%202.x-0E94D2?style=flat-square" alt="Homebridge 1.6+ and 2.x"></a>
+    <a href="https://github.com/2Qt2beStr8/homebridge-fritz-platform/blob/master/LICENSE"><img src="https://img.shields.io/npm/l/@2qt2bestr8/homebridge-fritz-platform.svg?style=flat-square" alt="license"></a>
+</p>
+
 Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) steuerst du deine FRITZ!Box und viele FRITZ!-Geräte in **Apple Home**: WLAN schalten, Steckdosen und Heizkörper bedienen, Anwesenheit erkennen und vieles mehr. Es ist kostenlos und Open Source.
 
-<p align="center">
-    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/branding/overview.de.png" alt="Übersicht: Das Plugin verbindet die FRITZ!Box und FRITZ!-Geräte mit Apple Home" width="900">
-</p>
+> [!NOTE]
+> Das Plugin ist eine gepflegte Weiterentwicklung (Fork) des ursprünglichen Plugins von [@SeydX](https://github.com/SeydX/homebridge-fritz-platform), das nicht mehr weiterentwickelt wird. Es baut außerdem auf dem Fork von [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform) auf. Vielen Dank an beide! Unter [Teststand](#teststand) steht, was bisher getestet ist.
 
 <p align="center">
-    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/apple-home.png" alt="Beispiel aus Apple Home: Thermostate, Steckdose, WLAN-Schalter und Anwesenheit" width="700"><br>
-    <em>Beispiel aus Apple Home, Namen geändert</em>
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/how-it-works.de.svg" alt="Das Plugin läuft in Homebridge, spricht in deinem Netzwerk mit der FRITZ!Box und zeigt ihre Geräte in der Home-App." width="640">
 </p>
 
-> Das Plugin ist eine gepflegte Weiterentwicklung (Fork) des ursprünglichen Plugins von [@SeydX](https://github.com/SeydX/homebridge-fritz-platform), das nicht mehr weiterentwickelt wird. Es baut außerdem auf dem Fork von [@minhtuannguyen](https://github.com/minhtuannguyen/homebridge-fritz-platform) auf. Vielen Dank an beide!
+**Inhalt:** [Wozu?](#wozu) · [Funktionen](#das-kann-das-plugin) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Update von Version 6](#update-von-version-6) · [Umstieg](#umstieg-von-einer-anderen-version) · [Weitere Anleitungen](#weitere-anleitungen) · [Gut zu wissen](#gut-zu-wissen) · [Einstellungen](#einstellungen) · [Sicherheit](#sicherheit) · [Hilfe](#hilfe-bei-problemen) · [Teststand](#teststand)
 
-**Inhalt:** [Funktionen](#das-kann-das-plugin) · [Voraussetzungen](#das-brauchst-du) · [Installation](#installation-schritt-für-schritt) · [Update von Version 6](#update-von-version-6) · [Umstieg](#umstieg-von-einer-anderen-version) · [Einstellungen](#wichtige-einstellungen-kurz-erklärt) · [Hilfe](#hilfe-bei-problemen)
+## So sieht es aus
+
+<p>
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/apple-home.png" alt="Beispiel aus der Home-App, Namen geändert: Thermostate, Steckdose, WLAN-Schalter und Anwesenheit" width="460">
+  <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/assistant.de.png" alt="Einstellungsseite mit Beispielgeräten: Verbindungstest und Geräteliste" width="300">
+</p>
+
+## Wozu?
+
+Die FRITZ!Box weiß viel über dein Zuhause: wer da ist, ob das Internet geht und was Heizkörper und Steckdosen gerade machen. In Apple Home zeigen kann sie das aber nicht. Dieses Plugin bringt es in die Home-App: mit Automationen, Siri und Mitteilungen, neben allen deinen anderen Geräten.
 
 ## Das kann das Plugin
 
@@ -44,7 +61,12 @@ Mit diesem Plugin für [Homebridge](https://github.com/homebridge/homebridge) st
 | **Netzwerk** | Geräte per Wake on LAN einschalten; Nachricht über Telegram, wenn ein Gerät verbunden oder getrennt wird |
 | **Telegram** | Nachrichten bei Anrufen, Anwesenheit und mehr |
 
-Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige (aktuelle Geschwindigkeit, öffentliche IP-Adresse, Online-Zeit) und der Internet-Ersatz über Mobilfunk. Rückmeldungen dazu sind willkommen.
+- **Schnell eingerichtet:** Ein Assistent findet deine FRITZ!Box, testet die Anmeldung und listet deine Geräte auf.
+- **Ehrliche Anzeige:** Kommt ein Befehl für ein Smart-Home-Gerät nicht bei der FRITZ!Box an, zeigt die Home-App einen Fehler und keinen falschen Zustand.
+- **Verlauf:** Viele Sensoren, Steckdosen und Thermostate haben in der Eve-App auch einen Verlauf.
+- **Keine Cloud, kein Konto:** Das Plugin spricht direkt in deinem Netzwerk mit der FRITZ!Box.
+
+**Was fehlt dir?** [Schreib uns deinen Wunsch](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new?template=feature_request.yml), gerne auf Deutsch.
 
 ## Das brauchst du
 
@@ -54,7 +76,7 @@ Noch nicht an echten Geräten getestet sind die Live-Werte der Breitband-Anzeige
 
 ## Installation Schritt für Schritt
 
-Ist Homebridge auf Deutsch eingestellt, sind ab Version 6.7.0 auch alle Einstellungen des Plugins auf Deutsch.
+Die Einstellungsseite ist deutsch, wenn Homebridge auf Deutsch ist, sonst englisch.
 
 **1. FRITZ!Box vorbereiten**
 
@@ -70,16 +92,12 @@ Schalte unter **Heimnetz > Netzwerk > Netzwerkeinstellungen** *Zugriff für Anwe
 
 **3. FRITZ!Box eintragen**
 
-Öffne die Einstellungen des Plugins. Ab Version 6.6.0 steht oben der Assistent **FRITZ!Box einrichten**:
+Öffne die Einstellungen des Plugins. Oben steht der Assistent **FRITZ!Box einrichten**:
 
 1. **FRITZ!Box suchen** findet FRITZ!Boxen und FRITZ!Repeater in deinem Netzwerk. Tippe dein Gerät an. Wird nichts gefunden, trage die Adresse selbst ein.
 2. Wähle den Benutzer aus Schritt 1, gib das Kennwort ein und tippe auf **Verbindung testen**. Der Assistent zeigt, ob die Anmeldung klappt und welche Rechte fehlen.
 3. **Übernehmen** trägt die FRITZ!Box in die Einstellungen ein.
 4. **Geräte auslesen** zeigt deine Smart-Home-Geräte und die Geräte im Netzwerk. Wähle Heizkörperregler, Steckdosen, Lampen und so weiter aus, für die Anwesenheit die Handys. AINs und MAC-Adressen werden automatisch eingetragen.
-
-<p align="center">
-    <img src="https://raw.githubusercontent.com/2Qt2beStr8/homebridge-fritz-platform/master/docs/images/assistant.de.png" alt="Der Assistent mit Verbindungstest und Geräteliste" width="380">
-</p>
 
 Vorhandene Einträge werden nie geändert, und schon eingetragene Geräte sind markiert. Gruppen aus der FRITZ!Box legst du unten im Formular an.
 
@@ -104,7 +122,9 @@ Lege unter **Geräte** deine FRITZ!Box an:
 
 **4. Speichern und Homebridge neu starten**
 
-Danach erscheinen die Geräte in Apple Home. Weitere Geräte fügst du später genauso mit dem Assistenten oder unten im Formular hinzu.
+Tippe unten auf **Speichern** und starte Homebridge neu. Danach erscheinen die Geräte in Apple Home. Weitere Geräte fügst du später genauso mit dem Assistenten oder unten im Formular hinzu.
+
+Empfohlen ist, das Plugin in einer eigenen [Child Bridge](https://github.com/homebridge/homebridge/wiki/Child-Bridges) laufen zu lassen, also in einem getrennten Prozess. Dann betrifft ein Neustart nur dieses Plugin. Eine Child Bridge musst du einmal in der Home-App hinzufügen.
 
 <details>
 <summary>Lieber von Hand? Installation über npm und config.json</summary>
@@ -138,7 +158,26 @@ Du nutzt schon `homebridge-fritz-platform` oder `@minguyen68/homebridge-fritz-pl
 3. Installiere `@2qt2bestr8/homebridge-fritz-platform` und starte Homebridge neu.
 4. Öffne die Einstellungen des Plugins, tippe auf **Jetzt umstellen** und starte Homebridge zusammen mit der Oberfläche neu (in Docker den ganzen Container). Warum das nötig ist, steht [weiter oben](#update-von-version-6).
 
-## Wichtige Einstellungen kurz erklärt
+## Weitere Anleitungen
+
+- [Anrufmonitor einschalten](de/Callmonitor.md)
+- [Nachrichten über Telegram](de/Telegram.md)
+
+Nur auf Englisch gibt es:
+
+- [Getestete Geräte](Supported.md)
+- [Häufige Fehlermeldungen und Debug-Log](../DEBUG.md)
+- [Skripte für einen Neustart mit mehreren Homebridge-Instanzen](../example/MultipleInstances.md)
+
+## Gut zu wissen
+
+- **DNS-Server:** Dieser Schalter schaltet DNS over TLS auf der FRITZ!Box bei jedem Schalten aus.
+- **Rauchmelder:** Der Assistent schlägt für sie den Typ „Kontakt“ vor. Stelle ihn unten im Formular auf Rauchmelder um.
+- **Box nicht erreichbar:** Die Sensoren behalten ihren letzten Zustand, damit es keinen Fehlalarm gibt.
+- **Zusätzliche Werte:** Watt, kWh oder die Internet-Geschwindigkeit zeigt Apple Home nicht an. Dafür brauchst du eine andere App, zum Beispiel Eve.
+- **Unterschiede:** Nicht jede FRITZ!Box und nicht jede FRITZ!OS-Version kann alles.
+
+## Einstellungen
 
 **Anwesenheit**
 
@@ -165,35 +204,30 @@ Zwei Sensoren erscheinen in Apple Home als Kontaktsensoren. „Geschlossen“ he
 
 Ist die FRITZ!Box selbst nicht erreichbar, behalten die Sensoren ihren letzten Wert, damit es keinen Fehlalarm gibt.
 
-**Weitere Anleitungen**
-
-- [Anrufmonitor einschalten](de/Callmonitor.md)
-- [Nachrichten über Telegram](de/Telegram.md)
-
-Nur auf Englisch gibt es:
-
-- [Getestete Geräte](Supported.md)
-- [Häufige Fehlermeldungen und Debug-Log](../DEBUG.md)
-- [Skripte für einen Neustart mit mehreren Homebridge-Instanzen](../example/MultipleInstances.md)
-
 ## Sicherheit
 
 - Lege für Homebridge einen **eigenen FRITZ!Box-Benutzer** an und nimm nicht dein Hauptkonto. Den Zugang aus dem Internet lässt du für ihn ausgeschaltet.
-- Das Passwort steht in der `config.json` von Homebridge. Gib deine Homebridge-Sicherungen deshalb nicht weiter.
+- Das Passwort steht in der `config.json` von Homebridge. Gib deine Sicherungen deshalb nicht weiter.
+- Mit **SSL** ist die Verbindung zur FRITZ!Box verschlüsselt. Antwortet die Box nicht über HTTPS, benutzt das Plugin HTTP und schreibt eine Warnung ins Log.
+- Ohne Telegram schickt das Plugin nichts ins Internet. Es sammelt keine Daten.
 - Entferne Passwörter und Tokens, bevor du ein Log oder deine Konfiguration veröffentlichst.
 
 ## Hilfe bei Problemen
 
-| Problem | Was du prüfen kannst |
+| Log | Was tun |
 | --- | --- |
-| Die Anmeldung schlägt fehl | Stimmen Benutzername und Passwort? Hat der Benutzer die [nötigen Rechte](de/Installation.md)? Der Assistent zeigt es dir mit **Verbindung testen**. |
-| Keine Verbindung zur FRITZ!Box | Stimmen IP-Adresse und Port (49000)? Ist *Zugriff für Anwendungen zulassen* eingeschaltet? |
-| Der Assistent findet die FRITZ!Box nicht | Ist Homebridge im selben Netzwerk? Trage die Adresse selbst ein, meistens `192.168.178.1`. |
-| Geräte sind nach dem Umstieg verschwunden | Ist das alte Plugin noch installiert? Es darf nur eine Version vorhanden sein. |
-| Die Einstellungen zeigen nur „Jetzt umstellen“ oder bitten um einen Neustart | Seit Version 7 hat die Plattform einen neuen Namen, siehe [Update von Version 6](#update-von-version-6). |
-| DNS over TLS ist ausgeschaltet | Der Schalter „DNS-Server“ schaltet es auf der FRITZ!Box bei jedem Schalten aus. |
-| Warnung wegen der Node-Version | Unterstützt werden Node.js 20.15.1 oder neuer, 22, 24 und 26. |
-| Etwas anderes | Klappe in den Plugin-Einstellungen **Log** auf, schalte **Debug-Log** ein, starte Homebridge neu und melde den Fehler mit dem Log. |
+| `The FRITZ!Box refused the login` | Benutzername, Passwort und die [Rechte des Benutzers](de/Installation.md) prüfen. **Verbindung testen** im Assistenten zeigt, was fehlt. |
+| `The FRITZ!Box does not know this address` | In der FRITZ!Box *Zugriff für Anwendungen zulassen* einschalten und die Adresse prüfen. |
+| `The FRITZ!Box refuses the connection` | Den Port (49000) und *Zugriff für Anwendungen zulassen* prüfen. |
+| `The host name cannot be resolved` | Die IP-Adresse eintragen, meistens `192.168.178.1`. |
+| `The FRITZ!Box does not support this function` | Deine FRITZ!Box oder ihre FRITZ!OS-Version kann das nicht. Vielleicht hilft ein Update. |
+| `does not answer with HTTPS, using HTTP` | Alles läuft weiter, aber unverschlüsselt. Das Plugin versucht es alle 10 Minuten wieder mit HTTPS. |
+
+**Geräte sind nach dem Umstieg verschwunden?** Es darf nur eine Version des Plugins installiert sein. Deinstalliere zuerst die alte, siehe [Umstieg](#umstieg-von-einer-anderen-version).
+
+**Die Einstellungen zeigen nur „Jetzt umstellen“ oder bitten um einen Neustart?** Seit Version 7 hat die Plattform einen neuen Namen, siehe [Update von Version 6](#update-von-version-6).
+
+Hilft das nicht, klappe in den Plugin-Einstellungen **Log** auf, schalte **Debug-Log** ein, starte Homebridge neu und melde den Fehler mit dem Log.
 
 **Fehler melden oder einen Wunsch äußern**
 
@@ -202,14 +236,28 @@ Nur auf Englisch gibt es:
 
 Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüllen**. Nenne bitte das Modell deiner FRITZ!Box und die FRITZ!OS-Version. Das Plugin ist ein Hobbyprojekt, deshalb gibt es keine feste Antwortzeit.
 
+## Teststand
+
+| | Stand |
+| --- | --- |
+| Automatische Tests mit Node.js 20, 22, 24 und 26 | Ja, bei jeder Änderung |
+| FRITZ!Box 7690 mit Homebridge 2: WLAN, Steckdose, Thermostate, Temperatur, Anwesenheit, Status-Sensoren | Ja |
+| FRITZ!Box 4060 und 7490 als Repeater im Mesh | Ja, von einem Nutzer gemeldet |
+| Andere Geräte | Siehe [Liste der getesteten Geräte](Supported.md) (englisch), das meiste stammt vom ursprünglichen Plugin |
+| FRITZ!Smart Energy 250 | Noch nicht an echten Geräten |
+| Breitband: aktuelle Geschwindigkeit, öffentliche IP-Adresse und Online-Zeit | Noch nicht an echten Geräten |
+| Internet-Ersatz über Mobilfunk | Noch nicht an echten Geräten |
+
+Läuft bei dir ein anderes Gerät? [Schreib uns, was funktioniert](https://github.com/2Qt2beStr8/homebridge-fritz-platform/issues/new/choose).
+
 ## Projekt unterstützen
 
 Das Plugin ist kostenlos und bleibt es auch. Wenn es dir gefällt, kannst du mir [über PayPal einen Kaffee ausgeben](https://www.paypal.me/2Qt2beStr8). Das ist freiwillig und schaltet nichts frei.
 
-## Rechtliches
+## Hinweise und Lizenz
 
-Dieses Plugin ist ein unabhängiges Hobbyprojekt und **kein offizielles Produkt von FRITZ! (früher AVM) oder Apple**. Beide Firmen sind nicht daran beteiligt und nicht dafür verantwortlich.
+- Dieses Plugin ist ein unabhängiges Hobbyprojekt. Es ist **kein offizielles Produkt von FRITZ! (früher AVM), Apple oder Homebridge**. Keiner von ihnen ist daran beteiligt oder dafür verantwortlich.
+- FRITZ!, FRITZ!Box, AVM, Apple, Apple Home, HomeKit, Siri, Homebridge und alle anderen Produkt- und Firmennamen gehören ihren jeweiligen Inhabern. Sie werden nur genannt, um zu beschreiben, womit das Plugin funktioniert.
+- Die Software wird ohne jede Gewährleistung bereitgestellt, die Nutzung erfolgt auf eigene Gefahr.
 
-FRITZ!, FRITZ!Box, AVM, Apple, HomeKit und alle anderen Produkt- und Firmennamen gehören ihren jeweiligen Inhabern. Sie werden hier nur verwendet, um zu beschreiben, womit das Plugin funktioniert.
-
-Du nutzt das Plugin auf eigene Gefahr und ohne Gewährleistung, siehe [Lizenz (MIT)](../LICENSE).
+Lizenz: [MIT](../LICENSE). Änderungen: [CHANGELOG](../CHANGELOG.md).
