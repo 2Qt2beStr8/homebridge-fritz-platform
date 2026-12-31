@@ -156,6 +156,23 @@ const send = (urlString, { method, headers, body, rejectUnauthorized, timeout })
     req.end();
   });
 
+/**
+ * Address of a redirect. The address can contain the session id, so it has to stay on the same device, and an encrypted
+ * request must not go on without encryption.
+ */
+const getRedirectUrl = (location, current) => {
+  const from = new URL(current);
+  const to = new URL(location, from);
+  const isAllowed = to.protocol === 'https:' || (to.protocol === 'http:' && from.protocol === 'http:');
+
+  if (to.hostname !== from.hostname || !isAllowed) {
+    // without path and parameters, because the message is written to the log
+    throw new Error(`Redirect from ${from.protocol}//${from.host} to ${to.protocol}//${to.host} is not allowed`);
+  }
+
+  return to.toString();
+};
+
 const sendFollowingRedirects = async (urlString, options) => {
   let current = urlString;
 
@@ -167,7 +184,7 @@ const sendFollowingRedirects = async (urlString, options) => {
       return res;
     }
 
-    current = new URL(res.headers.location, current).toString();
+    current = getRedirectUrl(res.headers.location, current);
   }
 
   throw new Error(`Too many redirects for ${urlString}`);

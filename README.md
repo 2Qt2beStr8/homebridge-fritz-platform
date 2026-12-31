@@ -250,7 +250,7 @@ More examples: [FRITZ!Box 7690](example/example-config-7690.json) and [almost ev
 
 - Create a **separate FRITZ!Box user for Homebridge** with only the rights the plugin needs, as described in the [guide](docs/Installation.md). Do not use your main account, and leave access from the internet switched off for this user.
 - The password is stored in the `config.json` of Homebridge, so do not share your backups.
-- With **SSL**, the connection to the FRITZ!Box is encrypted. If the box does not answer with HTTPS, the plugin uses HTTP and writes a warning to the log.
+- With **SSL**, the connection to the FRITZ!Box is encrypted. If the box does not answer with HTTPS, the plugin uses HTTP and writes a warning to the log. The certificate of the box is not checked, because it is self-signed. So SSL protects against eavesdropping, but not against a device in your network that pretends to be the FRITZ!Box.
 - Without Telegram, the plugin sends nothing to the internet. It collects no data.
 - Remove passwords and tokens from the config and the log before you publish them.
 
