@@ -208,7 +208,7 @@ Ist die FRITZ!Box selbst nicht erreichbar, behalten die Sensoren ihren letzten W
 
 - Lege für Homebridge einen **eigenen FRITZ!Box-Benutzer** an und nimm nicht dein Hauptkonto. Den Zugang aus dem Internet lässt du für ihn ausgeschaltet.
 - Das Passwort steht in der `config.json` von Homebridge. Gib deine Sicherungen deshalb nicht weiter.
-- Mit **SSL** ist die Verbindung zur FRITZ!Box verschlüsselt. Antwortet die Box nicht über HTTPS, benutzt das Plugin HTTP und schreibt eine Warnung ins Log.
+- Mit **SSL** ist die Verbindung zur FRITZ!Box verschlüsselt. Antwortet die Box nicht über HTTPS, benutzt das Plugin HTTP und schreibt eine Warnung ins Log. Das Zertifikat der Box wird nicht geprüft, weil es selbst ausgestellt ist. SSL schützt also vor dem Mitlesen, aber nicht vor einem Gerät in deinem Netzwerk, das sich als FRITZ!Box ausgibt.
 - Ohne Telegram schickt das Plugin nichts ins Internet. Es sammelt keine Daten.
 - Entferne Passwörter und Tokens, bevor du ein Log oder deine Konfiguration veröffentlichst.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+# Unreleased
+
+## Other Changes
+- The plugin only follows redirects that stay on the same device, and never from HTTPS to HTTP.
+
 # v7.0.4 - 2026-12-29
 
 ## Bug Fixes
