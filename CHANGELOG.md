@@ -1,6 +1,6 @@
 # Changelog
 
-# v7.1.0-beta.1 - 2027-01-02 (test version)
+# v7.1.0 - 2027-01-02
 
 ## New
 - **Problem sensor:** a contact sensor that opens when a smart home device has a low battery, a valve that does not move or can not be reached. The log says which device it is. Devices can be left out.

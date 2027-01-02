@@ -312,7 +312,8 @@ Still stuck? Turn on **Debug Log** in the plugin settings, restart Homebridge an
 | Automatic tests on Node.js 20, 22, 24 and 26 | Yes, with every change |
 | FRITZ!Box 7690 with Homebridge 2: Wi-Fi, outlet, thermostats, temperature, presence, status sensors | Yes |
 | FRITZ!Box 4060 and 7490 as a repeater in the mesh | Yes, reported by a user |
-| Problem sensor, boost, templates and routines | Not yet on real devices |
+| FRITZ!Box 7690: boost, templates and routines | Yes |
+| Problem sensor: reporting a problem | Not yet on real devices |
 | Other devices | See the [list of tested devices](docs/Supported.md), most of it comes from the original plugin |
 | FRITZ!Smart Energy 250 | Not yet on real devices |
 | Broadband: current speed, public IP address and online time | Not yet on real devices |
