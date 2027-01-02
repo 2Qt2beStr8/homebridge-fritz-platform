@@ -4,7 +4,10 @@ const { PLATFORM_NAME } = require('../utils/platform-name');
 const { cleanHost, validPort } = require('../utils/utils');
 const { SetupError } = require('./errors');
 
-const LISTS = ['devices', 'presence', 'childLock', 'wol', 'smarthome', 'network'];
+const LISTS = ['devices', 'presence', 'childLock', 'wol', 'smarthome', 'templates', 'network'];
+
+// The setting that makes an entry of a list unique
+const KEYS = { smarthome: 'ain', presence: 'address', templates: 'identifier' };
 
 // The plugin creates these itself
 const RESERVED = ['Anyone', 'Guest'];
@@ -123,7 +126,7 @@ exports.listEntries = (blocks, key) => {
 };
 
 /**
- * Returns the settings with new entries at the end of "smarthome" and "presence". Everything else stays the same.
+ * Returns the settings with new entries at the end of the lists, for example "smarthome" and "presence". Everything else stays the same.
  */
 exports.addEntries = (blocks, entries) => {
   const result = JSON.parse(JSON.stringify(Array.isArray(blocks) ? blocks : []));
@@ -140,7 +143,7 @@ exports.addEntries = (blocks, entries) => {
 
     list.forEach((entry) => {
       const name = uniqueName(exports.toName(entry.name, 'Device'), block);
-      block[key] = insert(block[key] || [], { active: true, ...entry, name }, key === 'smarthome' ? 'ain' : 'address');
+      block[key] = insert(block[key] || [], { active: true, ...entry, name }, KEYS[key]);
     });
   });
 

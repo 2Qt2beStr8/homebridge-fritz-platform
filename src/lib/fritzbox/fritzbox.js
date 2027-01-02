@@ -263,13 +263,52 @@ class Fritzbox {
     }));
   }
 
-  async getSmarthomeDevices() {
+  // One of the lists of the smart home interface (AHA)
+  async getSmarthomeList(switchcmd) {
     await this.initialize();
 
     const sid = await this.getSid();
     const origin = await this.getWebOrigin();
-    const uri = `${origin}/webservices/homeautoswitch.lua?switchcmd=getdevicelistinfos&sid=${sid}`;
-    const devices = await requestXml(uri, { https: { rejectUnauthorized: false } });
+    const uri = `${origin}/webservices/homeautoswitch.lua?switchcmd=${switchcmd}&sid=${sid}`;
+
+    return requestXml(uri, { https: { rejectUnauthorized: false } });
+  }
+
+  // Templates and scenarios. The FRITZ!Box creates templates for its own scenarios, these are hidden there, too.
+  async getTemplates() {
+    const list = await this.getSmarthomeList('gettemplatelistinfos');
+
+    if (!list || list.templatelist === undefined) {
+      throw new Error('The FRITZ!Box did not return a list of templates.');
+    }
+
+    const isHidden = ({ $, applymask }) =>
+      $.autocreate === '1' && !(applymask && applymask.sub_templates !== undefined);
+
+    return toArray(list.templatelist.template)
+      .filter((template) => template.$ && template.$.identifier && !isHidden(template))
+      .map((template) => ({ identifier: template.$.identifier, name: String(template.name || '') }));
+  }
+
+  // Routines, since FRITZ!OS 7.39
+  async getRoutines() {
+    const list = await this.getSmarthomeList('gettriggerlistinfos');
+
+    if (!list || list.triggerlist === undefined) {
+      throw new Error('The FRITZ!Box did not return a list of routines.');
+    }
+
+    return toArray(list.triggerlist.trigger)
+      .filter((routine) => routine.$ && routine.$.identifier)
+      .map((routine) => ({
+        identifier: routine.$.identifier,
+        name: String(routine.name || ''),
+        active: routine.$.active === '1',
+      }));
+  }
+
+  async getSmarthomeDevices() {
+    const devices = await this.getSmarthomeList('getdevicelistinfos');
 
     if (!devices || devices.devicelist === undefined) {
       throw new Error('The FRITZ!Box did not return a list of smart home devices.');
@@ -297,6 +336,7 @@ class Fritzbox {
         blind: false,
         thermostat: false,
         light: false,
+        unit: device.etsiunitinfo ? parseInt(device.etsiunitinfo.unittype) || null : null,
       };
 
       if (device.battery) {
@@ -387,6 +427,8 @@ class Fritzbox {
           current: convertTemp(device.hkr.tist),
           target: convertTemp(device.hkr.tsoll),
           windowOpen: flag(device.hkr.windowopenactiv),
+          boost: device.hkr.boostactive === undefined ? null : flag(device.hkr.boostactive), // since FRITZ!OS 7.20
+          error: parseInt(device.hkr.errorcode) || 0,
         };
       }
 

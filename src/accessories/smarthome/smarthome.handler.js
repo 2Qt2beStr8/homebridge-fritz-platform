@@ -37,6 +37,10 @@ class Handler {
     return this;
   }
 
+  findGroup(accessory) {
+    return findGroup(this.smarthomeList.groups, accessory.displayName, accessory.context.config.ain);
+  }
+
   async change(context, accessory, subtype, historyService) {
     if (context.oldValue !== context.newValue) {
       if (!this.configured) {
@@ -186,6 +190,7 @@ class Handler {
           break;
         }
         case 'smarthome-window-switch':
+        case 'smarthome-boost-switch':
           break;
         case 'smarthome-meter':
           if (historyService) {
@@ -317,7 +322,7 @@ class Handler {
         }
 
         try {
-          let device = findGroup(this.smarthomeList.groups, accessory.displayName);
+          let device = this.findGroup(accessory);
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
           if (device) {
@@ -479,7 +484,7 @@ class Handler {
         try {
           let device = !accessory.context.config.group
             ? findDevice(this.smarthomeList.devices, accessory.context.config.ain)
-            : findGroup(this.smarthomeList.groups, accessory.displayName);
+            : this.findGroup(accessory);
 
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
@@ -568,7 +573,7 @@ class Handler {
         try {
           let device = !accessory.context.config.group
             ? findDevice(this.smarthomeList.devices, accessory.context.config.ain)
-            : findGroup(this.smarthomeList.groups, accessory.displayName);
+            : this.findGroup(accessory);
 
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
@@ -923,7 +928,8 @@ class Handler {
 
         return state;
       }
-      case 'smarthome-window-switch': {
+      case 'smarthome-window-switch':
+      case 'smarthome-boost-switch': {
         let state = accessory
           .getService(this.api.hap.Service.Switch)
           .getCharacteristic(this.api.hap.Characteristic.On).value;
@@ -937,7 +943,8 @@ class Handler {
 
             if (device.online) {
               if (device.thermostat) {
-                state = device.thermostat.windowOpen ? true : false;
+                const { boost, windowOpen } = device.thermostat;
+                state = Boolean(subtype === 'smarthome-boost-switch' ? boost : windowOpen);
               } else {
                 logger.warn(
                   'Can not find thermostat data - "accType" and/or options correct?',
@@ -1022,7 +1029,7 @@ class Handler {
         try {
           let device = !accessory.context.config.group
             ? findDevice(this.smarthomeList.devices, accessory.context.config.ain)
-            : findGroup(this.smarthomeList.groups, accessory.displayName);
+            : this.findGroup(accessory);
 
           logger.debug(device, `${accessory.displayName} (${subtype})`);
 
@@ -1296,7 +1303,7 @@ class Handler {
             const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
-              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
+              let device = this.findGroup(accessory);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
@@ -1414,7 +1421,7 @@ class Handler {
             const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
-              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
+              let device = this.findGroup(accessory);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
@@ -1531,7 +1538,7 @@ class Handler {
             const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
-              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
+              let device = this.findGroup(accessory);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
@@ -1569,6 +1576,7 @@ class Handler {
         // no SET event
         break;
       case 'smarthome-window-switch':
+      case 'smarthome-boost-switch':
         {
           try {
             logger.info(`${state ? 'ON' : 'OFF'}`, `${accessory.displayName} (${subtype})`);
@@ -1576,7 +1584,7 @@ class Handler {
             const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
-              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
+              let device = this.findGroup(accessory);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
@@ -1589,14 +1597,16 @@ class Handler {
               accessory.context.config.ain = device.ain;
             }
 
+            const isBoost = subtype === 'smarthome-boost-switch';
             const unixTimestampNow = Math.floor(Date.now() / 1000);
             const maxEndTime = 24 * 60 * 60 - 60;
-            const endTime = unixTimestampNow + maxEndTime;
+            const duration = isBoost ? accessory.context.config.boostMinutes * 60 : maxEndTime;
+            const endTime = unixTimestampNow + Math.min(duration, maxEndTime);
 
             let cmd = {
               ain: accessory.context.config.ain,
               sid: sid,
-              switchcmd: 'sethkrwindowopen',
+              switchcmd: isBoost ? 'sethkrboost' : 'sethkrwindowopen',
               endtimestamp: state ? endTime : 0,
             };
 
@@ -1615,7 +1625,7 @@ class Handler {
             const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
-              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
+              let device = this.findGroup(accessory);
 
               if (device) {
                 accessory.context.config.ain = device.ain;
@@ -1738,7 +1748,7 @@ class Handler {
             const sid = await this.fritzbox.getSid();
 
             if (accessory.context.config.group) {
-              let device = findGroup(this.smarthomeList.groups, accessory.displayName);
+              let device = this.findGroup(accessory);
 
               if (device) {
                 accessory.context.config.ain = device.ain;

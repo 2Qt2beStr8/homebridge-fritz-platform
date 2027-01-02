@@ -76,7 +76,7 @@ exports.generateConfig = (config) => {
   const messages = section(telegram.messages);
 
   const lists = { damaged: false };
-  ['devices', 'presence', 'childLock', 'wol', 'smarthome', 'network'].forEach(
+  ['devices', 'presence', 'childLock', 'wol', 'smarthome', 'templates', 'network'].forEach(
     (key) => (lists[key] = entries(config, key, lists))
   );
 
@@ -107,6 +107,8 @@ exports.generateConfig = (config) => {
       status: {
         internet: Boolean(status.internet),
         update: Boolean(status.update),
+        problem: Boolean(status.problem),
+        problemIgnore: exports.toList(status.problemIgnore),
       },
       reboot: {
         on: typeof reboot.on === 'string' && reboot.on,

@@ -114,10 +114,22 @@ exports.readDevices = (options) =>
 
     // one after the other, so that a wrong password is only tried once
     const hosts = await optional(() => fritzbox.getAllHostsV2());
-    const smarthome = await optional(async () => (await fritzbox.getSmarthomeDevices()).devices);
+    const smarthome = await optional(() => fritzbox.getSmarthomeDevices());
+    // older versions of FRITZ!OS do not have them
+    const list = (request) => (smarthome ? request().catch(() => []) : []);
+    const templates = await list(() => fritzbox.getTemplates());
+    const routines = await list(() => fritzbox.getRoutines());
 
     // the FRITZ!Box itself is always there
     const isBox = (host) => host.ip === box.host || /^fritz\.box$/i.test(host.name);
 
-    return { smarthome, hosts: hosts && hosts.filter((host) => !isBox(host)) };
+    return {
+      smarthome: smarthome && smarthome.devices,
+      groups: smarthome ? smarthome.groups : [],
+      templates: [
+        ...templates.map((template) => ({ ...template, kind: 'template' })),
+        ...routines.map(({ identifier, name }) => ({ identifier, name, kind: 'routine' })),
+      ],
+      hosts: hosts && hosts.filter((host) => !isBox(host)),
+    };
   });

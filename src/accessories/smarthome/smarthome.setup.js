@@ -151,6 +151,27 @@ const Setup = (devices, smarthomeConfig) => {
               devices.set(uuidWindow, openWindowDevice);
             }
           }
+
+          if (device.boost) {
+            let boostDevice = {
+              name: device.name + ' Boost',
+              type: 'smarthome',
+              subtype: 'smarthome-boost-switch',
+              ain: device.ain,
+              boostMinutes: device.boostMinutes,
+            };
+
+            const uuidBoost = UUIDgenerate(boostDevice.name);
+            if (devices.has(uuidBoost)) {
+              logger.warn(
+                'Multiple devices are configured with this name. Duplicate devices will be skipped.',
+                boostDevice.name
+              );
+            } else {
+              logger.debug('New device added!', boostDevice.name);
+              devices.set(uuidBoost, boostDevice);
+            }
+          }
         }
       }
     }

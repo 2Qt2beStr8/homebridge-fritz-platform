@@ -33,6 +33,8 @@ const Config = (smarthomeConfig) => {
     humidity: smarthomeConfig.humidity || false,
     window: smarthomeConfig.window || false,
     openWindow: smarthomeConfig.openWindow || false,
+    boost: smarthomeConfig.boost || false,
+    boostMinutes: parseInt(smarthomeConfig.boostMinutes) > 0 ? parseInt(smarthomeConfig.boostMinutes) : 10,
     brightness: smarthomeConfig.brightness || smarthomeConfig.color || false, // a color lamp always has both
     color: smarthomeConfig.color || false,
     battery: smarthomeConfig.battery || false,

@@ -38,7 +38,8 @@ const routes = {
   '/check': ({ host, port, username, password }) => checkConnection({ host, port, username, password, ssl: true }),
   '/check-configured': ({ settings, index }) => checkConnection(getLogin(settings, index)),
   '/devices': async ({ settings, index }) => compareDevices(settings, await readDevices(getLogin(settings, index))),
-  '/add-devices': ({ settings, smarthome, presence }) => addDevices(settings, { smarthome, presence }),
+  '/add-devices': ({ settings, smarthome, templates, presence }) =>
+    addDevices(settings, { smarthome, templates, presence }),
   '/german-form': () => germanForm,
   '/add': ({ settings, ...entry }) => addBox(settings, entry),
 };

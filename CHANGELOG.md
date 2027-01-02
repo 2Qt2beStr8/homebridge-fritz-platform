@@ -1,9 +1,17 @@
 # Changelog
 
-# Unreleased
+# v7.1.0-beta.1 - 2027-01-02 (test version)
+
+## New
+- **Problem sensor:** a contact sensor that opens when a smart home device has a low battery, a valve that does not move or can not be reached. The log says which device it is. Devices can be left out.
+- **Boost:** an additional switch for a thermostat that opens the radiator completely for some minutes (FRITZ!OS 7.20 or later).
+- **Templates and routines:** switches for the templates, scenarios and routines of the FRITZ!Box (routines need FRITZ!OS 7.39 or later).
+- The setup assistant now offers groups, templates and routines, and it recognizes smoke detectors.
 
 ## Other Changes
 - The plugin only follows redirects that stay on the same device, and never from HTTPS to HTTP.
+
+All new functions are off until you switch them on. Existing settings are not changed.
 
 # v7.0.4 - 2026-12-29
 

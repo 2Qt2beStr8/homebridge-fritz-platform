@@ -234,6 +234,7 @@ exports.createApi = (storagePath) => {
   api.user = { storagePath: () => storagePath };
   api.platformAccessory = PlatformAccessory;
   api.registered = [];
+  api.updatePlatformAccessories = () => {};
   api.registerPlatformAccessories = (plugin, platform, accessories) => api.registered.push(...accessories);
   api.unregisterPlatformAccessories = (plugin, platform, accessories) => {
     api.registered = api.registered.filter((a) => !accessories.includes(a));

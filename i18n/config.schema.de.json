@@ -556,9 +556,9 @@
               "title": "AIN",
               "type": "string",
               "placeholder": "01234567890",
-              "description": "Die AIN des Geräts.",
+              "description": "Die AIN des Geräts. Eine Gruppe braucht sie nur, wenn sie in der FRITZ!Box anders heißt als oben. Der Assistent trägt sie ein.",
               "condition": {
-                "functionBody": "try { return model.smarthome[arrayIndices[0]].active && !model.smarthome[arrayIndices[0]].group } catch(e){ return false }"
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].active } catch(e){ return false }"
               }
             },
             "readOnly": {
@@ -633,6 +633,25 @@
                 "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
               },
               "description": "Schalte das ein, wenn das Gerät offene Fenster erkennt. In Apple Home erscheint dann zusätzlich ein Schalter, mit dem du „Fenster auf“ ein- und ausschaltest."
+            },
+            "boost": {
+              "title": "Boost-Schalter",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
+              },
+              "description": "Schalte das ein, wenn du zusätzlich einen Schalter möchtest, der den Heizkörper für ein paar Minuten voll aufdreht. Danach gilt wieder die Temperatur von vorher. Mit Ausschalten beendest du den Boost früher. Braucht FRITZ!OS 7.20 oder neuer."
+            },
+            "boostMinutes": {
+              "title": "Boost-Dauer",
+              "type": "integer",
+              "placeholder": 10,
+              "minimum": 1,
+              "maximum": 1439,
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat' && model.smarthome[arrayIndices[0]].boost;"
+              },
+              "description": "Wie viele Minuten ein Boost dauert. Leer = 10."
             },
             "brightness": {
               "title": "Helligkeit",
@@ -799,6 +818,61 @@
           "description": "Ein Smart-Home-Gerät. Wähle den Typ, der zum Gerät passt."
         },
         "description": "FRITZ!DECT und andere Smart-Home-Geräte, die mit der FRITZ!Box verbunden sind."
+      },
+      "templates": {
+        "title": "Vorlagen und Routinen",
+        "type": "array",
+        "items": {
+          "title": "Vorlage oder Routine",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Aktiv",
+              "type": "boolean",
+              "description": "Wenn eingeschaltet, erscheint der Schalter in Apple Home."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name des Schalters in Apple Home."
+            },
+            "kind": {
+              "title": "Art",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "Vorlage oder Szenario",
+                  "enum": [
+                    "template"
+                  ]
+                },
+                {
+                  "title": "Routine",
+                  "enum": [
+                    "routine"
+                  ]
+                }
+              ],
+              "description": "Eine Vorlage oder ein Szenario wird angewendet, wenn du den Schalter antippst. Danach geht er von selbst wieder aus. Der Schalter einer Routine aktiviert oder deaktiviert sie.",
+              "condition": {
+                "functionBody": "try { return model.templates[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "identifier": {
+              "title": "Name oder ID in der FRITZ!Box",
+              "type": "string",
+              "description": "Nur nötig, wenn der Name in der FRITZ!Box anders ist als oben. Der Assistent trägt hier die ID ein.",
+              "condition": {
+                "functionBody": "try { return model.templates[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "Eine Vorlage, ein Szenario oder eine Routine der FRITZ!Box."
+        },
+        "description": "Schalter für das, was du in der FRITZ!Box unter Smart Home angelegt hast. Der Assistent ganz oben findet sie für dich."
       },
       "network": {
         "title": "Netzwerkmonitor",
@@ -1465,6 +1539,24 @@
                 "title": "Update-Sensor",
                 "description": "Kontaktsensor, der sich öffnet, wenn es ein neues FRITZ!OS gibt (wird alle 6 Stunden geprüft).",
                 "type": "boolean"
+              },
+              "problem": {
+                "title": "Problem-Sensor",
+                "description": "Kontaktsensor, der sich öffnet, wenn ein Smart-Home-Gerät ein Problem hat: eine schwache Batterie, ein klemmendes Ventil oder ein Gerät, das 30 Minuten nicht erreichbar ist. Welches Gerät es ist, steht im Log.",
+                "type": "boolean"
+              },
+              "problemIgnore": {
+                "title": "Ausgenommene Geräte",
+                "type": "array",
+                "items": {
+                  "title": "Gerät",
+                  "type": "string",
+                  "description": "Name in der FRITZ!Box oder AIN, zum Beispiel von einer Steckdose, die du nur an Weihnachten benutzt."
+                },
+                "description": "Geräte, auf die der Problem-Sensor nicht achten soll.",
+                "condition": {
+                  "functionBody": "try { return model.options.status.problem === true } catch(e){ return false }"
+                }
               }
             }
           }
@@ -1971,6 +2063,8 @@
                 "smarthome[].humidity",
                 "smarthome[].window",
                 "smarthome[].openWindow",
+                "smarthome[].boost",
+                "smarthome[].boostMinutes",
                 "smarthome[].brightness",
                 "smarthome[].color",
                 "smarthome[].battery",
@@ -1978,6 +2072,27 @@
                 "smarthome[].buttons"
               ]
             }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Vorlagen und Routinen",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "templates",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Vorlage oder Routine hinzufügen",
+          "items": [
+            "templates[].active",
+            "templates[].name",
+            "templates[].kind",
+            "templates[].identifier"
           ]
         }
       ]
@@ -2100,7 +2215,22 @@
           "orderable": false,
           "items": [
             "options.status.internet",
-            "options.status.update"
+            "options.status.update",
+            "options.status.problem",
+            {
+              "key": "options.status.problemIgnore",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": true,
+              "buttonText": "Hinzufügen",
+              "condition": {
+                "functionBody": "try { return model.options.status.problem === true } catch(e){ return false }"
+              },
+              "items": [
+                "options.status.problemIgnore[]"
+              ]
+            }
           ]
         },
         {

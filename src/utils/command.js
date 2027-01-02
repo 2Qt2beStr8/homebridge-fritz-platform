@@ -2,7 +2,8 @@
 
 const logger = require('./logger');
 
-const NO_AIN = 'No AIN found/defined!';
+// An error with a text that says everything. It is written to the log without details.
+exports.hintError = (message) => Object.assign(new Error(message), { isHint: true });
 
 /**
  * Called if a command did not reach the device. Writes the reason to the log and returns the error for HomeKit. It has
@@ -10,8 +11,8 @@ const NO_AIN = 'No AIN found/defined!';
  * the new state although nothing has happened.
  */
 exports.commandFailed = (api, err, name) => {
-  if (err.message === NO_AIN) {
-    logger.warn(`Can not switch state! ${NO_AIN}`, name);
+  if (err.isHint) {
+    logger.warn(err.message, name);
   } else {
     logger.warn('An error occured during setting state!', name);
     logger.error(err, name);
@@ -22,5 +23,5 @@ exports.commandFailed = (api, err, name) => {
 };
 
 exports.requireAin = (ain) => {
-  if (!ain) throw new Error(NO_AIN);
+  if (!ain) throw exports.hintError('Can not switch state! No AIN found/defined!');
 };
