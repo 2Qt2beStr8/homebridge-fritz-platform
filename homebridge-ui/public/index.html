@@ -94,6 +94,11 @@
     <div id="device-lists" hidden>
       <strong data-text="smarthomeTitle"></strong>
       <div id="smarthome-list" class="row-list"></div>
+      <details id="templates" class="mb-3">
+        <summary><strong data-text="templatesTitle"></strong></summary>
+        <p class="mt-2 mb-2" data-text="templatesIntro"></p>
+        <div id="template-list" class="row-list"></div>
+      </details>
       <details id="presence" class="mb-3">
         <summary><strong data-text="presenceTitle"></strong></summary>
         <p class="mt-2 mb-2" data-text="presenceIntro"></p>
@@ -175,7 +180,12 @@
       deviceConfigured: 'Already in the settings',
       online: 'connected',
       offline: 'not connected',
-      types: { thermostat: 'Thermostat', outlet: 'Outlet with power meter', switch: 'Switch', lightbulb: 'Lamp', blind: 'Blind', button: 'Button', meter: 'Electricity meter', contact: 'Contact sensor', temperature: 'Temperature sensor' },
+      types: { thermostat: 'Thermostat', outlet: 'Outlet with power meter', switch: 'Switch', lightbulb: 'Lamp', blind: 'Blind', button: 'Button', meter: 'Electricity meter', contact: 'Contact sensor', smoke: 'Smoke detector', temperature: 'Temperature sensor', 'switch-lightbulb': 'Switch and lamp' },
+      groupOf: (type) => `Group: ${type}`,
+      templatesTitle: 'Templates and routines',
+      templatesIntro: 'A template or scenario is applied when you tap its switch. The switch of a routine activates or deactivates it.',
+      templatesNone: 'None found. You create them in the FRITZ!Box under Smart Home.',
+      kinds: { template: 'Template or scenario', routine: 'Routine' },
       addDevices: 'Add selected devices',
       chooseDevices: 'Choose at least one device first.',
       devicesAdded: (n) => `${n === 1 ? '1 device was' : `${n} devices were`} added to the settings below. Now tap "Save" at the bottom and restart Homebridge.`,
@@ -259,7 +269,12 @@
       deviceConfigured: 'Schon eingetragen',
       online: 'verbunden',
       offline: 'nicht verbunden',
-      types: { thermostat: 'Heizkörperregler', outlet: 'Steckdose mit Strommessung', switch: 'Schalter', lightbulb: 'Lampe', blind: 'Rollladen', button: 'Taster', meter: 'Stromzähler', contact: 'Kontaktsensor', temperature: 'Temperatursensor' },
+      types: { thermostat: 'Heizkörperregler', outlet: 'Steckdose mit Strommessung', switch: 'Schalter', lightbulb: 'Lampe', blind: 'Rollladen', button: 'Taster', meter: 'Stromzähler', contact: 'Kontaktsensor', smoke: 'Rauchmelder', temperature: 'Temperatursensor', 'switch-lightbulb': 'Schalter und Lampe' },
+      groupOf: (type) => `Gruppe: ${type}`,
+      templatesTitle: 'Vorlagen und Routinen',
+      templatesIntro: 'Eine Vorlage oder ein Szenario wird angewendet, wenn du den Schalter antippst. Der Schalter einer Routine aktiviert oder deaktiviert sie.',
+      templatesNone: 'Keine gefunden. Du legst sie in der FRITZ!Box unter Smart Home an.',
+      kinds: { template: 'Vorlage oder Szenario', routine: 'Routine' },
       addDevices: 'Ausgewählte übernehmen',
       chooseDevices: 'Wähle zuerst mindestens ein Gerät aus.',
       devicesAdded: (n) => `${n === 1 ? '1 Gerät steht' : `${n} Geräte stehen`} jetzt unten in den Einstellungen. Tippe ganz unten auf „Speichern“ und starte Homebridge neu.`,
@@ -451,12 +466,15 @@
 
   const loadDevices = async () => {
     const box = selected;
-    const { smarthome, presence } = await homebridge.request('/devices', {
+    const { smarthome, templates, presence } = await homebridge.request('/devices', {
       settings: await homebridge.getPluginConfig(),
       index: box.configured.index,
     });
     if (box !== selected) return;
-    showRows('smarthome-list', smarthome, smarthome ? text.smarthomeNone : text.smarthomeNoRight, (item) => text.types[item.type]);
+    showRows('smarthome-list', smarthome, smarthome ? text.smarthomeNone : text.smarthomeNoRight, (item) =>
+      item.group ? text.groupOf(text.types[item.type]) : text.types[item.type]
+    );
+    showRows('template-list', templates, smarthome ? text.templatesNone : text.smarthomeNoRight, (item) => text.kinds[item.kind]);
     showRows('presence-list', presence, presence ? text.presenceNone : text.presenceNoRight, (item) =>
       [item.ip, item.online ? text.online : text.offline].filter(Boolean).join(' · ')
     );
@@ -615,8 +633,9 @@
 
   $('add-devices').addEventListener('click', () => {
     const smarthome = chosen('smarthome-list');
+    const templates = chosen('template-list');
     const presence = chosen('presence-list');
-    const count = smarthome.length + presence.length;
+    const count = smarthome.length + templates.length + presence.length;
     if (count === 0) {
       setStatus('add-devices-status', text.chooseDevices, true);
       return;
@@ -625,6 +644,7 @@
       const { settings } = await homebridge.request('/add-devices', {
         settings: await homebridge.getPluginConfig(),
         smarthome,
+        templates,
         presence,
       });
       await updateSettings(settings);

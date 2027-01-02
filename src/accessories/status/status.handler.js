@@ -2,14 +2,19 @@
 
 const logger = require('../../utils/logger');
 const { WAN_SERVICES, parseInternetStatus, parseUpdateInfo, toContactState } = require('./status.utils');
+const { findProblems, ProblemList } = require('./status.problems');
 
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const PROBLEM_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 
 class Handler {
   constructor() {
     this.configured = false;
     this.state = { internet: 0, update: 0 }; // last known HomeKit values, 0 = fine
     this.lastUpdateCheck = 0;
+    this.lastProblemCheck = 0;
+    this.problems = null;
+    this.problemsFailed = false;
     this.announcedVersion = null;
     this.seen = {}; // last raw result written to the debug log, per sensor
   }
@@ -32,13 +37,16 @@ class Handler {
   }
 
   async get(accessory) {
+    // after a restart the last state stays until the devices were checked
+    if (accessory.context.config.subtype === 'problem' && !this.problems) {
+      return toContactState(!(accessory.context.problems || []).length);
+    }
+
     return this.state[accessory.context.config.subtype] || 0;
   }
 
-  publish(subtype, value) {
-    this.state[subtype] = value;
-
-    const accessory = this.accessories.find(
+  find(subtype) {
+    return this.accessories.find(
       (acc) =>
         acc &&
         acc.context &&
@@ -46,6 +54,12 @@ class Handler {
         acc.context.config.type === 'status' &&
         acc.context.config.subtype === subtype
     );
+  }
+
+  publish(subtype, value) {
+    this.state[subtype] = value;
+
+    const accessory = this.find(subtype);
 
     if (accessory) {
       accessory
@@ -59,19 +73,12 @@ class Handler {
   debugOnce(subtype, text) {
     if (this.seen[subtype] !== text) {
       this.seen[subtype] = text;
-      logger.debug(text, subtype === 'internet' ? 'Internet sensor' : 'Update sensor');
+      logger.debug(text, `${subtype[0].toUpperCase()}${subtype.slice(1)} sensor`);
     }
   }
 
   has(subtype) {
-    return this.accessories.some(
-      (acc) =>
-        acc &&
-        acc.context &&
-        acc.context.config &&
-        acc.context.config.type === 'status' &&
-        acc.context.config.subtype === subtype
-    );
+    return Boolean(this.find(subtype));
   }
 
   async checkInternet() {
@@ -146,6 +153,40 @@ class Handler {
     }
   }
 
+  async checkProblems() {
+    if (Date.now() - this.lastProblemCheck < PROBLEM_CHECK_INTERVAL_MS) {
+      return;
+    }
+
+    try {
+      const accessory = this.find('problem');
+      const { devices } = await this.fritzbox.getSmarthomeDevices();
+
+      this.lastProblemCheck = Date.now();
+      this.problems = this.problems || new ProblemList(accessory.context.problems);
+
+      const before = JSON.stringify(accessory.context.problems || []);
+      const active = this.problems.update(findProblems(devices, accessory.context.config.ignore));
+
+      if (JSON.stringify(active) !== before) {
+        accessory.context.problems = active;
+        this.api.updatePlatformAccessories([accessory]); // writes them to the cache of Homebridge
+      }
+
+      this.debugOnce('problem', `Problems: ${active.join(', ') || 'none'}`);
+      this.publish('problem', toContactState(!active.length));
+    } catch (err) {
+      // the last state stays
+      if (this.problems || this.problemsFailed || err.title === 'No Response') {
+        logger.debug(err, 'Problem sensor');
+      } else {
+        this.problemsFailed = true;
+        logger.warn('The smart home devices can not be read.', 'Problem sensor');
+        logger.error(err, 'Problem sensor');
+      }
+    }
+  }
+
   async poll() {
     try {
       if (this.has('internet')) {
@@ -154,6 +195,10 @@ class Handler {
 
       if (this.has('update')) {
         await this.checkUpdate();
+      }
+
+      if (this.has('problem')) {
+        await this.checkProblems();
       }
     } catch (err) {
       logger.debug(err, 'Status sensors');

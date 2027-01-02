@@ -48,11 +48,12 @@ Die FRITZ!Box weiß viel über dein Zuhause: wer da ist, ob das Internet geht un
 | --- | --- |
 | **FRITZ!Box und FRITZ!Repeater** | Gerät neu starten, WLAN (2,4 GHz, 5 GHz, Gast) schalten, WPS, LEDs, Tastensperre |
 | **Nur FRITZ!Box** | DECT, Anrufbeantworter, Rufumleitung, Klingelsperre, Telefonbuch, Weckruf, DNS-Server, Internet neu verbinden, Kindersicherung, Breitband-Anzeige |
-| **Status** | Sensoren für „Internet ausgefallen“ und „FRITZ!OS-Update verfügbar“ |
+| **Status** | Sensoren für „Internet ausgefallen“, „FRITZ!OS-Update verfügbar“ und „ein Smart-Home-Gerät hat ein Problem“ |
 | **Anwesenheit** | erkennt über das WLAN, wer zu Hause ist, auch im Gastnetz |
 | **Steckdosen** | FRITZ!DECT und FRITZ!Powerline schalten, Verbrauch und Temperatur anzeigen |
 | **Stromzähler** | FRITZ!Smart Energy 250: aktuelle Leistung und Zählerstand, getrennt nach Bezug und Einspeisung (noch nicht an echten Geräten getestet) |
-| **Heizkörperregler** | FRITZ!DECT und Comet DECT: Temperatur einstellen, Fenster-offen-Erkennung |
+| **Heizkörperregler** | FRITZ!DECT und Comet DECT: Temperatur einstellen, Fenster-offen-Erkennung, Boost |
+| **Vorlagen und Routinen** | Vorlagen und Szenarien der FRITZ!Box anwenden, Routinen aktivieren oder deaktivieren |
 | **Taster** | FRITZ!DECT 400 und 440, Telekom-Wandtaster |
 | **Lampen** | schalten, Helligkeit, Farbe, adaptives Licht |
 | **Rollläden** | Rollotron DECT 1213 und ähnliche |
@@ -97,9 +98,9 @@ Schalte unter **Heimnetz > Netzwerk > Netzwerkeinstellungen** *Zugriff für Anwe
 1. **FRITZ!Box suchen** findet FRITZ!Boxen und FRITZ!Repeater in deinem Netzwerk. Tippe dein Gerät an. Wird nichts gefunden, trage die Adresse selbst ein.
 2. Wähle den Benutzer aus Schritt 1, gib das Kennwort ein und tippe auf **Verbindung testen**. Der Assistent zeigt, ob die Anmeldung klappt und welche Rechte fehlen.
 3. **Übernehmen** trägt die FRITZ!Box in die Einstellungen ein.
-4. **Geräte auslesen** zeigt deine Smart-Home-Geräte und die Geräte im Netzwerk. Wähle Heizkörperregler, Steckdosen, Lampen und so weiter aus, für die Anwesenheit die Handys. AINs und MAC-Adressen werden automatisch eingetragen.
+4. **Geräte auslesen** zeigt deine Smart-Home-Geräte und Gruppen, deine Vorlagen und Routinen und die Geräte im Netzwerk. Wähle Heizkörperregler, Steckdosen, Lampen und so weiter aus, für die Anwesenheit die Handys. AINs und MAC-Adressen werden automatisch eingetragen.
 
-Vorhandene Einträge werden nie geändert, und schon eingetragene Geräte sind markiert. Gruppen aus der FRITZ!Box legst du unten im Formular an.
+Vorhandene Einträge werden nie geändert, und schon eingetragene Geräte sind markiert.
 
 Die Suche klappt nur, wenn Homebridge im selben Netzwerk ist. In Docker ohne Host-Netzwerk findet sie eventuell nichts, dann trägst du die Adresse selbst ein.
 
@@ -172,7 +173,6 @@ Nur auf Englisch gibt es:
 ## Gut zu wissen
 
 - **DNS-Server:** Dieser Schalter schaltet DNS over TLS auf der FRITZ!Box bei jedem Schalten aus.
-- **Rauchmelder:** Der Assistent schlägt für sie den Typ „Kontakt“ vor. Stelle ihn unten im Formular auf Rauchmelder um.
 - **Box nicht erreichbar:** Die Sensoren behalten ihren letzten Zustand, damit es keinen Fehlalarm gibt.
 - **Zusätzliche Werte:** Watt, kWh oder die Internet-Geschwindigkeit zeigt Apple Home nicht an. Dafür brauchst du eine andere App, zum Beispiel Eve.
 - **Unterschiede:** Nicht jede FRITZ!Box und nicht jede FRITZ!OS-Version kann alles.
@@ -195,14 +195,30 @@ Apple Home kennt keine Stromzähler. Dort siehst du die Leistung deshalb als Hel
 
 **Status-Sensoren (Optionen > Status-Sensoren)**
 
-Zwei Sensoren erscheinen in Apple Home als Kontaktsensoren. „Geschlossen“ heißt, alles ist in Ordnung.
+Drei Sensoren erscheinen in Apple Home als Kontaktsensoren, jeder einzeln zum Einschalten. „Geschlossen“ heißt, alles ist in Ordnung.
 
 | Sensor | „Offen“ bedeutet |
 | --- | --- |
 | Internet | Die FRITZ!Box hat keine Internetverbindung. |
 | Update | Es gibt eine neue FRITZ!OS-Version. |
+| Problem | Ein Smart-Home-Gerät hat eine schwache Batterie, ein klemmendes Ventil oder ist nicht erreichbar. |
 
 Ist die FRITZ!Box selbst nicht erreichbar, behalten die Sensoren ihren letzten Wert, damit es keinen Fehlalarm gibt.
+
+Der **Problem-Sensor** prüft alle 5 Minuten alle Smart-Home-Geräte der FRITZ!Box, auch die, die nicht in Apple Home erscheinen. Welches Gerät welches Problem hat, steht im Log. Eine schwache Batterie oder ein Ventilfehler zählt nach etwa 10 Minuten, ein nicht erreichbares Gerät nach 30 Minuten. Unter **Ausgenommene Geräte** lässt du Geräte mit Namen oder AIN weg, zum Beispiel eine Steckdose, die nur an Weihnachten eingesteckt ist.
+
+**Boost**
+
+Schalte bei einem Heizkörperregler den **Boost-Schalter** ein, dann erscheint ein zweiter Schalter `<Name> Boost`. Er dreht den Heizkörper voll auf. Nach der **Boost-Dauer** (leer = 10 Minuten) gilt wieder die Temperatur von vorher. Mit Ausschalten beendest du den Boost früher. Das braucht FRITZ!OS 7.20 oder neuer. Es gibt ihn für einzelne Heizkörperregler, nicht für Gruppen.
+
+**Vorlagen und Routinen**
+
+Was du in der FRITZ!Box unter **Smart Home** angelegt hast, kannst du aus Apple Home starten, zum Beispiel in einer Szene oder Automation.
+
+- **Vorlage oder Szenario:** ein Schalter, der sie anwendet. Danach geht er von selbst wieder aus.
+- **Routine:** ein Schalter, der an ist, solange die Routine aktiv ist. Damit aktivierst oder deaktivierst du sie. Das braucht FRITZ!OS 7.39 oder neuer.
+
+Der Assistent listet sie bei **Geräte auslesen** auf. Von Hand legst du sie unter **Vorlagen und Routinen** an.
 
 ## Sicherheit
 
@@ -243,6 +259,7 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Automatische Tests mit Node.js 20, 22, 24 und 26 | Ja, bei jeder Änderung |
 | FRITZ!Box 7690 mit Homebridge 2: WLAN, Steckdose, Thermostate, Temperatur, Anwesenheit, Status-Sensoren | Ja |
 | FRITZ!Box 4060 und 7490 als Repeater im Mesh | Ja, von einem Nutzer gemeldet |
+| Problem-Sensor, Boost, Vorlagen und Routinen | Noch nicht an echten Geräten |
 | Andere Geräte | Siehe [Liste der getesteten Geräte](Supported.md) (englisch), das meiste stammt vom ursprünglichen Plugin |
 | FRITZ!Smart Energy 250 | Noch nicht an echten Geräten |
 | Breitband: aktuelle Geschwindigkeit, öffentliche IP-Adresse und Online-Zeit | Noch nicht an echten Geräten |

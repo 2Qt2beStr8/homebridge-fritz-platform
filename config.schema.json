@@ -556,9 +556,9 @@
               "title": "AIN",
               "type": "string",
               "placeholder": "01234567890",
-              "description": "The AIN of the device.",
+              "description": "The AIN of the device. A group only needs it if the name above is not the name of the group in the FRITZ!Box. The assistant fills it in.",
               "condition": {
-                "functionBody": "try { return model.smarthome[arrayIndices[0]].active && !model.smarthome[arrayIndices[0]].group } catch(e){ return false }"
+                "functionBody": "try { return model.smarthome[arrayIndices[0]].active } catch(e){ return false }"
               }
             },
             "readOnly": {
@@ -633,6 +633,25 @@
                 "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
               },
               "description": "Enable this, if the device has a built in window open function. This exposes an additional open window (switch) as an accessory to HomeKit to trigger open/close window."
+            },
+            "boost": {
+              "title": "Boost Switch",
+              "type": "boolean",
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat';"
+              },
+              "description": "Enable this to get an additional switch that opens the radiator completely for some minutes. After that it goes back to the temperature from before. Switch it off to stop earlier. Needs FRITZ!OS 7.20 or later."
+            },
+            "boostMinutes": {
+              "title": "Boost Duration",
+              "type": "integer",
+              "placeholder": 10,
+              "minimum": 1,
+              "maximum": 1439,
+              "condition": {
+                "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat' && model.smarthome[arrayIndices[0]].boost;"
+              },
+              "description": "How many minutes a boost lasts. Empty = 10."
             },
             "brightness": {
               "title": "Brightness",
@@ -799,6 +818,61 @@
           "description": "One smart home device. Choose the type that matches the device."
         },
         "description": "FRITZ!DECT and other smart home devices connected to the FRITZ!Box."
+      },
+      "templates": {
+        "title": "Templates and Routines",
+        "type": "array",
+        "items": {
+          "title": "Template or Routine",
+          "type": "object",
+          "properties": {
+            "active": {
+              "title": "Active",
+              "type": "boolean",
+              "description": "If enabled, the switch will be exposed to HomeKit."
+            },
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "description": "Name of the switch in the Home app."
+            },
+            "kind": {
+              "title": "Kind",
+              "type": "string",
+              "oneOf": [
+                {
+                  "title": "Template or Scenario",
+                  "enum": [
+                    "template"
+                  ]
+                },
+                {
+                  "title": "Routine",
+                  "enum": [
+                    "routine"
+                  ]
+                }
+              ],
+              "description": "A template or scenario is applied when you tap the switch, which then goes off by itself. The switch of a routine activates or deactivates it.",
+              "condition": {
+                "functionBody": "try { return model.templates[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            },
+            "identifier": {
+              "title": "Name or ID in the FRITZ!Box",
+              "type": "string",
+              "description": "Only needed if the name in the FRITZ!Box is not the same as above. The assistant enters the ID here.",
+              "condition": {
+                "functionBody": "try { return model.templates[arrayIndices[0]].active } catch(e){ return false }"
+              }
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "description": "A template, a scenario or a routine of the FRITZ!Box."
+        },
+        "description": "Switches for what you have created in the FRITZ!Box under Smart Home. The assistant at the top finds them for you."
       },
       "network": {
         "title": "Network Monitor",
@@ -1465,6 +1539,24 @@
                 "title": "Update Sensor",
                 "description": "Contact sensor that opens when a new FRITZ!OS update is available (checked every 6 hours).",
                 "type": "boolean"
+              },
+              "problem": {
+                "title": "Problem Sensor",
+                "description": "Contact sensor that opens when a smart home device has a problem: a low battery, a valve that does not move or a device that can not be reached for 30 minutes. The log says which device it is.",
+                "type": "boolean"
+              },
+              "problemIgnore": {
+                "title": "Ignored Devices",
+                "type": "array",
+                "items": {
+                  "title": "Device",
+                  "type": "string",
+                  "description": "Name in the FRITZ!Box or AIN, for example of an outlet that is only used at Christmas."
+                },
+                "description": "Devices the problem sensor should not watch.",
+                "condition": {
+                  "functionBody": "try { return model.options.status.problem === true } catch(e){ return false }"
+                }
               }
             }
           }
@@ -1971,6 +2063,8 @@
                 "smarthome[].humidity",
                 "smarthome[].window",
                 "smarthome[].openWindow",
+                "smarthome[].boost",
+                "smarthome[].boostMinutes",
                 "smarthome[].brightness",
                 "smarthome[].color",
                 "smarthome[].battery",
@@ -1978,6 +2072,27 @@
                 "smarthome[].buttons"
               ]
             }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Templates and Routines",
+      "expandable": true,
+      "expanded": false,
+      "orderable": false,
+      "type": "section",
+      "items": [
+        {
+          "key": "templates",
+          "type": "array",
+          "orderable": false,
+          "buttonText": "Add Template or Routine",
+          "items": [
+            "templates[].active",
+            "templates[].name",
+            "templates[].kind",
+            "templates[].identifier"
           ]
         }
       ]
@@ -2100,7 +2215,22 @@
           "orderable": false,
           "items": [
             "options.status.internet",
-            "options.status.update"
+            "options.status.update",
+            "options.status.problem",
+            {
+              "key": "options.status.problemIgnore",
+              "type": "section",
+              "orderable": false,
+              "expandable": true,
+              "expanded": true,
+              "buttonText": "Add",
+              "condition": {
+                "functionBody": "try { return model.options.status.problem === true } catch(e){ return false }"
+              },
+              "items": [
+                "options.status.problemIgnore[]"
+              ]
+            }
           ]
         },
         {

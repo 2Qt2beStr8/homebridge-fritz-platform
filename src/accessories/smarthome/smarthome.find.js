@@ -4,5 +4,8 @@
 exports.findDevice = (devices, ain) =>
   ain ? devices.find((device) => device.ain === ain) || devices.find((device) => device.ain.includes(ain)) : undefined;
 
-exports.findGroup = (groups, name) =>
-  groups.find((group) => group.name === name) || groups.find((group) => group.name.includes(name));
+// "ain" is only known if the assistant has added the group. Then the name in Apple Home can be a different one.
+exports.findGroup = (groups, name, ain) =>
+  (ain && groups.find((group) => group.ain === ain)) ||
+  groups.find((group) => group.name === name) ||
+  groups.find((group) => group.name.includes(name));

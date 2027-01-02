@@ -1,8 +1,10 @@
 'use strict';
 
+const NAMES = { internet: 'Internet', update: 'Update', problem: 'Problem' };
+
 const Config = (kind, masterName) => ({
   active: true,
-  name: `${masterName} ${kind === 'internet' ? 'Internet' : 'Update'}`,
+  name: `${masterName} ${NAMES[kind]}`,
   type: 'status',
   subtype: kind,
 });

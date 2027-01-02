@@ -47,11 +47,12 @@ The FRITZ!Box knows a lot about your home: who is there, whether the internet wo
 | --- | --- |
 | **FRITZ!Box and FRITZ!Repeater** | Restart, switch the Wi-Fi (2.4 GHz, 5 GHz, guest), WPS, LEDs, key lock |
 | **FRITZ!Box only** | DECT, answering machine, call deflection, ring lock, phonebook, alarm, wake-up call, DNS server, reconnect, broadband values, fallback internet, child lock |
-| **Status** | Sensors for "the internet is down" and "a FRITZ!OS update is available" |
+| **Status** | Sensors for "the internet is down", "a FRITZ!OS update is available" and "a smart home device has a problem" |
 | **Presence** | Shows over the Wi-Fi who is at home, also in the guest network |
 | **Outlets** | FRITZ!DECT and FRITZ!Powerline: switch, power, temperature |
 | **Electricity meter** | FRITZ!Smart Energy 250: power and meter reading, separately for consumption and feed-in |
-| **Thermostats** | FRITZ!DECT and Comet DECT: temperature, humidity, open window |
+| **Thermostats** | FRITZ!DECT and Comet DECT: temperature, humidity, open window, boost |
+| **Templates and routines** | Apply templates and scenarios of the FRITZ!Box, activate or deactivate routines |
 | **Buttons** | FRITZ!DECT 400 and 440, Telekom wall button, with 1 or 4 buttons, temperature and humidity |
 | **Lamps** | On and off, brightness, color, adaptive lighting |
 | **Blinds** | Rollotron DECT 1213 and similar |
@@ -89,6 +90,8 @@ The FRITZ!Box knows a lot about your home: who is there, whether the internet wo
 - [Updating from version 6](#updating-from-version-6)
 - [Switching from another version of this plugin](#switching-from-another-version-of-this-plugin)
 - [Status sensors](#status-sensors)
+- [Boost](#boost)
+- [Templates and routines](#templates-and-routines)
 - [More guides](#more-guides)
 - [Good to know](#good-to-know)
 - [Configuration](#configuration)
@@ -139,10 +142,10 @@ The plugin settings start with **Set up a FRITZ!Box**.
 1. **Search FRITZ!Box** finds FRITZ!Boxes and FRITZ!Repeaters in your network. Tap your device. If nothing is found, enter the address yourself.
 2. Choose the FRITZ!Box user, enter the password and tap **Test connection**. The assistant shows if the login works and which rights are missing.
 3. **Add** writes the FRITZ!Box to the settings.
-4. **Read devices** lists your smart home devices and the devices in your network. Select radiator controls, outlets, lamps and so on, and phones for presence. AINs and MAC addresses are filled in for you.
+4. **Read devices** lists your smart home devices and groups, your templates and routines and the devices in your network. Select radiator controls, outlets, lamps and so on, and phones for presence. AINs and MAC addresses are filled in for you.
 5. Tap **Save** at the bottom and restart Homebridge.
 
-Existing entries are never changed, and devices that are already in the settings are marked. The normal form with all options is still there below the assistant. Groups from the FRITZ!Box have to be added there.
+Existing entries are never changed, and devices that are already in the settings are marked. The normal form with all options is still there below the assistant.
 
 The search needs Homebridge in the same network as the FRITZ!Box. In Docker without host networking it may find nothing, then enter the address yourself.
 
@@ -168,22 +171,47 @@ Your existing configuration keeps working, and the accessories and history that 
 
 ## Status sensors
 
-Two optional sensors show up in Apple Home as contact sensors. "Closed" means everything is fine, "open" means something needs your attention, so you can use them in automations and notifications.
+Three optional sensors show up in Apple Home as contact sensors. "Closed" means everything is fine, "open" means something needs your attention, so you can use them in automations and notifications.
 
 | Sensor | Name in Apple Home | Opens when |
 | --- | --- | --- |
 | Internet | `<FRITZ!Box name> Internet` | the FRITZ!Box has no internet connection |
 | Update | `<FRITZ!Box name> Update` | a new FRITZ!OS version is available (checked every 6 hours, written once to the log) |
+| Problem | `<FRITZ!Box name> Problem` | a smart home device has a low battery, a valve that does not move, or can not be reached |
 
 Switch them on in the plugin settings under **Options → Status Sensors**, or in `config.json`:
 
 ```json
 "options": {
-  "status": { "internet": true, "update": true }
+  "status": { "internet": true, "update": true, "problem": true, "problemIgnore": ["Christmas lights"] }
 }
 ```
 
+The **problem sensor** checks all smart home devices of the FRITZ!Box every 5 minutes, also those that are not shown in Apple Home. Which device has which problem is written to the log. A low battery or a valve error counts after about 10 minutes, a device that can not be reached after 30 minutes. With **Ignored Devices** (`problemIgnore`) you leave out devices by name or AIN, for example an outlet that is only plugged in at Christmas.
+
 If the FRITZ!Box cannot be reached, the sensors keep their last value instead of raising a false alarm.
+
+## Boost
+
+Turn on **Boost Switch** for a thermostat, and a second switch `<name> Boost` appears. It opens the radiator completely and goes back to the temperature from before after **Boost Duration** (10 minutes if empty). Switch it off to stop earlier. Needs FRITZ!OS 7.20 or later. It is available for single thermostats, not for groups.
+
+## Templates and routines
+
+What you have created in the FRITZ!Box under **Smart Home** can be started from Apple Home, for example in a scene or an automation.
+
+- **Template or scenario:** a switch that applies it. It goes off again by itself.
+- **Routine:** a switch that is on while the routine is active. Use it to activate or deactivate the routine. Needs FRITZ!OS 7.39 or later.
+
+The assistant lists them with **Read devices**. By hand, add them under **Templates and Routines**, or in `config.json`:
+
+```json
+"templates": [
+  { "active": true, "name": "Holiday", "kind": "template" },
+  { "active": true, "name": "Night light", "kind": "routine" }
+]
+```
+
+If the name in Apple Home should be different from the name in the FRITZ!Box, enter the name in the FRITZ!Box as `identifier`.
 
 ## More guides
 
@@ -197,7 +225,6 @@ If the FRITZ!Box cannot be reached, the sensors keep their last value instead of
 
 - **Presence:** phones leave the Wi-Fi for a short time to save power. A delay of **180 seconds** before someone counts as away works well. The assistant enters it for you.
 - **Electricity meter:** Apple Home has no electricity meters. The power is shown as a light sensor there, 350 lx mean 350 watts. The Eve app shows watts, kWh and the history. In the form, add `-1` to the AIN for consumption or `-2` for feed-in.
-- **Smoke detectors:** the assistant suggests the type "contact" for them. Change it to the smoke detector in the form below.
 - **DNS server:** this switch turns off DNS over TLS on the FRITZ!Box every time it is used.
 - **Box not reachable:** the sensors keep their last state, so there is no false alarm.
 
@@ -240,6 +267,7 @@ The settings page writes this for you. Example for `config.json`:
 | `connection` | `dsl`, `cable` or `repeater` |
 | `ssl` | Encrypted connection to the FRITZ!Box |
 | `smarthome` | FRITZ!DECT and other smart home devices, each with its AIN |
+| `templates` | Templates, scenarios and routines of the FRITZ!Box |
 | `presence` | Phones, with their IP or MAC address |
 | `offDelay` | How many seconds to wait before someone counts as away |
 | `debug` | Write more to the log |
@@ -274,7 +302,6 @@ Still stuck? Turn on **Debug Log** in the plugin settings, restart Homebridge an
 ## Known limitations
 
 - The search for the FRITZ!Box needs Homebridge in the same network. In Docker without host networking it may find nothing. Then enter the address yourself.
-- Groups from the FRITZ!Box cannot be added with the assistant, only in the form below it.
 - Apple Home only shows normal states. Extra values such as watts, kWh or the broadband speed need another app, for example Eve.
 - Not every FRITZ!Box and every FRITZ!OS version supports every function.
 
@@ -285,6 +312,7 @@ Still stuck? Turn on **Debug Log** in the plugin settings, restart Homebridge an
 | Automatic tests on Node.js 20, 22, 24 and 26 | Yes, with every change |
 | FRITZ!Box 7690 with Homebridge 2: Wi-Fi, outlet, thermostats, temperature, presence, status sensors | Yes |
 | FRITZ!Box 4060 and 7490 as a repeater in the mesh | Yes, reported by a user |
+| Problem sensor, boost, templates and routines | Not yet on real devices |
 | Other devices | See the [list of tested devices](docs/Supported.md), most of it comes from the original plugin |
 | FRITZ!Smart Energy 250 | Not yet on real devices |
 | Broadband: current speed, public IP address and online time | Not yet on real devices |

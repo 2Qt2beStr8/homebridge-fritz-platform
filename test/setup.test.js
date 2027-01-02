@@ -238,6 +238,20 @@ test('a new FRITZ!Box is added and nothing else changes', options, () => {
   assert.throws(() => addBox([], { box: {}, ...login }), code('address'));
 });
 
+test('templates and routines are read for the assistant', options, async () => {
+  const { readDevices } = load();
+  const templates = '<template identifier="tmp1"><name>Urlaub</name><applymask /></template>';
+  const routines = '<trigger identifier="trg1" active="1"><name>Nachtlicht</name></trigger>';
+
+  await withBox({ templates, routines }, async (_, address) => {
+    const found = await readDevices({ ...address, username: 'homebridge', password: 'TopSecret1' });
+    assert.deepStrictEqual(found.templates, [
+      { identifier: 'tmp1', name: 'Urlaub', kind: 'template' },
+      { identifier: 'trg1', name: 'Nachtlicht', kind: 'routine' },
+    ]);
+  });
+});
+
 test('a device from the settings is tested with its saved login', options, () => {
   const { getLogin, listConfigured } = load();
   const blocks = [
@@ -361,7 +375,12 @@ test('the devices of the FRITZ!Box are listed with the right settings', options,
   });
 
   await withBox({ rights: [] }, async (_, address) => {
-    assert.deepStrictEqual(await readDevices({ ...address, ...login }), { smarthome: null, hosts: null });
+    assert.deepStrictEqual(await readDevices({ ...address, ...login }), {
+      smarthome: null,
+      groups: [],
+      templates: [],
+      hosts: null,
+    });
   });
 
   await withBox({}, async (box, address) => {

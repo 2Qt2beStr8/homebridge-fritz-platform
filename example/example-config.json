@@ -143,6 +143,8 @@
                     "temperature": true,
                     "window": true,
                     "openWindow": true,
+                    "boost": true,
+                    "boostMinutes": 10,
                     "accType": "thermostat",
                     "battery": true
                 },
@@ -205,6 +207,19 @@
                     "accTypeGroup": "switch-lightbulb",
                     "energy": true,
                     "brightness": true
+                }
+            ],
+            "templates": [
+                {
+                    "active": true,
+                    "name": "Holiday",
+                    "kind": "template"
+                },
+                {
+                    "active": true,
+                    "name": "Night light",
+                    "kind": "routine",
+                    "identifier": "Name of the routine in the FRITZ!Box"
                 }
             ],
             "network": [
@@ -293,7 +308,9 @@
                 },
                 "status": {
                     "internet": true,
-                    "update": true
+                    "update": true,
+                    "problem": true,
+                    "problemIgnore": ["Christmas lights"]
                 }
             },
             "telegram": {

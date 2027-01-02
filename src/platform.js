@@ -38,6 +38,7 @@ const {
 } = require('./accessories/smarthome/smarthome');
 const { WolAccessory, WolSetup } = require('./accessories/wol/wol');
 const { StatusAccessory, StatusSetup } = require('./accessories/status/status');
+const { TemplateAccessory, TemplateSetup } = require('./accessories/template/template');
 
 //Custom Types
 const CustomTypes = require('./types/custom.types');
@@ -99,6 +100,7 @@ function FritzPlatform(log, config, api) {
   }
 
   SHSetup(this.devices, this.config.smarthome);
+  TemplateSetup(this.devices, this.config.templates);
   PresenceSetup(this.devices, this.config.presence, this.config.options.presence);
   ChildLockSetup(this.devices, this.config.childLock);
   WolSetup(this.devices, this.config.wol);
@@ -234,7 +236,7 @@ FritzPlatform.prototype = {
           new SHMeterAccessory(this.api, accessory, this.accessories, this.meshMaster, HistoryService);
         else if (device.subtype === 'smarthome-window')
           new SHWindowAccessory(this.api, accessory, this.accessories, this.meshMaster, HistoryService);
-        else if (device.subtype === 'smarthome-window-switch')
+        else if (device.subtype === 'smarthome-window-switch' || device.subtype === 'smarthome-boost-switch')
           new SHWindowSwitchAccessory(this.api, accessory, this.accessories, this.meshMaster);
         else if (device.subtype === 'smarthome-lightbulb')
           new SHLightbulbAccessory(this.api, accessory, this.accessories, this.meshMaster);
@@ -259,6 +261,9 @@ FritzPlatform.prototype = {
         break;
       case 'status':
         new StatusAccessory(this.api, accessory, this.accessories, this.meshMaster);
+        break;
+      case 'template':
+        new TemplateAccessory(this.api, accessory, this.accessories, this.meshMaster);
         break;
       case 'callmonitor':
         new CallmonitorAccessory(this.api, accessory, this.accessories, this.meshMaster, HistoryService);

@@ -145,9 +145,9 @@ test('unknown values stay unknown and one strange device does not stop the other
   assert.strictEqual(devices[0].humidity.value, null);
   assert.strictEqual(devices[0].alert.state, null);
   assert.deepStrictEqual(devices[0].powermeter, { voltage: null, power: null, energy: 0 });
-  assert.deepStrictEqual(devices[0].thermostat, { current: null, target: null, windowOpen: 0 });
+  assert.deepStrictEqual(devices[0].thermostat, { current: null, target: null, windowOpen: 0, boost: null, error: 0 });
   assert.strictEqual(devices[1].temperature.value, 0, '0 °C is a real value');
-  assert.deepStrictEqual(devices[1].thermostat, { current: 8, target: 'off', windowOpen: 0 });
+  assert.deepStrictEqual(devices[1].thermostat, { current: 8, target: 'off', windowOpen: 0, boost: null, error: 0 });
   assert.strictEqual(groups[0].temperature.value, 0, 'an unknown value is not part of the average');
   assert.strictEqual(groups[0].thermostat.current, 8);
 

@@ -1,10 +1,12 @@
 'use strict';
 
-const { findDevice } = require('../accessories/smarthome/smarthome.find');
+const { findDevice, findGroup } = require('../accessories/smarthome/smarthome.find');
 const { addEntries, listEntries } = require('./settings');
 
 const clean = (value) => String(value || '').replace(/\s/g, '');
 const normalize = (address) => clean(address).toUpperCase().replace(/-/g, ':');
+
+const SMOKE_DETECTOR = 516; // type of a HAN-FUN unit
 
 const isPhone = (name) => /phone|handy|android|galaxy|pixel/i.test(name);
 
@@ -51,7 +53,7 @@ const suggest = (device) => {
   }
 
   if (device.alert) {
-    return { accType: 'contact', ...battery };
+    return { accType: device.unit === SMOKE_DETECTOR ? 'smoke' : 'contact', ...battery };
   }
 
   if (device.temperature) {
@@ -62,30 +64,71 @@ const suggest = (device) => {
 };
 
 /**
+ * The same for a group.
+ */
+const suggestGroup = (group) => {
+  const light = group.light && {
+    ...(group.light.brightness ? { brightness: true } : {}),
+    ...(group.light.color ? { color: true } : {}),
+  };
+
+  if (group.thermostat) {
+    return { group: true, accTypeGroup: 'thermostat', ...(group.battery ? { battery: true } : {}) };
+  }
+
+  if (group.switch) {
+    return {
+      group: true,
+      accTypeGroup: group.light ? 'switch-lightbulb' : 'switch',
+      ...(group.powermeter ? { energy: true } : {}),
+      ...light,
+    };
+  }
+
+  return group.light ? { group: true, accTypeGroup: 'lightbulb', ...light } : null;
+};
+
+/**
  * The devices of the FRITZ!Box for the page, with a mark for those that are already in the settings.
  */
-exports.compareDevices = (blocks, { smarthome, hosts }) => {
+exports.compareDevices = (blocks, { smarthome, groups = [], templates = [], hosts }) => {
   // the same way as the plugin finds them, a part of the AIN is enough
   const known = new Set(
     listEntries(blocks, 'smarthome')
       .filter((entry) => !entry.group)
       .map((entry) => (findDevice(smarthome || [], clean(entry.ain)) || {}).ain)
   );
+  listEntries(blocks, 'smarthome')
+    .filter((entry) => entry.group && entry.name)
+    .forEach((entry) => known.add((findGroup(groups, String(entry.name), clean(entry.ain)) || {}).ain));
   const addresses = new Set(listEntries(blocks, 'presence').map((entry) => normalize(entry.address)));
+  const isKnownTemplate = ({ kind, identifier, name }) =>
+    listEntries(blocks, 'templates').some(
+      (entry) =>
+        (entry.kind || 'template') === kind && [identifier, name].includes(String(entry.identifier || entry.name))
+    );
 
   return {
     smarthome:
       smarthome &&
-      smarthome
-        .map((device) => ({ device, settings: suggest(device) }))
+      [
+        ...smarthome.map((device) => ({ device, settings: suggest(device) })),
+        ...groups.map((device) => ({ device, settings: suggestGroup(device) })),
+      ]
         .filter(({ settings }) => settings)
         .map(({ device, settings }) => ({
           ain: device.ain,
           name: device.name || device.ain,
-          type: settings.energy ? 'outlet' : settings.accType,
+          type: settings.energy ? 'outlet' : settings.accType || settings.accTypeGroup,
+          group: Boolean(settings.group),
           settings,
           configured: known.has(device.ain),
         })),
+    templates: templates.map((item) => ({
+      ...item,
+      name: item.name || item.identifier,
+      configured: isKnownTemplate(item),
+    })),
     presence:
       hosts &&
       hosts
@@ -110,15 +153,19 @@ exports.compareDevices = (blocks, { smarthome, hosts }) => {
 /**
  * Returns the settings with the chosen devices.
  */
-exports.addDevices = (blocks, { smarthome = [], presence = [] }) => {
+exports.addDevices = (blocks, { smarthome = [], templates = [], presence = [] }) => {
   const ains = new Set(listEntries(blocks, 'smarthome').map((entry) => clean(entry.ain)));
   const addresses = new Set(listEntries(blocks, 'presence').map((entry) => normalize(entry.address)));
+  const identifiers = new Set(listEntries(blocks, 'templates').map((entry) => String(entry.identifier)));
 
   return {
     settings: addEntries(blocks, {
       smarthome: smarthome
         .filter((item) => !ains.has(item.ain))
         .map((item) => ({ name: item.name, ain: item.ain, ...item.settings })),
+      templates: templates
+        .filter((item) => !identifiers.has(item.identifier))
+        .map((item) => ({ name: item.name, kind: item.kind, identifier: item.identifier })),
       // Phones leave the Wi-Fi for a short time when they sleep
       presence: presence
         .filter((item) => !addresses.has(item.address))

@@ -70,7 +70,9 @@ exports.startFritzbox = (box) =>
 
         if (url.pathname === '/webservices/homeautoswitch.lua') {
           calls.push({ action: url.searchParams.get('switchcmd'), sid: url.searchParams.get('sid'), url: req.url });
-          return reply(url.searchParams.get('switchcmd') === 'getdevicelistinfos' ? box.smarthome() : '1');
+          const command = url.searchParams.get('switchcmd');
+          const other = (box.aha && box.aha[command]) || (() => '1');
+          return reply(command === 'getdevicelistinfos' ? box.smarthome() : other(url.searchParams));
         }
 
         if (url.pathname === '/data.lua') {

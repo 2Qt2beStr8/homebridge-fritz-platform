@@ -36,6 +36,8 @@ exports.startLoginBox = (settings = {}) =>
       devices:
         '<device identifier="09995 0000001" id="16" functionbitmask="320"><present>1</present>' +
         '<name>Thermostat</name></device>',
+      templates: '',
+      routines: '',
       hosts: [
         ['AA:BB:CC:00:00:01', '192.168.178.50', 1, 'iPhone-Anna'],
         ['AA:BB:CC:00:00:02', '', 0, 'Tablet'],
@@ -97,6 +99,10 @@ exports.startLoginBox = (settings = {}) =>
 
       if (url.pathname === '/webservices/homeautoswitch.lua') {
         if (url.searchParams.get('sid') !== SID || !box.rights.includes('smarthome')) return reply('', 403);
+        const command = url.searchParams.get('switchcmd');
+        if (command === 'gettemplatelistinfos')
+          return reply(`<templatelist version="1">${box.templates}</templatelist>`);
+        if (command === 'gettriggerlistinfos') return reply(`<triggerlist version="1">${box.routines}</triggerlist>`);
         return reply(`<devicelist version="1">${box.devices}</devicelist>`);
       }
 

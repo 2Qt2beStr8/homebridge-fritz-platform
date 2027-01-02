@@ -58,7 +58,16 @@ test(
   { skip: !installed && 'dependencies not installed (run npm ci)' },
   async (t) => {
     const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'fritz-everything-'));
-    const state = { pressed: 0, long: 0, lamp: 1, deflections: ['0', '1'], dns: 1, umts: 'fallback', wan: 'Connected' };
+    const state = {
+      pressed: 0,
+      long: 0,
+      lamp: 1,
+      deflections: ['0', '1'],
+      dns: 1,
+      umts: 'fallback',
+      wan: 'Connected',
+      routine: 1,
+    };
     const WLAN = 'urn:WLANConfiguration-com:serviceId:WLANConfiguration';
 
     const pages = {
@@ -206,6 +215,13 @@ test(
           element('group', 'grp4', 903, 'Heating', `<hkr><tist></tist><tsoll>254</tsoll></hkr>${members(17, 18)}`),
           element('group', 'grp5', 904, 'Mixed simple', `<switch><state>1</state></switch>${members(16, 19)}`),
         ].join('')}</devicelist>`,
+      aha: {
+        gettemplatelistinfos: () =>
+          '<templatelist version="1"><template identifier="tmp1"><name>Holiday</name><applymask /></template>' +
+          '<template identifier="tmp2" autocreate="1"><name>Hidden</name><applymask /></template></templatelist>',
+        gettriggerlistinfos: () =>
+          `<triggerlist version="1"><trigger identifier="trg1" active="${state.routine}"><name>Night light</name></trigger></triggerlist>`,
+      },
       lua: (page) =>
         page.get('oldpage') === '/fon_devices/edit_dect_ring_block.lua'
           ? '<input type="checkbox" name="nightsetting" checked>'
@@ -280,7 +296,7 @@ test(
         { active: true, name: 'Outlet', ain: '10000 1', accType: 'switch', energy: true, startValue: 10 },
         { active: true, name: 'Plain switch', ain: '10000 1', accType: 'switch', readOnly: true, temperature: true },
         { active: true, name: 'Radiator', ain: '10000 2', accType: 'thermostat', battery: true, window: true },
-        { active: true, name: 'Radiator 2', ain: '10000 3', accType: 'thermostat' },
+        { active: true, name: 'Radiator 2', ain: '10000 3', accType: 'thermostat', boost: true, boostMinutes: 15 },
         { active: true, name: 'Lamp', ain: '10000 4', accType: 'lightbulb', color: true },
         { active: true, name: 'Contact', ain: '10000 5', accType: 'contact', battery: true },
         { active: true, name: 'Smoke', ain: '10000 6', accType: 'smoke', battery: true },
@@ -302,6 +318,10 @@ test(
         },
         { active: true, name: 'Mixed simple', group: true, accTypeGroup: 'switch-lightbulb', brightness: true },
       ],
+      templates: [
+        { active: true, name: 'Holiday', kind: 'template' },
+        { active: true, name: 'Lights at night', kind: 'routine', identifier: 'Night light' },
+      ],
       callmonitor: { active: true, group: true, ip: '127.0.0.1', port: phoneLine.address().port },
       extras: {
         alarm: { active: true, accType: 'characteristic', telNr: '**9' },
@@ -314,6 +334,7 @@ test(
       options: {
         polling: { timer: 0.2, timerSmarthomeButtons: 0.2 },
         presence: { anyone: true, guest: true, accType: 'motion' },
+        status: { problem: true },
       },
     };
 
@@ -463,6 +484,33 @@ test(
       await expect('Outlet', 'Outlet', 'TotalConsumption', 1.5);
       state.unknownPower = false;
       state.lamp = 1;
+    });
+
+    await t.test('templates, routines, boost and the problem sensor', async () => {
+      const sent = (command) => fake.calls.filter((c) => c.action === command).map((c) => new URL(c.url, 'http://box'));
+
+      await expect('Lights at night', 'Switch', 'On', true);
+      assert.strictEqual(value('Holiday', 'Switch', 'On'), false);
+
+      await char('Holiday', 'Switch', 'On').setHandler(true);
+      assert.strictEqual(sent('applytemplate').pop().searchParams.get('ain'), 'tmp1');
+      await expect('Holiday', 'Switch', 'On', false);
+
+      await char('Lights at night', 'Switch', 'On').setHandler(false);
+      assert.strictEqual(sent('settriggeractive').pop().searchParams.get('active'), '0');
+      assert.strictEqual(sent('settriggeractive').pop().searchParams.get('ain'), 'trg1');
+
+      const before = Math.floor(Date.now() / 1000);
+      await char('Radiator 2 Boost', 'Switch', 'On').setHandler(true);
+      const boost = sent('sethkrboost').pop().searchParams;
+      assert.strictEqual(boost.get('ain'), '100003');
+      const seconds = Number(boost.get('endtimestamp')) - before;
+      assert.ok(seconds >= 900 && seconds <= 902, `${seconds} seconds`);
+      await char('Radiator 2 Boost', 'Switch', 'On').setHandler(false);
+      assert.strictEqual(sent('sethkrboost').pop().searchParams.get('endtimestamp'), '0');
+
+      // a low battery only counts after some minutes
+      await expect('Box Problem', 'ContactSensor', 'ContactSensorState', 0);
     });
 
     await t.test('presence with motion sensors', async () => {
