@@ -647,7 +647,6 @@
               "type": "integer",
               "placeholder": 10,
               "minimum": 1,
-              "maximum": 1439,
               "condition": {
                 "functionBody": "return model.smarthome[arrayIndices[0]].accType === 'thermostat' && model.smarthome[arrayIndices[0]].boost;"
               },
@@ -2064,7 +2063,10 @@
                 "smarthome[].window",
                 "smarthome[].openWindow",
                 "smarthome[].boost",
-                "smarthome[].boostMinutes",
+                {
+                  "key": "smarthome[].boostMinutes",
+                  "type": "number"
+                },
                 "smarthome[].brightness",
                 "smarthome[].color",
                 "smarthome[].battery",

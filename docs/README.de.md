@@ -259,7 +259,8 @@ Die Formulare sind auf Englisch, du kannst sie aber **gerne auf Deutsch ausfüll
 | Automatische Tests mit Node.js 20, 22, 24 und 26 | Ja, bei jeder Änderung |
 | FRITZ!Box 7690 mit Homebridge 2: WLAN, Steckdose, Thermostate, Temperatur, Anwesenheit, Status-Sensoren | Ja |
 | FRITZ!Box 4060 und 7490 als Repeater im Mesh | Ja, von einem Nutzer gemeldet |
-| Problem-Sensor, Boost, Vorlagen und Routinen | Noch nicht an echten Geräten |
+| FRITZ!Box 7690: Boost, Vorlagen und Routinen | Ja |
+| Problem-Sensor: Melden eines Problems | Noch nicht an echten Geräten |
 | Andere Geräte | Siehe [Liste der getesteten Geräte](Supported.md) (englisch), das meiste stammt vom ursprünglichen Plugin |
 | FRITZ!Smart Energy 250 | Noch nicht an echten Geräten |
 | Breitband: aktuelle Geschwindigkeit, öffentliche IP-Adresse und Online-Zeit | Noch nicht an echten Geräten |
